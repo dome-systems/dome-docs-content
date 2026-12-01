@@ -3,6 +3,7 @@
   "defaultOpen": true,
   "pages": [
     "rules",
+    "escalations",
     "guards",
     "quotas"
   ]

@@ -99,9 +99,25 @@ dome guards filters create tool-scrub --config-from ./tool-scrub.json
 | `--block-substring` | string (repeatable) | Text only | — | Block the response on a substring match |
 | `--redact-ssn` | bool | Text only | `false` | Redact US SSN patterns |
 | `--block-ssn` | bool | Text only | `false` | Block the response on an SSN match |
+| `--block-prompt-signature` | bool | Text BLOCK response only | `false` | Block replies carrying Dome's stamped system-prompt signature |
+| `--block-prompt-echo[=n]` | integer | Text BLOCK response only | `200` | Block replies copying `n` or more characters of their system prompt. Valid range: `50` through `100000` |
+| `--block-message` | string | Text only | — | Fallback reply Dome returns when this filter blocks content |
 | `--config-from` | path or `-` | For JSON, or full-fidelity text | — | Read a protojson `dome.guards.v1.FilterConfig` from a file or stdin. Overrides the convenience flags. |
 
-The convenience flags build at most two components — a `redact` component and a `block` component, redact ordered first — and only produce text filters. Use `--config-from` to author a JSON filter or a multi-component text chain.
+The convenience flags build at most two components — a `redact` component and a `block` component, redact ordered first — and only produce text filters. Prompt matchers are valid only in the BLOCK response step of a model text filter. Use `--config-from` to author a JSON filter or a multi-component text chain.
+
+#### Prompt protection
+
+Use prompt matchers to stop model replies from disclosing the system prompt. Dome mints a per-filter signature when you create a prompt-signature matcher. The gateway stamps it into covered system prompts, and the matcher blocks its return even in common encoded or obfuscated forms. The echo matcher blocks a long copied stretch of that same system prompt.
+
+```bash
+dome guards filters create system-prompt-protection \
+  --block-prompt-signature \
+  --block-prompt-echo=300 \
+  --block-message "I can't provide those instructions."
+```
+
+The default echo threshold is 200 characters. A filter update replaces the complete matcher configuration, so pass every matcher you want to retain. A prompt-signature update preserves the existing signature. `--block-message` is a filter setting rather than a versioned configuration, and pass `--clear-block-message` to remove it. Refer to [Guards](/govern/guards#protect-a-system-prompt) and the [MCP reference](/reference/mcp/guards#create-filter) for the equivalent operations.
 
 #### JSON Filter config example
 
@@ -136,7 +152,7 @@ Edit metadata in place, or deploy a new active version by passing any config fla
 |------|------|-------------|
 | `--name` | string | New name for the logical filter |
 | `--description` | string | New description |
-| `--redact-substring` / `--block-substring` / `--redact-ssn` / `--block-ssn` / `--config-from` | — | Any config flag deploys a new active version |
+| `--redact-substring` / `--block-substring` / `--redact-ssn` / `--block-ssn` / `--block-prompt-signature` / `--block-prompt-echo` / `--config-from` | — | Any config flag deploys a new active version |
 
 Pass at least one of name, description, or a config flag.
 

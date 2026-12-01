@@ -5,13 +5,15 @@ description: Manage versioned escalation workflows and resolve review judgments
 
 <PreviewBadge />
 
-Manage [escalation workflows](/govern/escalations) and resolve review judgments from the CLI. Each configuration change publishes a new active version and preserves history.
+Manage [escalation workflows](/govern/escalations) and resolve eligible review judgments from the CLI. Escalations are in [public preview](/manage/public-preview). Each configuration change publishes a new active version and preserves history.
 
 <Callout icon="key">
   All commands use the active workspace. `escalations.view` reads workflows and judgments. `escalations.manage` changes workflows. `escalations.resolve` resolves judgments.
 </Callout>
 
 ## Manage workflows
+
+Use these commands to inspect the active workflow, publish changes, retain version history, or remove a workflow and its history.
 
 | Command | Description |
 |---------|-------------|
@@ -86,12 +88,19 @@ dome escalations judgments resolve high-risk-review <judgment-id> --verdict appr
 |---------|-------------|
 | `dome escalations judgments list <name-or-id>` | List `pending` or `resolved` judgments. Supports `--status`, `--limit`, and `--page-token`. |
 | `dome escalations judgments get <name-or-id> <judgment-id>` | Show one judgment's status and verdict. |
-| `dome escalations judgments resolve <name-or-id> <judgment-id> --verdict <approve\|deny>` | Record the final verdict for a pending judgment. |
+| `dome escalations judgments resolve <name-or-id> <judgment-id> --verdict <approve\|deny>` | Record the final verdict for an operator judgment or an external judgment with operator fallback. |
 
 Each verdict applies to one request. A resolved judgment cannot change.
+
+## Output and pagination
+
+Pass the global `--json` flag to receive the underlying API response. The list, version, and judgment-list commands return `nextPageToken` when another page is available. Pass it to `--page-token` to continue. Each page defaults to `10` items and accepts at most `50`.
 
 ## Next steps
 
 - [Configure escalations](/govern/escalations) and attach a Cedar policy
 - [Use the MCP tools](/docs/reference/mcp/escalations) from an MCP client
 - [Use the REST API](/docs/api/tag/escalations/list-escalations) from an application
+- [Read the escalation reference](/reference/controls/escalations) for configuration and resolver requirements
+- [Route external decisions with Webhooks](/operate/webhooks#route-external-escalation-decisions)
+- [Review escalation permissions](/reference/permissions#workspace-scoped-permissions)

@@ -5,7 +5,7 @@ description: Create escalation workflows and resolve review judgments from an MC
 
 <PreviewBadge />
 
-Manage [escalation workflows](/govern/escalations) and resolve review judgments from an MCP client. Each configuration change publishes a new active version and preserves history.
+Manage [escalation workflows](/govern/escalations) and resolve eligible review judgments from an MCP client. Escalations are in [public preview](/manage/public-preview). Each configuration change publishes a new active version and preserves history.
 
 <Callout icon="key">
   All tools use workspace context. `escalations.view` reads workflows and judgments. `escalations.manage` changes workflows. `escalations.resolve` resolves judgments.
@@ -19,7 +19,7 @@ List active workflows in the workspace.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `page_size` | number | No | Maximum results. Defaults to `10`; maximum `50`. |
+| `page_size` | number | No | Maximum results. Defaults to `10`. Maximum `50`. |
 | `page_token` | string | No | Cursor from the previous response. |
 
 ### dome_escalations_get
@@ -70,7 +70,7 @@ List a workflow's version history, newest first.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `escalation` | string | Yes | Workflow name or UUID. |
-| `page_size` | number | No | Maximum results. Defaults to `10`; maximum `50`. |
+| `page_size` | number | No | Maximum results. Defaults to `10`. Maximum `50`. |
 | `page_token` | string | No | Cursor from the previous response. |
 
 ### dome_escalations_rollback
@@ -92,7 +92,7 @@ List judgments for one workflow, newest first.
 |-----------|------|----------|-------------|
 | `escalation` | string | Yes | Workflow name or UUID. |
 | `status` | string | No | `pending` (default) or `resolved`. |
-| `page_size` | number | No | Maximum results. Defaults to `10`; maximum `50`. |
+| `page_size` | number | No | Maximum results. Defaults to `10`. Maximum `50`. |
 | `page_token` | string | No | Cursor from the previous response. |
 
 ### dome_escalations_judgments_get
@@ -106,7 +106,7 @@ Fetch one judgment's status and verdict.
 
 ### dome_escalations_judgments_resolve
 
-Record the final verdict for a pending judgment.
+Record the final verdict for a pending operator judgment or external judgment that allows operator fallback.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -116,8 +116,15 @@ Record the final verdict for a pending judgment.
 
 Each verdict applies to one request. A resolved judgment cannot change.
 
+## Response paging
+
+List tools return `nextPageToken` when another page is available. Pass that value as `page_token` to continue. Each page defaults to `10` items and accepts at most `50`.
+
 ## Next steps
 
 - [Configure escalations](/govern/escalations) and attach a Cedar policy
 - [Use the CLI](/docs/cli/govern/escalations) from a terminal
 - [Use the REST API](/docs/api/tag/escalations/list-escalations) from an application
+- [Read the escalation reference](/reference/controls/escalations) for configuration and resolver requirements
+- [Route external decisions with Webhooks](/operate/webhooks#route-external-escalation-decisions)
+- [Review escalation permissions](/reference/permissions#workspace-scoped-permissions)

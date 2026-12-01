@@ -10,7 +10,7 @@ Run managed agents in Dome without operating a worker. Configure their prompt, m
 
 ## Overview
 
-A managed agent is one of Dome's three agent types. Dome runs its execution worker; an external agent runs in your own runtime, and an interactive agent represents signed-in human gateway traffic. A managed agent's configuration has four parts:
+A managed agent is one of Dome's three agent types. Dome runs its execution worker. An external agent runs in your own runtime, and an interactive agent represents signed-in human gateway traffic. A managed agent's configuration has four parts:
 
 | You configure | Dome uses it for |
 | --- | --- |
@@ -18,8 +18,9 @@ A managed agent is one of Dome's three agent types. Dome runs its execution work
 | model or pool | The model the worker invokes |
 | gateway | The models and tools the worker can reach |
 | [Triggers](/build/triggers) | When Dome starts a run |
+| [compute](/build/compute) | The isolated sandbox where each run executes |
 
-The managed agent keeps its ordinary identity, gateway grant, rules, lifecycle, and audit behavior. Dome holds the runner credential; it is never returned to you.
+The managed agent keeps its ordinary identity, gateway grant, rules, lifecycle, and audit behavior. Dome holds the runner credential, and it is never returned to you.
 
 The typical workflow is:
 
@@ -66,7 +67,8 @@ Create a managed agent with a name, system prompt, model or pool, and gateway. D
       --name nightly-triage \
       --system-prompt "Triage issues filed since the last run." \
       --model openai-prod \
-      --gateway production
+      --gateway production \
+      --compute e2b-production
     ```
 
     Each managed agent runs through exactly one gateway. The gateway grant permits every tool the gateway exposes, so Dome rejects separate tool grants on the managed agent.
@@ -82,7 +84,8 @@ Create a managed agent with a name, system prompt, model or pool, and gateway. D
       "name": "nightly-triage",
       "system_prompt": "Triage issues filed since the last run.",
       "model": "openai-prod",
-      "gateway": "production"
+      "gateway": "production",
+      "compute": "e2b-production"
     }
     ```
 
@@ -101,7 +104,8 @@ Create a managed agent with a name, system prompt, model or pool, and gateway. D
         "allowed_gateway_ids": ["production"]
       },
       "system_prompt": "Triage issues filed since the last run.",
-      "default_model": "openai-prod"
+      "default_model": "openai-prod",
+      "compute_connection_id": "{{COMPUTE_CONNECTION_ID}}"
     }
     ```
 
@@ -117,9 +121,27 @@ Create a managed agent with a name, system prompt, model or pool, and gateway. D
 
 Use `dome managed-agents get nightly-triage` to inspect the system prompt, model, gateway, and attached triggers. Use `dome managed-agents update nightly-triage` with `--system-prompt`, `--model`, or `--gateway` to change the managed agent configuration.
 
+### Choose compute
+
+Every managed-agent run executes in a sandbox. An agent without a compute assignment uses the built-in Dome connection. Set a connection name or ID at creation, or update an existing agent when later runs should use another provider.
+
+```bash
+dome managed-agents update nightly-triage --compute aws-production
+```
+
+The assignment changes only new runs. A run already in progress stays on the connection where it started. Create and validate provider connections in [compute](/build/compute), including the [AWS Nitro setup](/build/compute/aws-nitro) flow.
+
+### Protect a managed agent prompt
+
+Enable **Protect system prompt** in the managed agent configuration when you want Dome to block replies that disclose the agent's system prompt. Before applying it, Dome shows the guard it will create, the stamped system-prompt preview, the detected signature forms, and the fallback reply. Confirm the review to create and bind the response text filter.
+
+The generated filter combines a prompt signature with prompt-echo detection and attaches to the managed agent's responses. It does not grant the agent extra access or change its model, gateway, triggers, or system prompt. Changing this setting requires `guards.manage`, and the agent continues to run with its existing permissions.
+
+Turn the setting off to remove the managed prompt-protection binding. Dome removes the associated guard only when nothing else uses it. Use [Guards](/govern/guards#protect-a-system-prompt) when you need to control the echo threshold, block message, filter versioning, or a custom connection assignment through the CLI, MCP, or API.
+
 ### Create from a file
 
-Use a JSON or YAML definition when you want a reviewable managed agent configuration, such as in CI. The file has the same fields as the [Create managed agent API request](/docs/api/tag/managed-agents/create-managed-agent). The `agent` object is the underlying agent registration; it contains the name and its one gateway grant.
+Use a JSON or YAML definition when you want a reviewable managed agent configuration, such as in CI. The file has the same fields as the [Create managed agent API request](/docs/api/tag/managed-agents/create-managed-agent). The `agent` object is the underlying agent registration. It contains the name and its one gateway grant.
 
 ```yaml managed-agent.yaml
 agent:
@@ -145,7 +167,8 @@ Change the system prompt, model or pool, or gateway. Fields you omit keep their 
     dome managed-agents update nightly-triage \
       --system-prompt "Triage new issues and assign a priority." \
       --model openai-prod \
-      --gateway production
+      --gateway production \
+      --compute e2b-production
     ```
 
     <Callout icon="terminal">Reference: [`dome managed-agents update`](/docs/cli/build/managed-agents#update-managed-agent)</Callout>
@@ -159,7 +182,8 @@ Change the system prompt, model or pool, or gateway. Fields you omit keep their 
       "agent_id": "{{AGENT_ID}}",
       "system_prompt": "Triage new issues and assign a priority.",
       "model": "openai-prod",
-      "gateway": "production"
+      "gateway": "production",
+      "compute": "e2b-production"
     }
     ```
 
@@ -174,7 +198,8 @@ Change the system prompt, model or pool, or gateway. Fields you omit keep their 
     {
       "workspace_id": "{{WORKSPACE_ID}}",
       "system_prompt": "Triage new issues and assign a priority.",
-      "default_model": "openai-prod"
+      "default_model": "openai-prod",
+      "compute_connection_id": "{{COMPUTE_CONNECTION_ID}}"
     }
     ```
 
@@ -190,11 +215,11 @@ Change the system prompt, model or pool, or gateway. Fields you omit keep their 
   </Tab>
 </Tabs>
 
-Use [`dome agents update`](/build/agents/external#update-agent) for the managed agent's name, metadata, or delegated identity settings. Use [triggers](/build/triggers) to change when it runs.
+Use [`dome agents update`](/build/agents/external#update-agent) for the managed agent's name, metadata, or delegated identity settings. Use [compute](/build/compute) to choose where new runs execute, and use [triggers](/build/triggers) to change when it runs.
 
 ## Rotate runner key
 
-Rotate the credential Dome holds for a managed agent when you suspect compromise or follow a credential-rotation schedule. Dome stores the replacement before the prior key stops working; the key is never returned. Runs already in progress and later runs use the replacement.
+Rotate the credential Dome holds for a managed agent when you suspect compromise or follow a credential-rotation schedule. Dome stores the replacement before the prior key stops working, and the key is never returned. Runs already in progress and later runs use the replacement.
 
 <Callout icon="key">Requires `managedagents.manage`.</Callout>
 
@@ -528,7 +553,7 @@ Delete a managed agent and its underlying agent when you no longer need either r
 
 ## Runs
 
-Use runs to test a managed agent, monitor work that starts manually or from a trigger, and inspect its output. Each run uses the managed agent's configured prompt, model, and gateway.
+Use runs to test a managed agent, monitor work that starts manually or from a trigger, and inspect its output. Each run uses the managed agent's configured prompt, model, gateway, and compute assignment. [compute](/build/compute) changes where the run executes without bypassing gateway governance.
 
 ### Run managed agent
 
@@ -643,7 +668,7 @@ List recent runs to see their status, source, and completion time.
 
 ### Inspect a managed agent run
 
-Use the run ID returned by a manual run or shown in run history to inspect its timing, attempts, output, and error details.
+Use the run ID returned by a manual run or shown in run history to inspect its timing, attempts, output, and error details. For an external compute run, the details include the compute provider and **Provider ID**, which identifies the provider sandbox. Use [compute audit details](/build/compute#runtime-behavior-and-audit-trail) to investigate its final outcome.
 
 <Tabs items={["CLI", "MCP", "API", "Agent"]}>
   <Tab value="CLI">
@@ -686,4 +711,5 @@ Use the run ID returned by a manual run or shown in run history to inspect its t
 - [Configure Agents](/build/agents) to manage identity, access, lifecycle, and delegated identity.
 - [Configure Gateways](/build/gateways) to control the model and tools each managed agent can reach.
 - [Configure triggers](/build/triggers) to start managed agents manually, on a schedule, or from signed webhooks.
+- [Configure compute](/build/compute) to choose an isolated sandbox for future runs.
 - [Inspect audit events](/operate/audit) to investigate managed agent activity.

@@ -3,7 +3,7 @@ title: dome managed-agents
 description: Create, configure, and run managed agents
 ---
 
-`dome managed-agents` manages managed agents, whose execution worker Dome runs. For agents whose worker you run in your own runtime, use [`dome agents`](/docs/cli/build/agents). Refer to [Managed agents](/build/agents/managed) for the operating model and trigger configuration.
+`dome managed-agents` manages managed agents, whose execution worker Dome runs. For agents whose worker you run in your own runtime, use [`dome agents`](/docs/cli/build/agents). Refer to [Managed agents](/build/agents/managed) for the operating model and [compute](/build/compute) for sandbox placement.
 
 | Command | |
 | --- | --- |
@@ -27,7 +27,8 @@ dome managed-agents create \
   --name nightly-triage \
   --system-prompt "Triage issues filed since the last run." \
   --model openai-prod \
-  --gateway production
+  --gateway production \
+  --compute e2b-production
 ```
 
 Create a managed agent in the active workspace. Supply fields directly or load a JSON or YAML definition with the same fields as the [Create managed agent API request](/docs/api/tag/managed-agents/create-managed-agent).
@@ -37,8 +38,9 @@ Create a managed agent in the active workspace. Supply fields directly or load a
 | `--name` | string | Yes* | Managed-agent name |
 | `--system-prompt` | string | No | Persistent instructions for every run |
 | `--model` | string | No | model or pool name the worker invokes |
-| `--gateway` | string | Yes* | gateway name or ID; each managed agent runs through exactly one gateway |
-| `--file`, `-f` | string | Yes* | Path to a JSON or YAML `CreateManagedAgentRequest`; use `-` for stdin |
+| `--gateway` | string | Yes* | Gateway name or ID. Each managed agent runs through exactly one gateway. |
+| `--compute` | string | No | Compute connection name or ID for new sandbox runs. Omit for the built-in Dome connection. |
+| `--file`, `-f` | string | Yes* | Path to a JSON or YAML `CreateManagedAgentRequest`. Use `-` for stdin. |
 
 *Provide fields directly or use `--file`. The gateway can be omitted only when exactly one workspace gateway admits every agent.
 
@@ -46,7 +48,7 @@ The gateway grant permits every tool the gateway exposes. Managed agents cannot 
 
 ### Create from a file
 
-Use `--file` when you want to keep the complete managed-agent definition in source control. The `agent` object is the underlying agent registration; it contains the name and its one gateway grant.
+Use `--file` when you want to keep the complete managed-agent definition in source control. The `agent` object is the underlying agent registration. It contains the name and its one gateway grant.
 
 ```yaml managed-agent.yaml
 agent:
@@ -76,7 +78,7 @@ List managed agents in the active workspace, including their status, model, and 
 dome managed-agents get [name-or-id]
 ```
 
-Show a managed agent's prompt, model, gateway, status, and attached triggers. Pass either its name or ID. This command has no command-specific flags.
+Show a managed agent's prompt, model, gateway, compute assignment, status, and attached triggers. Pass either its name or ID. This command has no command-specific flags.
 
 ## Update managed agent
 
@@ -91,8 +93,9 @@ Update one or more managed-agent fields. Fields you omit retain their current va
 | `--system-prompt` | string | Replace the system prompt |
 | `--model` | string | Replace the model or pool |
 | `--gateway` | string | Replace the one gateway the agent runs through |
+| `--compute` | string | Replace the compute connection for future runs |
 
-Use [`dome agents update`](/docs/cli/build/agents#update-agent) for the agent's name, metadata, or act-as settings. Use [`dome triggers update`](/docs/cli/build/triggers#update-trigger) to change a schedule or webhook.
+Use [`dome agents update`](/docs/cli/build/agents#update-agent) for the agent's name, metadata, or act-as settings. Use [`dome triggers update`](/docs/cli/build/triggers#update-trigger) to change a schedule or webhook. Use [`dome compute`](/docs/cli/build/compute) to create, validate, and inspect compute connections. An assignment update applies to future runs, not a run already in progress.
 
 ## Rotate runner key
 
@@ -166,7 +169,7 @@ List a managed agent's runs, newest first.
 
 | Flag | Type | Description |
 | --- | --- | --- |
-| `--limit` | int | Maximum runs to return (default: 50; maximum: 200) |
+| `--limit` | int | Maximum runs to return. Default: 50. Maximum: 200. |
 
 ## Get run
 
@@ -174,7 +177,7 @@ List a managed agent's runs, newest first.
 dome managed-agents runs get [run-id]
 ```
 
-Show one run's status, source, attempts, timestamps, output, and error when available. This command has no command-specific flags.
+Show one run's status, source, attempts, timestamps, output, and error when available. An external compute run also reports its compute provider and Provider ID for locating the sandbox in the provider console. This command has no command-specific flags. See [compute runtime behavior](/build/compute#runtime-behavior-and-audit-trail) for sandbox lifecycle details.
 
 ## Permissions
 

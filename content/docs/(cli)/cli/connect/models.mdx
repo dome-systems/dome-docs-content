@@ -3,7 +3,7 @@ title: dome models
 description: Manage LLM model connections and routing pools
 ---
 
-`dome models` registers LLM upstreams the gateway proxies and groups them into routing pools that fan out across providers with priority, weighting, and failover.
+`dome models` registers LLM upstreams the gateway proxies and groups them into routing pools that fan out across providers with priority, weighting, and failover. Refer to [Models](/connect/models) for the Dashboard, API, OAuth recovery, and lifecycle guide.
 
 Supported upstreams: Anthropic, OpenAI, Azure OpenAI, Google, Bedrock, hosted OpenAI-compatible vendors (Groq, Mistral, Together, Fireworks, DeepSeek, xAI, Perplexity, Cohere, OpenRouter, Cerebras, NVIDIA, DeepInfra, SambaNova, AI21, Databricks), and self-hosted endpoints.
 
@@ -198,11 +198,13 @@ Register an LLM model upstream. The shared API key, when supplied, is stored und
 | `--auth-method` | string | No | `api-key` | `none`, `api-key`, `oauth` |
 | `--credential-type` | string | No | `shared` | `none`, `shared`, `per-user` |
 | `--api-key` | string | No | — | API key (use with `--auth-method=api-key --credential-type=shared`) |
+| `--oauth-*` | various | No | — | OAuth client configuration. Includes endpoints, client origin and ID, scopes, token endpoint authentication, and the post-consent return URL. |
 | `--provider-config` | JSON | No | — | Full `provider_config` as JSON; merges with `--model`/`--endpoint` |
 | `--attributes` | JSON | No | — | Cedar attributes as JSON object |
 | `--filter-window-bytes` | uint32 | No | `0` | Outbound filter window in bytes for this connection. `0` inherits the workspace floor; the engine takes the max of workspace, connection, and per-request. |
 | `--filter-window-tokens` | uint32 | No | `0` | Outbound filter window in tokens for this connection. `0` inherits the workspace floor. |
 | `--gateway` | string (repeatable) | No | — | Attach directly to the named [Gateway](/build/gateways) (name or ID). Without it the model is unreachable until attached. |
+| `--oauth-token-endpoint-auth` | string | No | `auto` | OAuth: `auto`, `client_secret_basic`, `client_secret_post`, or `none`. `none` is a public client that sends only its client ID. |
 
 ```bash title="Anthropic shared API key"
 dome models add claude-sonnet \
@@ -246,6 +248,8 @@ When `--name` renames a model, managed agents configured to run on it follow the
 | `--credential-type` | string | New credential scope |
 | `--api-key` | string | Replace the shared API key |
 | `--provider-config` | JSON | Replace `provider_config` wholesale |
+| `--oauth-*` | various | OAuth client configuration patch, including the token endpoint authentication method and post-consent return URL. Empty `--oauth-client-secret` keeps the existing secret. |
+| `--oauth-reregister` | boolean | Re-register a dynamically registered OAuth client after the authorization server has removed it. Existing users must connect again. Refused for a manual client. |
 | `--attributes` | JSON | Replace Cedar attributes (pass `'{}'` to clear) |
 | `--filter-window-bytes` | uint32 | Per-connection outbound filter window in bytes. `0` clears back to the workspace floor. |
 | `--filter-window-tokens` | uint32 | Per-connection outbound filter window in tokens. `0` clears back to the workspace floor. |

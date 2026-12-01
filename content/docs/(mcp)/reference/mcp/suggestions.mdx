@@ -1,0 +1,45 @@
+---
+title: Suggestions
+description: List, inspect, and dismiss Assistant-reviewed workspace Suggestions
+---
+
+Suggestions are findings from Dome's workspace checks that the Dome Assistant has reviewed and that the caller can act on. The Assistant must be enabled in the workspace before findings are reviewed or shown. Refer to [Dome Assistant](/dome-assistant) for Dashboard behavior and [`dome suggestions`](/cli/govern/suggestions) for the CLI.
+
+All tools require workspace context and `rules.view`. Dome filters each list to Suggestions whose fixes the caller may make. Getting or dismissing one also requires the permission needed for its fix.
+
+## dome_suggestions_list
+
+Lists one page of open Suggestions for the caller, newest first. Personal dismissals are excluded.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `page_size` | number | No | Maximum results, default `50`, maximum `200` |
+| `page_token` | string | No | Cursor returned by a previous call |
+
+The result contains `suggestions` and, when another page exists, `nextPageToken`. If the first page is empty while the Assistant is disabled, the tool adds a note explaining that no findings were reviewed or shown.
+
+## dome_suggestions_get
+
+Fetches one Suggestion and re-checks its subject first. A finding that was fixed since it was listed is returned as resolved.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `suggestion_id` | string | Yes | Suggestion ID from `dome_suggestions_list` |
+
+## dome_suggestions_dismiss
+
+Dismisses an intentional finding instead of applying its proposed fix. The tool is non-destructive in Dome's tool metadata, but a dismissal cannot be undone.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `suggestion_id` | string | Yes | Suggestion ID from `dome_suggestions_list` |
+| `everyone` | boolean | No | Set to `true` to dismiss for the whole workspace |
+| `reason` | string | With `everyone=true` | Reason for a workspace dismissal, up to 500 characters |
+
+Without `everyone`, the dismissal applies only to the signed-in person and lasts until the finding resolves and returns. That operation needs a signed-in person rather than an API key. With `everyone=true`, Dome records the reason, keeps the finding quiet for its check's dismissal period, and uses the reason in future Assistant reviews.
+
+## Related references
+
+- [Dome Assistant](/dome-assistant) for Assistant settings, conversations, and Dashboard Suggestions
+- [`dome suggestions`](/cli/govern/suggestions) for command-line usage
+- [Suggestions API](/api/tag/suggestions) for REST operations, including `GET /v1/suggestions/summary`

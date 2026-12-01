@@ -7,7 +7,7 @@ import { modelConnection } from '@/snippets/glossary';
 
 <p>{modelConnection}</p>
 
-Refer to [Models](/connect/models) for how to connect providers and publish governed endpoints. Group models into [Pools](/docs/reference/mcp/pools) for routing and failover. Cap spend with [Quotas](/docs/reference/mcp/quotas). Connection, OAuth, pool, and quota tools require workspace context. Rate-card tools are organization-scoped (or authenticated-only for Dome's book and suggestions).
+Refer to [Models](/connect/models) for how to connect providers, use public OAuth clients, recover dynamically registered OAuth clients, and publish governed endpoints. Group models into [Pools](/docs/reference/mcp/pools) for routing and failover. Cap spend with [Quotas](/docs/reference/mcp/quotas). Connection, OAuth, pool, and quota tools require workspace context. Rate-card tools are organization-scoped (or authenticated-only for Dome's book and suggestions).
 
 ## Models
 
@@ -72,11 +72,14 @@ Add an LLM model connection.
 | `auth_method` | string | No | `none`, `api-key`, `oauth` (default: `api-key`) |
 | `credential_type` | string | No | `none`, `shared`, `per-user` (default: `shared`) |
 | `api_key` | string | No | API key for `api-key`+`shared`. Stored under the provider's managed auth header (`Authorization` for OpenAI/Bedrock, `x-api-key` for Anthropic, `api-key` for Azure, `x-goog-api-key` for Google) |
+| `oauth` | object | No | OAuth client configuration when `auth_method=oauth` |
 | `secret_values` | object | No | Advanced: per-connection credential bundle for custom secret-source headers |
 | `attributes` | object | No | Cedar attributes used by authorization rules |
 | `gateways` | array | No | [Gateway](/build/gateways) names to attach the model to directly at create time. Without it the model is unreachable until attached (`dome_gateways_model_add`). |
 
 <Callout icon="key">Requires `gateways.manage`.</Callout>
+
+For OAuth connections, the `oauth` object uses the same fields as [Tools OAuth](/reference/mcp/tools#dome_tools_add). Set `token_endpoint_auth_method` to `none` for a public client that sends its client ID without a client secret.
 
 ```json title="Add an Anthropic model"
 {
@@ -104,6 +107,8 @@ When `new_name` renames a model, managed agents configured to run on it follow t
 | `auth_method` | string | No | New auth method |
 | `credential_type` | string | No | New credential scope |
 | `api_key` | string | No | Rotate the shared API key. Stored under the provider's managed auth header (`Authorization` for OpenAI/Bedrock, `x-api-key` for Anthropic, `api-key` for Azure, `x-goog-api-key` for Google) |
+| `oauth` | object | No | OAuth client config patch. Empty `client_secret` keeps the existing secret. |
+| `reregister_oauth_client` | boolean | No | Re-register a dynamically registered OAuth client when consent fails because the authorization server no longer recognizes it. Existing users must connect again. Refused for a manual client. |
 | `attributes` | object | No | Replace Cedar attributes (pass `{}` to clear) |
 
 <Callout icon="key">Requires `gateways.manage`.</Callout>
