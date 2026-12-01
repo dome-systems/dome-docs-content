@@ -5,17 +5,33 @@ description: What each role owns on Dome, with a workspace walk for each
 
 Four tutorials, one per job. Each is self-contained: take yours, or read a neighbour's to see where the handoff falls.
 
-<IconCards>
-  <IconCard title="Developer" image="/icons/developer-nobg.svg" href="/tutorials/role/developer">
-    Register an agent, call tools through a gateway, and confirm allow and deny in audit.
-  </IconCard>
-  <IconCard title="Security" image="/icons/security-nobg.svg" href="/tutorials/role/security">
-    Author and simulate Cedar, redact sensitive fields, prove denials, and export evidence.
-  </IconCard>
-  <IconCard title="Operator" image="/icons/operator-nobg.svg" href="/tutorials/role/operator">
-    Attach tools, expose a gateway, grant access, and watch traffic as it happens.
-  </IconCard>
-  <IconCard title="Platform Admin" image="/icons/admin-nobg.svg" href="/tutorials/role/platform-admin">
-    Set who may administer Dome, check platform health, and export an audit snapshot.
-  </IconCard>
-</IconCards>
+<FlowCards>
+  <FlowCard
+    color="primary"
+    description="Register an agent, call tools through a gateway, and confirm allow and deny in audit."
+    href="/tutorials/role/developer"
+    icons={["person", "bot", "code"]}
+    title="Developer"
+  />
+  <FlowCard
+    color="error"
+    description="Author and simulate Cedar, redact sensitive fields, prove denials, and export evidence."
+    href="/tutorials/role/security"
+    icons={["person", "shield-check"]}
+    title="Security"
+  />
+  <FlowCard
+    color="info"
+    description="Attach tools, expose a gateway, grant access, and watch traffic as it happens."
+    href="/tutorials/role/operator"
+    icons={["person", "network", "plug"]}
+    title="Operator"
+  />
+  <FlowCard
+    color="warning"
+    description="Set who may administer Dome, check platform health, and export an audit snapshot."
+    href="/tutorials/role/platform-admin"
+    icons={["person", "server"]}
+    title="Platform Admin"
+  />
+</FlowCards>

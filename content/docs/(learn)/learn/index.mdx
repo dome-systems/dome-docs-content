@@ -7,13 +7,19 @@ description: Interactive lessons about how agents work and how to govern them
 Work through the ideas behind agent governance. Each lesson uses interactive
 diagrams and short checks so you can see what changes as an agent acts.
 
-<FeatureCards>
-  <FeatureCard icon="waypoints" title="How agents work" href="/learn/agents">
-    Follow code, models, and tools through the agent loop, then see why each
-    call needs a control point.
-  </FeatureCard>
-  <FeatureCard icon="users" title="How agents borrow your identity" href="/learn/identity">
-    Standing and delegated identity, and how one shared agent lets the CFO reach
-    tools an intern cannot without running an agent per person.
-  </FeatureCard>
-</FeatureCards>
+<FlowCards>
+  <FlowCard
+    color="primary"
+    description="Follow code, models, and tools through the agent loop, then see why each call needs a control point."
+    href="/learn/agents"
+    icons={["waypoints"]}
+    title="How agents work"
+  />
+  <FlowCard
+    color="info"
+    description="Standing and delegated identity, and how one shared agent lets the CFO reach tools an intern cannot without running an agent per person."
+    href="/learn/identity"
+    icons={["users"]}
+    title="How agents borrow your identity"
+  />
+</FlowCards>

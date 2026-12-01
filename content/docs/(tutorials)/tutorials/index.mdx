@@ -29,20 +29,36 @@ Four tutorials, in sequence. Each one builds on the workspace the one before it 
 
 What developer, security, operator, and platform admin each own on Dome, with a guided workspace walk for each.
 
-<FeatureCards>
-  <FeatureCard title="Developer" image="/icons/developer-nobg.svg" href="/tutorials/role/developer">
-    Register an agent, call tools through a gateway, and confirm allow and deny.
-  </FeatureCard>
-  <FeatureCard title="Security" image="/icons/security-nobg.svg" href="/tutorials/role/security">
-    Author and simulate Cedar, redact sensitive fields, prove denials, and export evidence.
-  </FeatureCard>
-  <FeatureCard title="Operator" image="/icons/operator-nobg.svg" href="/tutorials/role/operator">
-    Attach tools, expose a gateway, grant access, and watch audit.
-  </FeatureCard>
-  <FeatureCard title="Platform Admin" image="/icons/admin-nobg.svg" href="/tutorials/role/platform-admin">
-    Set who may administer Dome, check platform health, and export an audit snapshot.
-  </FeatureCard>
-</FeatureCards>
+<FlowCards>
+  <FlowCard
+    color="primary"
+    description="Register an agent, call tools through a gateway, and confirm allow and deny."
+    href="/tutorials/role/developer"
+    icons={["person", "bot", "code"]}
+    title="Developer"
+  />
+  <FlowCard
+    color="error"
+    description="Author and simulate Cedar, redact sensitive fields, prove denials, and export evidence."
+    href="/tutorials/role/security"
+    icons={["person", "shield-check"]}
+    title="Security"
+  />
+  <FlowCard
+    color="info"
+    description="Attach tools, expose a gateway, grant access, and watch audit."
+    href="/tutorials/role/operator"
+    icons={["person", "network", "plug"]}
+    title="Operator"
+  />
+  <FlowCard
+    color="warning"
+    description="Set who may administer Dome, check platform health, and export an audit snapshot."
+    href="/tutorials/role/platform-admin"
+    icons={["person", "server"]}
+    title="Platform Admin"
+  />
+</FlowCards>
 
 ## Production
 

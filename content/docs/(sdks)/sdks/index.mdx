@@ -34,14 +34,7 @@ The client wraps the Dome data plane and presents one surface per concern.
 
 ## Lifecycle
 
-```mermaid
-flowchart LR
-    A["Construct"] --> B["connect"]
-    B --> C["gateway calls"]
-    C -.->|optional| D["start_policy_sync + check"]
-    C --> E["close"]
-    D --> E
-```
+<SDKLifecycleDiagram />
 
 | Step | Purpose | Network |
 |------|---------|---------|
