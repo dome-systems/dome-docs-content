@@ -9,6 +9,9 @@ permissions:
 
 jobs:
   validate-and-preview:
+    # A fork's content is built in the downstream Vercel deployment. Do not
+    # make that deployment available until a maintainer explicitly approves it.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

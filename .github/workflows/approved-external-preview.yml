@@ -1,0 +1,29 @@
+name: Preview approved external contribution
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  request-preview:
+    # The label is applied by a maintainer. Re-apply it after every new commit
+    # to approve that exact external contribution for a Vercel build.
+    if: >-
+      github.event.label.name == 'approved-preview' &&
+      github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request approved docs-only preview
+        env:
+          DISPATCH_TOKEN: ${{ secrets.PORTAL_PREVIEW_DISPATCH_TOKEN }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          curl --fail --request POST \
+            --url https://api.github.com/repos/dome-systems/web-developer/dispatches \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer ${DISPATCH_TOKEN}" \
+            --data "{\"event_type\":\"content-preview\",\"client_payload\":{\"content_repository\":\"dome-systems/dome-docs-content\",\"content_ref\":\"${SHA}\",\"visibility\":\"public\"}}"

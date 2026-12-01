@@ -12,3 +12,10 @@ files here.
 Run `npm run check:public` before opening a pull request. The portal build pins
 the reviewed commit, so a merged public-content PR is the auditable record of
 what becomes public.
+
+## Preview deployments
+
+Pull requests from branches in this repository receive a docs-only Vercel
+preview automatically. For a pull request from a fork, a maintainer must add
+the `approved-preview` label before a preview is deployed. Remove and re-add
+the label after each new fork commit to approve its updated deployment.
