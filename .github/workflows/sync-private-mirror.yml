@@ -1,0 +1,47 @@
+name: Sync public content to private mirror
+
+on:
+  push:
+    branches: [main]
+    paths: ["content/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-content-mirror
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: public
+
+      - uses: actions/checkout@v4
+        with:
+          repository: dome-systems/dome-docs-content-private
+          ref: main
+          path: private
+          # This token must be allowed to write the private repository. A
+          # repository-scoped GITHUB_TOKEN cannot write to a different repo.
+          token: ${{ secrets.DOCS_CONTENT_SYNC_TOKEN }}
+
+      - name: Mirror released content into the private repository
+        env:
+          PUBLIC_SHA: ${{ github.sha }}
+        run: |
+          rsync --archive --delete public/content/ private/content/
+          cd private
+          git add --all content
+          if git diff --cached --quiet; then
+            echo "Private mirror already matches ${PUBLIC_SHA}."
+            exit 0
+          fi
+          git config user.name "dome-docs-sync[bot]"
+          git config user.email "dome-docs-sync[bot]@users.noreply.github.com"
+          git commit -m "sync: mirror public content (${PUBLIC_SHA})"
+          git push origin HEAD:main
