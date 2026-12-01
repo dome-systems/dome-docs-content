@@ -801,7 +801,7 @@ Register Dome's exact callback URI with your authorization server before you con
 dome tools oauth-redirect-uri
 ```
 
-Then configure a confidential tool client with its registered ID and secret:
+Then configure the tool with the registered client ID and secret:
 
 ```bash
 dome tools update {{TOOL_NAME}} \
@@ -813,29 +813,6 @@ dome tools update {{TOOL_NAME}} \
 ```
 
 The client secret is write-only. A later update can leave it unchanged by omitting `--oauth-client-secret`.
-
-### Use a public OAuth client
-
-Some authorization servers register a public PKCE client that has a client ID but no client secret. Set the token endpoint authentication method to `none` for that client. Dome sends the client ID without a client secret when exchanging or refreshing tokens.
-
-```bash
-dome tools update {{TOOL_NAME}} \
-  --oauth-token-endpoint-auth none
-```
-
-`auto` uses the authorization server's metadata when available and otherwise uses `client_secret_basic`. Choose `client_secret_basic` or `client_secret_post` only when the authorization server requires that confidential-client method. The OAuth client ID remains required for a manually registered client.
-
-### Register a dynamic client again
-
-Use this recovery only when an OAuth consent attempt fails because the authorization server no longer recognizes a client that Dome registered dynamically. It applies only to a client whose origin is `dcr`.
-
-```bash
-dome tools update {{TOOL_NAME}} --oauth-reregister
-```
-
-Dome registers a new client, or uses the authorization server's client-metadata document when supported. Existing users must complete OAuth consent again afterwards. The operation is rejected for manually registered clients because Dome cannot recreate a client owned by the operator.
-
-The same repair is available through [`dome_tools_update`](/reference/mcp/tools#dome_tools_update) and the [Tools API](/api/tag/tools). Use [Models OAuth](/connect/models#manage-oauth) for model connections.
 
 ### Connect OAuth
 

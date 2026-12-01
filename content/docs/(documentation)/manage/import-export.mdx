@@ -23,7 +23,7 @@ The typical workflow is:
 The sections below explain scope boundaries, required permissions, export selection, and safe import practices.
 
 <Callout type="info">
-Import / Export is available in every organization. Actions remain governed by the permissions listed below. Make sure you are working in the intended source or target scope.
+Import / Export is available in every organization. Actions remain governed by the permissions listed below; make sure you are working in the intended source or target scope.
 </Callout>
 
 This page describes configuration portability. To deliver audit records to a SIEM or object store, use [Export data](/manage/export) instead.
@@ -34,9 +34,9 @@ Select the source scope before export and the target scope before planning or im
 
 | Resource family | Workspace | Tenant | Organization |
 | --- | :---: | :---: | :---: |
-| Gateways, tool and model connections, model pools, and memberships | ✅ | ✅ | ✅ |
-| Agents, agent keys, rules, filters, validators, judges, and constitutions | ✅ | ✅ | ✅ |
-| Managed agents, compute, triggers, and escalations (preview) | ✅ | ✅ | ✅ |
+| gateways, tool and model connections, model pools, and memberships | ✅ | ✅ | ✅ |
+| agents, agent keys, rules, filters, validators, judges, and constitutions | ✅ | ✅ | ✅ |
+| Managed agents and triggers (preview) | ✅ | ✅ | ✅ |
 | Workspace quotas, verification providers, custom roles, API keys, and memberships | ✅ | ✅ | ✅ |
 | Webhooks, audit streams, scheduled jobs, and workspace settings | ✅ | ✅ | ✅ |
 | Tenant settings, roles, custom roles, API keys, verification providers, and quotas | ❌ | ✅ | ✅ |
@@ -46,19 +46,7 @@ Select the source scope before export and the target scope before planning or im
 
 Secrets are never exported. Resources that create credentials, such as API keys, produce new one-time outputs when imported. Shared connections that require a person to finish authorization are reported as a handoff.
 
-Managed agents, compute, their triggers, and escalations are preview resources. Export omits a preview family without source organization preview access. Importing it requires the target organization to opt into previews.
-
-### Compute in exports
-
-Non-built-in [compute](/build/compute) exports as a `dome_compute` resource. Its provider settings are included, but provider credentials become sensitive variables with no exported value. Supply those variables during import.
-
-An exported managed agent keeps an external compute assignment. A managed agent on built-in Dome compute omits its compute assignment because that is the target workspace default. Include both compute and the managed agents that use it when you want to preserve the relationship.
-
-### Escalations in exports
-
-An escalation exports as a workspace-scoped `dome_escalation` resource. Its natural identity is `workspace_id` and `name`. Its `config` is the protojson workflow document. Importing a changed `config` publishes a new active version, the same behavior as updating an escalation through the dashboard, CLI, MCP, or API.
-
-When an external resolver references a webhook destination, create an equivalent active destination and its `escalation.judgment.create` subscription in the target workspace. Destination UUIDs are workspace-specific, so update the imported workflow configuration with the target destination ID before relying on the external resolver.
+Managed agents and their triggers are preview resources. Export omits them without source organization preview access. Importing them requires the target organization to opt into previews.
 
 ## Requirements
 
@@ -204,7 +192,7 @@ Cancel a job only before it begins applying. Once application begins, wait for t
 | Missing permissions | The target role cannot create or update one or more resources in the file. | Review the permissions reported during inspection, then ask an administrator to grant the required access. |
 | Unsupported file | The file contains unsupported configuration or exceeds a bundle limit. | Inspect again, remove the unsupported content, or split the configuration into smaller files. |
 | Scope mismatch | The file contains a resource outside the target's scope, such as a tenant resource in a workspace import. | Choose a target that contains the resource or export only resources that fit within the target boundary. |
-| Preview resource unavailable | The file includes a preview resource, such as a managed agent, trigger, or escalation, that the target organization cannot use. | Ask an organization owner or administrator to opt the target organization into previews, or remove that resource from the import. |
+| Preview resource unavailable | The file includes a preview resource, such as a managed agent or trigger, that the target organization cannot use. | Ask an organization owner or administrator to opt the target organization into previews, or remove that resource from the import. |
 | Cancellation does not complete | The job has already started applying. | Wait for the job result. Dome does not interrupt application after it begins. |
 | Handoff required | A shared connection needs a person to finish setup, such as granting OAuth consent. | Complete the handoff shown in the job result before relying on the connection. |
 
@@ -223,8 +211,6 @@ Cancel a job only before it begins applying. Once application begins, wait for t
 - [MCP reference](/docs/reference/mcp/import-export) for agent-driven workflows
 - [API reference](/docs/api) for REST operations
 - [Audit event catalog](/reference/events/catalog#import-and-export-configuration) for export and import job activity
-- [Escalations](/govern/escalations) to configure the workflow exported as `dome_escalation`
-- [Webhooks](/operate/webhooks#route-external-escalation-decisions) when an imported workflow uses an external resolver
 - [Manage Access](/manage/access) to grant portability permissions
 - [Prepare Environments](/manage/environments) to organize promotion targets
 - [Settings](/manage/settings) to configure workspace defaults

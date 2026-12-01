@@ -42,7 +42,7 @@ from dome_langchain import DomeGatewayTool
 
 client = dome.Client(
     token="{{AGENT_TOKEN}}",
-    gateway_url="https://{{GATEWAY_HOST}}/gateways/{{GATEWAY_ID}}",
+    gateway_url="https://gateway.domesystems.ai/gateways/{{GATEWAY_ID}}",
     act_as_method="none",
 )
 client.connect()
@@ -127,7 +127,7 @@ from dome_langchain import AgentIdentity, DomeChatOpenAI
 
 identity = AgentIdentity(
     token="{{AGENT_TOKEN}}",
-    gateway_url="https://{{GATEWAY_HOST}}/gateways/{{GATEWAY_ID}}",
+    gateway_url="https://gateway.domesystems.ai/gateways/{{GATEWAY_ID}}",
 )
 llm = DomeChatOpenAI.for_agent(identity, model="prod-gpt")
 ```

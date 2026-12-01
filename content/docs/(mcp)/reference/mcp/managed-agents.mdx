@@ -8,15 +8,13 @@ Use these tools to configure managed agents, whose execution worker Dome runs. F
 | tool | Permission | Description |
 | --- | --- | --- |
 | `dome_managed_agents_list`, `dome_managed_agents_get` | `managedagents.view` | List or inspect managed agents |
-| `dome_managed_agents_create`, `dome_managed_agents_update`, `dome_managed_agents_delete` | `managedagents.manage` | Manage the prompt, model or pool, gateway, and compute assignment |
+| `dome_managed_agents_create`, `dome_managed_agents_update`, `dome_managed_agents_delete` | `managedagents.manage` | Manage the prompt, model or pool, and one gateway |
 | `dome_managed_agents_rotate_runner_key` | `managedagents.manage` | Replace the Dome-held runner key without returning it |
 | `dome_managed_agents_run` | `managedagents.invoke` | Queue an immediate run with optional input |
 | `dome_managed_agents_runs_list`, `dome_managed_agents_runs_get` | `managedagents.view` | Inspect run history and details |
 | `dome_managed_agents_webhook_create`, `dome_managed_agents_webhook_list`, `dome_managed_agents_webhook_revoke` | `managedagents.manage` | Manage agent-scoped inbound webhook triggers |
 
-`dome_managed_agents_create` requires `name`. Pass `system_prompt`, `model`, and `gateway` to configure the worker. The gateway may be omitted only when exactly one workspace gateway admits every agent. The gateway grant permits every tool the gateway exposes, so separate tool grants are rejected.
-
-Pass `compute` to `dome_managed_agents_create` or `dome_managed_agents_update` to select a compute connection by name or ID. Omit it on create to use the built-in Dome connection. The change affects future runs, while a running agent stays on its original sandbox. See [compute MCP tools](/reference/mcp/compute) and [compute](/build/compute) to create and validate a connection.
+`dome_managed_agents_create` requires `name`. Pass `system_prompt`, `model`, and `gateway` to configure the worker; the gateway may be omitted only when exactly one workspace gateway admits every agent. The gateway grant permits every tool the gateway exposes, so separate tool grants are rejected.
 
 Use [Triggers](/docs/reference/mcp/triggers) for reusable schedules and webhooks that can start one or more managed agents.
 

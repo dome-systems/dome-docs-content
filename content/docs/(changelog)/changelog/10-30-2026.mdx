@@ -25,13 +25,13 @@ date: '2026-10-30'
 
 ## Escalations
 
-- Define escalations in a workspace, a trigger plus the workflow steps that run when it fires, available as a preview on all plans.
-- Create, edit, and delete escalations in Dashboard with a graphical workflow editor and JSON view, or with `dome escalations`, the Dome MCP server, and the API.
-- Review each escalation's version history and roll back with `dome escalations rollback --to-version`. Every config change deploys a new version.
-- Include escalations when you import and export a workspace.
-- Let escalations decide gateway calls: when an escalate rule matches, any deny or pending escalation denies the call, and only all-allow permits it.
-- Identify calls an escalation decided by the `escalation_denied` or `escalation_pending` denial reason.
-- Approve or deny the judgments an escalation's Judgment step waits on with `dome escalations judgments resolve --verdict approve|deny`, the MCP tools, or the API. Verdicts are final.
+- Define Escalations in a workspace, a trigger plus the workflow steps that run when it fires, available as a preview on all plans.
+- Create, edit, and delete Escalations in Dashboard with a graphical workflow editor and JSON view, or with `dome escalations`, the Dome MCP server, and the API.
+- Review each Escalation's version history and roll back with `dome escalations rollback --to-version`. Every config change deploys a new version.
+- Include Escalations when you import and export a workspace.
+- Let Escalations decide gateway calls: when an escalate rule matches, any deny or pending escalation denies the call, and only all-allow permits it.
+- Identify calls an Escalation decided by the `escalation_denied` or `escalation_pending` denial reason.
+- Approve or deny the judgments an Escalation's Judgment step waits on with `dome escalations judgments resolve --verdict approve|deny`, the MCP tools, or the API. Verdicts are final.
 - Control access with the `escalations.view`, `escalations.manage`, and `escalations.resolve` permissions. Admins and operators hold `escalations.resolve` by default.
 
 ## Managed-agent webhook triggers

@@ -149,52 +149,6 @@ When more than one JSON action targets the same path, precedence is `BLOCK` > `O
   </Tab>
 </Tabs>
 
-### Protect a system prompt
-
-Use a response text filter to block model replies that disclose a system prompt. Prompt protection has two matchers, and you can use either or both in the same BLOCK step.
-
-| Matcher | What it blocks | Configuration |
-|---------|----------------|---------------|
-| Prompt signature | A reply that carries Dome's per-filter signature, including encoded or obfuscated forms | `--block-prompt-signature` or `block_prompt_signature: true` |
-| Prompt echo | A reply that copies a long stretch of its own system prompt | `--block-prompt-echo` or `block_prompt_echo: true` |
-
-Dome creates the signature when you save the filter. On responses covered by that filter, the gateway stamps it into the system prompt and blocks a reply that returns it. The echo matcher detects a copied stretch of at least 200 characters by default. Set a threshold from 50 through 100,000 characters when a different sensitivity is appropriate.
-
-Prompt matchers work only in a `text` filter's BLOCK step on the `response` direction. Assign the filter to a model connection, agent, or gateway response chain after creating it.
-
-<Tabs items={["CLI","MCP"]}>
-  <Tab value="CLI">
-    ```bash title="Block prompt disclosure"
-    dome guards filters create system-prompt-protection \
-      --description "Block system-prompt disclosure" \
-      --block-prompt-signature \
-      --block-prompt-echo=300 \
-      --block-message "I can't provide those instructions."
-    ```
-
-    <Callout icon="terminal">Reference: [`dome guards filters create`](/cli/govern/guards#create-filter)</Callout>
-  </Tab>
-  <Tab value="MCP">
-    Tool: `dome_guards_create_filter`
-
-    ```json
-    {
-      "name": "system-prompt-protection",
-      "block_prompt_signature": true,
-      "block_prompt_echo": true,
-      "prompt_echo_min_chars": 300,
-      "block_message": "I can't provide those instructions."
-    }
-    ```
-
-    <Callout icon="cpu">Reference: [`dome_guards_create_filter`](/reference/mcp/guards#create-filter)</Callout>
-  </Tab>
-</Tabs>
-
-The optional block message is the reply Dome returns when the filter blocks content. It is a filter setting, not a versioned matcher configuration. Updating a filter's matcher configuration replaces the complete configuration, so repeat every matcher you intend to keep. Updating a prompt-signature matcher preserves that filter's current signature.
-
-For a managed agent, turn on **Protect system prompt** in the agent configuration. Dome creates and binds the response guard for you. See [Protect a managed agent prompt](/build/agents/managed#protect-a-managed-agent-prompt).
-
 ### Update a filter
 
 Update filter metadata in place, or pass any config flag to deploy a new active version. The previous version remains in history. Assigned connections follow the active version on the next gateway sync.

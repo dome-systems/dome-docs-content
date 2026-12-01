@@ -25,8 +25,6 @@ A **subscription** matches event types and optional filters. A **destination** i
 
 Secrets (signing keys, provider credentials, secret header values, capability URLs) are write-only. They are set at create time, rotatable later, and never readable back. Reads mask every secret.
 
-An external [escalation](/govern/escalations) uses a destination as a capability-delivery boundary. Its targeted `escalation.judgment.create` delivery alone carries `data.action_url`. Other destinations receive an empty field. Anyone holding that signed URL can make the decision until expiry, so it needs the same handling as a write credential. The [Webhooks guide](/operate/webhooks#route-external-escalation-decisions) covers the required active destination and subscription.
-
 ### What every destination guarantees
 
 Three guarantees hold across custom URLs and providers.
@@ -70,7 +68,7 @@ Dome-managed constraints for destinations and deliveries:
 - **Custom endpoints** are HTTPS-only. Private, loopback, link-local,
   cloud-metadata, IPv4-mapped, Teredo (`2001::/32`), and 6to4 (`2002::/16`)
   destinations are rejected.
-- **Custom headers**: up to 5 per destination. Names are up to 128 bytes and values are up to 2048 bytes. `webhook-*` and `Dome-*` names are reserved. Secret header values are write-only and masked on every read.
+- **Custom headers**: up to 5 per destination; names up to 128 bytes, values up to 2048 bytes. `webhook-*` and `Dome-*` names are reserved. Secret header values are write-only and masked on every read.
 - **Body cap**: a rendered body over 128 KiB lands terminal (`body_too_large`) for that delivery. Sibling destinations still deliver.
 - **Delivery policy** is not configurable: 5 sends per second per destination, 5 in-flight, 10-second response timeout.
 - **Retention**: delivery bodies are retained 30 days, trimmed to 24 hours after a successful delivery. Attempt history stays queryable.
@@ -96,6 +94,4 @@ With the webhook delivery model in mind, continue with:
 - [Event contracts](/reference/events/contracts#webhooks) reference for the webhook envelope, headers, and bundles
 - [Event catalog](/reference/events/catalog) reference for which event types are delivered
 - [Subscribe to Events](/operate/webhooks) to create, verify, inspect, and replay
-- [Escalations](/govern/escalations) to configure workflow approvals delivered through webhooks
-- [Escalation reference](/reference/controls/escalations#webhook-payloads-and-decision-links) for decision-link payloads
 - [Export Data](/manage/export) for batch delivery of retained history

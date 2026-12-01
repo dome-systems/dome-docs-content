@@ -592,7 +592,7 @@ If the model is missing or denied, check gateway membership, the agent's allowed
 
 With shared OAuth, an administrator completes consent once and Dome uses the resulting provider tokens for every call. With per-user OAuth, each verified end user completes consent separately. When an end user has not connected OAuth, the first request returns a `provision_url` where the user can complete consent.
 
-Configure the OAuth client when you add or update the model. If the provider publishes OAuth metadata, Dome can discover the required endpoints. Otherwise, you must provide the authorization, token, revocation, and registration URLs. A manually registered confidential client uses a client ID and secret. With dynamic client registration, Dome obtains the client details from the provider.
+Configure the OAuth client when you add or update the model. If the provider publishes OAuth metadata, Dome can discover the required endpoints. Otherwise, you must provide the authorization, token, revocation, and registration URLs. A manually registered client requires a client ID and secret. With dynamic client registration, Dome obtains them from the provider.
 
 ### Register a manual OAuth client
 
@@ -603,29 +603,6 @@ dome models oauth-redirect-uri
 ```
 
 Then set the client configuration. The OAuth client secret is write-only; omit `--oauth-client-secret` on later updates to keep the current value.
-
-### Use a public OAuth client
-
-When a provider registers a public PKCE client with no client secret, set its token endpoint authentication method to `none`. Dome sends the client ID without a client secret when it exchanges or refreshes a token.
-
-```bash
-dome models update {{MODEL_NAME}} \
-  --oauth-token-endpoint-auth none
-```
-
-`auto` discovers the authorization server's preference when metadata is available and otherwise uses `client_secret_basic`. Set `client_secret_basic` or `client_secret_post` only for a confidential client when the provider requires that method.
-
-### Register a dynamic client again
-
-If an authorization server cleans up a dynamically registered client, consent can fail because it no longer recognizes Dome's client ID. Repair only a `dcr` client with the following update:
-
-```bash
-dome models update {{MODEL_NAME}} --oauth-reregister
-```
-
-Dome registers a replacement client, or uses client metadata when the authorization server supports it. Every user must complete OAuth consent again afterwards. Manually registered clients cannot use this repair because the operator owns their registration.
-
-The same repair is available through [`dome_models_update`](/reference/mcp/models#dome_models_update) and the [Models API](/api/tag/models). Use [Tools OAuth](/connect/tools#manage-oauth) for MCP server connections.
 
 ### Connect OAuth
 

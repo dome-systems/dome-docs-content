@@ -4,7 +4,6 @@
     "rules",
     "guards",
     "escalations",
-    "quotas",
-    "probes"
+    "quotas"
   ]
 }

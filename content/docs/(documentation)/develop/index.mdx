@@ -38,8 +38,6 @@ export DOME_AGENT_KEY="{{DOME_AGENT_KEY}}"
 export DOME_GATEWAY_URL="https://{{GATEWAY_HOST}}/gateways/{{GATEWAY_ID}}"
 ```
 
-`{{GATEWAY_HOST}}` is the host your gateway runs on. It differs between workspaces and for self-hosted gateways. Don't build it by hand: copy the complete `gateway_url` returned when you create an agent key (`dome agents create-key`, or `AgentKeyMaterial.gateway_url` in the SDK).
-
 Client bases append protocol paths to that URL:
 
 | Client | Runtime URL |
@@ -69,16 +67,6 @@ Configure MCP servers, model connections, pools, credentials, and gateway member
 Runtime calls use the agent key and Cedar rules, not workspace RBAC. Platform permissions apply when you manage agents, gateways, or rules in Connect and Govern.
 
 ## Authenticate
-
-The control plane at `https://api.domesystems.ai` serves three kinds of path:
-
-| Path | Purpose |
-|------|---------|
-| `/api/v1/auth/token` | OAuth token endpoint: exchange an agent key or client credentials for a JWT |
-| `/v1/...` | REST API, documented in the [API reference](/api) |
-| `/dome.<service>.v1.<Service>/<Method>` | Connect RPC, used by the SDKs and the CLI |
-
-Runtime tool and model calls go to the gateway, not the control plane.
 
 Present the agent key on every runtime request. The gateway authenticates the agent before it evaluates gateway admission or Cedar policy.
 

@@ -2,7 +2,6 @@
   "title": "Agents",
   "pages": [
     "identity",
-    "agent-lifecycle",
-    "compute"
+    "agent-lifecycle"
   ]
 }

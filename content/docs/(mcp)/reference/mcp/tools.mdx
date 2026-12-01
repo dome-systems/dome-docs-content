@@ -7,7 +7,7 @@ import { tool } from '@/snippets/glossary';
 
 <p>{tool}</p>
 
-Refer to [Tools](/connect/tools) for how to attach MCP servers, use public OAuth clients, recover dynamically registered OAuth clients, and configure upstream authentication. For gateway membership and access grants, refer to [Gateways](/docs/reference/mcp/gateway). All tools require workspace context.
+Refer to [Tools](/connect/tools) for how to attach MCP servers and configure upstream authentication. For gateway membership and access grants, refer to [Gateways](/docs/reference/mcp/gateway). All tools require workspace context.
 
 ## Tools
 
@@ -72,7 +72,7 @@ The `oauth` object accepts:
 | `client_secret` | OAuth client secret |
 | `default_scopes` | Array of default scopes |
 | `client_origin` | `dcr` or `manual` |
-| `token_endpoint_auth_method` | `auto`, `client_secret_basic`, `client_secret_post`, or `none`. `none` is a public client that sends only its client ID. |
+| `token_endpoint_auth_method` | `auto`, `client_secret_basic`, or `client_secret_post` |
 
 When `auth_method=oauth` and `credential_type=shared`, the response includes `oauth_connect_url` — open it in a browser to complete consent.
 
@@ -111,7 +111,6 @@ Update an existing MCP server connection. Only provided fields are changed.
 | `auth_method` | string | No | New auth method |
 | `credential_type` | string | No | New credential scope |
 | `oauth` | object | No | OAuth client config patch. Empty `client_secret` keeps existing. |
-| `reregister_oauth_client` | boolean | No | Re-register a dynamically registered OAuth client when consent fails because the authorization server no longer recognizes it. Existing users must connect again. Refused for a manual client. |
 | `field_classifications` | object | No | Add or update field classifications |
 | `remove_field_classifications` | array | No | Remove field classifications by name |
 | `write_tools` | array | No | Replace write-tools list |

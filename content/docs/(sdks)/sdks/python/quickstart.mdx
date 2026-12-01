@@ -19,8 +19,6 @@ Call MCP tools and LLM models through the Dome gateway from a Python application
 pip install dome-sdk
 ```
 
-These docs track the latest `dome-sdk` release. Find release versions in the [PyPI release history](https://pypi.org/project/dome-sdk/#history), and check the installed version with `pip show dome-sdk`.
-
 Provider SDKs are optional. `client.gateway.openai_client()` lazy-imports `openai`; `client.gateway.anthropic_client()` lazy-imports `anthropic`. Install those packages only in agents that use the provider-native factories.
 
 ## Initialize
@@ -32,7 +30,7 @@ import dome
 
 client = dome.Client(
     token="{{AGENT_TOKEN}}",
-    gateway_url="https://{{GATEWAY_HOST}}/gateways/{{GATEWAY_ID}}",
+    gateway_url="https://gateway.domesystems.ai/gateways/{{GATEWAY_ID}}",
     act_as_method="none",
 )
 client.connect()

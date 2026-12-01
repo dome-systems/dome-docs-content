@@ -27,9 +27,6 @@ description: Authorize actions, route selected decisions to review, filter conte
   <Card title="Simulate" href="/govern/rules/simulate">
     Check a change against real requests before it affects production behavior.
   </Card>
-  <Card title="Probes" href="/govern/probes">
-    Run adversarial tests against an agent, then apply fixes for what gets through.
-  </Card>
 </Cards>
 
 At runtime, Dome evaluates applicable quotas, then rules and any matching escalations, then guards on the content path. Each control fails closed: exhausted limits, unavailable authorization, pending review, and blocking guards stop the request or response. Exhausted total caps reject the call, while exhausted model budgets can spill to another pool member.
