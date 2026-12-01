@@ -56,8 +56,11 @@ Every workspace member has one of six roles.
 | `eventing.replay` | ✅ | ✅ | ❌ | ❌ | ❌ |
 | `guards.view` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `guards.manage` | ✅ | ✅ | ❌ | ❌ | ❌ |
+| `escalations.view` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `escalations.manage` | ✅ | ✅ | ❌ | ❌ | ❌ |
+| `escalations.resolve` | ✅ | ✅ | ❌ | ❌ | ❌ |
 
-`eventing.*` gates [Subscribe to Events](/operate/webhooks). `guards.*` gates both guard kinds, filters and validators, and the legacy `filters.view` / `filters.manage` aliases still satisfy it during the cutover. See those how-tos for operation detail.
+`eventing.*` gates [Subscribe to Events](/operate/webhooks). `guards.*` gates both guard kinds, filters and validators, and the legacy `filters.view` / `filters.manage` aliases still satisfy it during the cutover. `escalations.view` reads workflows, versions, and judgments. `escalations.manage` changes workflows. `escalations.resolve` records operator decisions and external decisions that enable operator fallback. See those how-tos for operation detail.
 
 `workspaces.manage_admin` is the workspace-direct admin marker. It gates adding, removing, or changing the role of any user to or from workspace admin. It distinguishes workspace `admin` from workspace `operator`. The latter operates the workspace end-to-end but cannot reshape its admin roster. The distinction collapses at the tenant scope. Tenant `admin` and tenant `operator` cascades both grant `workspaces.manage_admin` across every workspace in the tenant. Org `owner` and `admin` cascades grant it as well.
 
@@ -118,9 +121,9 @@ Organization roles cascade into every tenant and workspace in the org.
 
 `org.view` gates "I'm a real participant in this org" reads. The `ListJoinableTenants` endpoint requires it, so unprivileged invitees cannot enumerate the org's open tenants.
 
-`tenants.manage` at the org scope also gates org-membership management (`ListOrgMembers`, `AssignOrgRole`, `RemoveOrgMember`). Only an org `owner` may grant or remove the `owner` role — admins cannot self-escalate. A last-owner guard prevents removing the final owner: the request returns `FailedPrecondition` so an org can never reach zero owners. Grants require the target user to already exist on the platform; there is no implicit user creation.
+`tenants.manage` at the org scope also gates org-membership management (`ListOrgMembers`, `AssignOrgRole`, `RemoveOrgMember`). Only an org `owner` may grant or remove the `owner` role — admins cannot self-escalate. A last-owner guard prevents removing the final owner: the request returns `FailedPrecondition` so an org can never reach zero owners. Grants require the target user to already exist on the platform. There is no implicit user creation.
 
-`audit.view` at the org scope widens audit reads across every tenant and workspace in the org. Owner and admin only; platform-user sessions or org-scoped API keys. See [Query events across an organization](/operate/audit#query-events-across-an-organization).
+`audit.view` at the org scope widens audit reads across every tenant and workspace in the org. Owner and admin only. Platform-user sessions or org-scoped API keys can use it. See [Query events across an organization](/operate/audit#query-events-across-an-organization).
 
 `billing.manage` covers the organization's commercial relationship with Dome: plan, seats, payment methods, invoices, and billing status. `modelrates.manage` is separate: it covers the organization's upstream provider rate card, including reads because those rates are contract terms. Neither permission cascades from a workspace or tenant role.
 
@@ -145,3 +148,5 @@ Grant these from Manage Access. Agent runtime auth is Cedar:
 - [Scopes](/concepts/platform/scopes) concept for the org → tenant → workspace hierarchy
 - [Authorization Model](/concepts/architecture/authorization-model) concept for Cedar agent authorization
 - [Rules](/reference/controls/rules) reference for the entity, action, and attribute catalogs
+- [Escalations](/govern/escalations) to configure workflows and reviewer access
+- [Webhooks](/operate/webhooks) to configure external-decision delivery

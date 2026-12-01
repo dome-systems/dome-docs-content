@@ -52,6 +52,35 @@ Inside the parentheses, a rule names three constraints in order: `principal`, `a
 
 An omitted constraint matches every value. `==` matches one entity. `is` matches every entity of one type. `in` with a list matches several actions.
 
+## Escalation trigger policies
+
+An `escalate` policy selects an [escalation](/govern/escalations) after Dome has evaluated the ordinary Cedar policy set. It is a trigger, not an authorization grant: a matching `escalate` policy never permits a request by itself.
+
+Use the target syntax with no whitespace between `escalate` and `<`:
+
+```cedar title="high-risk-review.cedar"
+escalate<Dome::Escalation::"high-risk-review">(
+  principal is Dome::Agent,
+  action == Dome::Action::"mcp:call",
+  resource is Dome::MCPTool
+) when {
+  resource.connection_name == "github"
+};
+```
+
+The target is the escalation's name or UUID in the same workspace. Deploy validates that it exists and has an authorization trigger. `escalate` policies are allowed only in workspace and agent bundles. Dome resolves a name to the workflow's stable ID when it deploys the bundle, so renaming the workflow does not detach an already-deployed policy.
+
+Escalation policies use the same `principal`, `action`, `resource`, and request context as ordinary rules. They can also inspect the deterministic baseline through `context.decision`:
+
+| Attribute | Values | Meaning |
+|-----------|--------|---------|
+| `context.decision.outcome` | `permit`, `forbid`, `no_match` | The result before the escalation runs |
+| `context.decision.rule_id` | rule ID or empty | The deterministic rule that decided the result, when one matched |
+
+`context.decision` exists only while Dome evaluates escalation triggers. It is not available to ordinary `permit` or `forbid` policies. Do not author the internal `@dome_escalate` or `@dome_escalation_id` annotations. Dome reserves them and rejects a bundle that contains them.
+
+Deploying a bundle with an `escalate` policy requires escalations preview access. Dome also warns when an older data plane cannot parse the `escalate` keyword. That data plane fails closed until upgraded.
+
 ## Principal attributes
 
 | Attribute | Type | Description |
@@ -132,4 +161,6 @@ Write and simulate against this catalog:
 - [Authorization Model](/concepts/architecture/authorization-model) concept for permit/forbid semantics and effective policy
 - [Authorize Access](/govern/rules) to write, validate, simulate, and apply rules
 - [Simulate](/govern/rules/simulate) to probe decisions before deploy
+- [Escalations](/govern/escalations) to configure an `escalate` target and review workflow
+- [Escalation reference](/reference/controls/escalations) for workflow, resolver, API, and audit details
 - [Permissions](/reference/permissions) reference for platform RBAC (separate from rules)

@@ -3,26 +3,35 @@ title: Escalations
 description: Why Dome routes selected authorization decisions through versioned review workflows
 ---
 
-import { escalation } from '@/snippets/glossary';
-
 <PreviewBadge />
 
-<p>{escalation}</p>
+Escalations hold selected authorization decisions for review before a governed request proceeds. Versioned workflows connect a Cedar `escalate` policy to an operator or external decision link.
 
-## High-level overview
-
-The escalation control adds a review step to selected authorization decisions. A Cedar `escalate` policy identifies the requests that need review, and the workflow ends with an allow or deny outcome.
-
-Escalation workflows are workspace-scoped and versioned. Use them when a static rule is not enough because a designated reviewer must approve or deny an individual request.
+## How an escalation runs
 
 An escalation handles a sensitive request as follows:
 
 1. A Cedar `escalate` policy matches an agent, action, and resource.
-2. The request does not proceed while its required judgment is pending.
-3. A reviewer inspects the judgment context and records `approve` or `deny`.
-4. The caller retries the request, and Dome applies the workflow’s terminal outcome.
+2. The request does not proceed while its required judgment is pending. Callers receive the `escalation_pending` denial detail and retry after review.
+3. The configured resolver records `approve` or `deny`.
+4. The caller retries the request and Dome applies the workflow’s terminal outcome.
 
-Each judgment applies to one triggering request. A later matching request creates its own review, even when it reaches the same escalation.
+Each judgment applies to one logical request. Identical retries resume the same pending judgment. After the request consumes a resolved judgment, a later matching request creates a new review.
+
+Escalations are not permissions. The Cedar baseline runs first, then a matching `escalate` trigger starts the workflow. Every matching workflow must allow the request. Any deny wins, and a runner failure denies the request with `escalation_unavailable`.
+
+## Choose a resolver
+
+Choose the resolver based on who is allowed to make the decision and where they work. Operator judgments stay within Dome, while external judgments deliver a time-limited decision link through a webhook destination.
+
+| Resolver | Who decides | How it resolves |
+|----------|-------------|-----------------|
+| Operator | A Dome user with `escalations.resolve` | CLI, Dashboard, MCP, or API |
+| External | A person holding a signed decision link | The link delivered through the configured webhook destination |
+
+External judgments require a deadline. When a pending judgment reaches its deadline, the next matching evaluation resolves it to deny and follows the workflow's deny branch.
+
+The external URL is a bearer link. Anyone who receives it can decide the judgment until it expires, so send it only to intended reviewers. Only the destination configured on the resolver receives a usable `action_url`. Disabling or deleting that destination invalidates it.
 
 ### When to use an escalation
 
@@ -30,9 +39,9 @@ Use an escalation when an action needs case-by-case review, such as accessing se
 
 Start with a narrow Cedar policy. Expand it only after reviewers confirm that the judgment volume and context are useful.
 
-### What reviewers see
+### What resolvers see
 
-Reviewers see the triggering request's audit context and the rules that routed it to review. They do not see the raw request body in the judgment record.
+Resolvers see the triggering request's audit context and the rules that routed it to review. They do not see raw request content in the judgment record.
 
 Resolved judgments and escalation outcomes remain in the audit trail. Export audit records when your SIEM or review process needs the same decision history.
 
@@ -40,7 +49,11 @@ Resolved judgments and escalation outcomes remain in the audit trail. Export aud
 
 With the escalations model in mind, continue with:
 
-- [escalations](/govern/escalations) to create workflows, attach Cedar policies, and resolve judgments
-- [rules](/concepts/controls/rules) concept for deterministic authorization
+- [Escalations](/govern/escalations) to create workflows, attach Cedar policies, and resolve judgments
+- [Escalation reference](/reference/controls/escalations) for workflow fields, resolver requirements, API operations, and audit events
+- [Rules](/reference/controls/rules#escalation-trigger-policies) for `escalate` syntax and baseline-decision context
+- [Webhooks](/operate/webhooks#route-external-escalation-decisions) to route an external decision link safely
+- [CLI](/cli/govern/escalations), [MCP](/reference/mcp/escalations), or [REST API](/api/tag/escalations/list-escalations) to automate workflows
+- [Permissions](/reference/permissions#workspace-scoped-permissions) to grant workflow and reviewer access
 - [Authorization model](/concepts/architecture/authorization-model) concept for Cedar evaluation
 - [Audit events](/concepts/audit) concept to investigate and export decision history

@@ -1,3 +1,3 @@
 {
-  "pages": ["index", "agents", "gateways", "triggers"]
+  "pages": ["index", "agents", "compute", "gateways", "triggers"]
 }

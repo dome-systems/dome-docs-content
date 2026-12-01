@@ -2,6 +2,7 @@
   "pages": [
     "agents",
     "managed-agents",
+    "compute",
     "gateway",
     "triggers"
   ]

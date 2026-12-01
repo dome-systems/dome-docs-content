@@ -13,7 +13,7 @@ Use it to pick the types you want to query, subscribe to, or alert on. For the e
 Every type is `entity.verb` in present tense: the entity the event is about, then the operation. `agent.register`, `bundle.deploy`, `connection.create`, `workspace.config.update`. Nested entities keep their path, as in `agent.key.rotate` and `verification.provider.update`.
 
 <Callout type="info">
-Event types name a single entity: `agent.register`, `bundle.deploy`, `quota.update`. [Permissions](/reference/permissions) name a collection: `agents.register`, `rules.deploy`, `gateways.manage`. The singular form is always the event; the plural form is always the permission.
+Event types name a single entity: `agent.register`, `bundle.deploy`, `quota.update`. [Permissions](/reference/permissions) name a collection: `agents.register`, `rules.deploy`, `gateways.manage`. The singular form is always the event. The plural form is always the permission.
 </Callout>
 
 ## Event classes
@@ -46,11 +46,11 @@ These five carry the most contract detail:
 
 | Type | Contract |
 |------|----------|
-| `tool.call` | One tool operation. Emits `stage=attempted` and `stage=completed`; the completed row carries `result=allowed` or `result=denied`, plus an independent `error` when handling or dispatch failed. |
+| `tool.call` | One tool operation. Emits `stage=attempted` and `stage=completed`. The completed row carries `result=allowed` or `result=denied`, plus an independent `error` when handling or dispatch failed. |
 | `model.call` | One model operation with the same phase and verdict contract. Completed rows carry token, byte, latency, provider, connection, pool, and model fields when available. |
 | `authorization.evaluate` | Completed Cedar evaluation with `result=allowed` or `result=denied`. |
-| `guard.filter.evaluate` | Completed filter evaluation. The verdict is on the enclosing `tool.call` or `model.call`; this event has no `result`. Payload includes `direction`, `actions`, acting filter IDs, connection facts, and tool/model facts. |
-| `guard.validator.evaluate` | Completed validator evaluation. The verdict is on the enclosing `tool.call`; this event has no `result`. Payload includes `direction`, failed validator IDs, and failure reasons. |
+| `guard.filter.evaluate` | Completed filter evaluation. The verdict is on the enclosing `tool.call` or `model.call`. This event has no `result`. Payload includes `direction`, `actions`, acting filter IDs, connection facts, and tool/model facts. |
+| `guard.validator.evaluate` | Completed validator evaluation. The verdict is on the enclosing `tool.call`. This event has no `result`. Payload includes `direction`, failed validator IDs, and failure reasons. |
 
 ## Webhook delivery
 
@@ -85,7 +85,7 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 
 {/* BEGIN GENERATED CATALOG */}
 
-223 event types, grouped by Connect, Govern, Operate, and Manage. The **Webhook** column marks the 49 types also delivered to webhook subscriptions.
+256 event types, grouped by Connect, Govern, Operate, and Manage. The **Webhook** column marks the 58 types also delivered to webhook subscriptions.
 
 ### Connect
 
@@ -100,10 +100,10 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 | `agent.enrollmenttoken.read` | `governing` | — | Enrollment token metadata was read. |
 | `agent.enrollmenttoken.revoke` | `state_change` | — | An enrollment token was revoked. |
 | `agent.key.create` | `state_change` | ✅ | An API key was issued for an agent. |
-| `agent.key.read` | `governing` | — | agent key metadata was read. The key itself is never returned. |
+| `agent.key.read` | `governing` | — | Agent key metadata was read. The key itself is never returned. |
 | `agent.key.revoke` | `state_change` | ✅ | An agent API key was revoked. |
 | `agent.key.rotate` | `state_change` | ✅ | An agent API key was rotated. |
-| `agent.list` | `governing` | — | agents were listed. |
+| `agent.list` | `governing` | — | Agents were listed. |
 | `agent.reactivate` | `state_change` | ✅ | A suspended agent was returned to active. |
 | `agent.read` | `governing` | — | An agent record was read. |
 | `agent.register` | `state_change` | ✅ | An agent identity was registered. |
@@ -115,12 +115,13 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 | `managedagent.delete` | `state_change` | — | A managed agent was deleted. |
 | `managedagent.list` | `governing` | — | Managed agents or their run history were listed. |
 | `managedagent.read` | `governing` | — | A managed agent or run was read. |
-| `managedagent.run` | `state_change` | ✅ | A managed-agent run started or completed. |
+| `managedagent.run` | `state_change` | ✅ | A managed-agent run started or completed, including compute placement, provider reference, and the outcome of an external sandbox run. |
 | `managedagent.run.cancel` | `state_change` | ✅ | A queued managed-agent run was cancelled before execution. |
+| `managedagent.run.requeue` | `state_change` | — | A retryable managed-agent run attempt was queued again, including its next attempt time and compute placement when available. |
 | `managedagent.run.schedule` | `state_change` | ✅ | A managed-agent run was queued. |
 | `managedagent.update` | `state_change` | — | A managed agent's prompt or model changed. |
 | `managedagent.webhook.create` | `state_change` | — | An agent-scoped webhook trigger was requested. |
-| `managedagent.webhook.read` | `governing` | — | agent-scoped webhook triggers were read. |
+| `managedagent.webhook.read` | `governing` | — | Agent-scoped webhook triggers were read. |
 | `managedagent.webhook.revoke` | `state_change` | — | An agent-scoped webhook trigger was revoked. |
 
 #### Triggers
@@ -171,20 +172,20 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 
 | Event type | Class | Webhook | Description |
 |------------|-------|---------|-------------|
-| `tool.call` | `governing` | ✅ | One tool operation through the tool gateway, from attempt to outcome. |
+| `tool.call` | `governing` | ✅ | One tool operation through the Tool Gateway, from attempt to outcome. |
 | `tool.catalog.read` | `governing` | — | A tool catalog was read. |
 | `tool.catalog.sync` | `state_change` | ✅ | A tool catalog was refreshed from its upstream MCP server. |
 | `tool.list` | `governing` | — | An agent discovered the tools available to it. |
 | `tool.status.set` | `state_change` | ✅ | A tool was enabled or disabled. |
-| `tool.validator.read` | `governing` | — | validator assignments on a tool were read. |
-| `tool.validator.set` | `state_change` | — | A validator was assigned to a tool. |
-| `tool.validator.unset` | `state_change` | — | A validator was removed from a tool. |
+| `tool.validator.read` | `governing` | — | Validator assignments on a tool were read. |
+| `tool.validator.set` | `state_change` | — | A Validator was assigned to a tool. |
+| `tool.validator.unset` | `state_change` | — | A Validator was removed from a tool. |
 
 #### Models
 
 | Event type | Class | Webhook | Description |
 |------------|-------|---------|-------------|
-| `model.call` | `governing` | — | One model operation through the model broker, from attempt to outcome. |
+| `model.call` | `governing` | — | One model operation through the Model Broker, from attempt to outcome. |
 | `model.list` | `governing` | — | An agent listed the models available to it. |
 | `model.upstream.proxy` | `governing` | — | A request was proxied to an upstream model provider. |
 
@@ -199,13 +200,17 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 | `pool.member.delete` | `state_change` | — | A model connection was removed from a pool. |
 | `pool.member.update` | `state_change` | — | A pool member's routing settings changed. |
 | `pool.move` | `state_change` | — | A pool was moved to another scope. |
-| `pool.read` | `governing` | — | model pools were read. |
+| `pool.read` | `governing` | — | Model pools were read. |
 | `pool.update` | `state_change` | — | A pool's routing or failover settings changed. |
 
 #### Connections and credentials
 
+These events record connection configuration, credential operations, and external sandbox lifecycle activity.
+
 | Event type | Class | Webhook | Description |
 |------------|-------|---------|-------------|
+| `compute.instance.create` | `state_change` | — | Dome attempted to create an external sandbox for a managed-agent run. A completion can identify the provider sandbox and a bounded startup failure reason. |
+| `compute.instance.delete` | `state_change` | — | Dome ended an external sandbox at run completion or through orphan cleanup, including cleanup outcome and trigger. |
 | `connection.consent.grant` | `state_change` | — | Consent was granted for an upstream connection. |
 | `connection.create` | `state_change` | ✅ | A connection to an upstream tool or model provider was created. |
 | `connection.credential.disconnect` | `state_change` | — | Stored upstream credentials were disconnected. |
@@ -218,21 +223,22 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 | `connection.oauth.client.register` | `state_change` | — | An OAuth client was registered for a connection. |
 | `connection.oauth.connect` | `security` | — | An OAuth authorization flow ran for a connection. |
 | `connection.read` | `governing` | — | Connections were read. |
+| `connection.setup.test` | `security` | — | An AWS Nitro compute setup check completed, including the first failed step and whether the cause was customer configuration, Dome, or throttling. |
 | `connection.update` | `state_change` | ✅ | A connection's configuration or egress settings changed. |
 
 #### Gateways
 
 | Event type | Class | Webhook | Description |
 |------------|-------|---------|-------------|
-| `gateway.allagentsgrant.set` | `state_change` | — | A workspace-wide agent grant on a gateway was set or cleared. |
-| `gateway.create` | `state_change` | ✅ | A gateway was created. |
-| `gateway.default.set` | `state_change` | — | A gateway was made the workspace default. |
-| `gateway.delete` | `state_change` | ✅ | A gateway was deleted and its endpoint stopped accepting traffic. |
-| `gateway.member.create` | `state_change` | ✅ | A resource was attached to a gateway. |
-| `gateway.member.delete` | `state_change` | ✅ | A resource was detached from a gateway. |
-| `gateway.read` | `governing` | — | gateways were read. |
-| `gateway.state.set` | `state_change` | — | A gateway was enabled or disabled. |
-| `gateway.update` | `state_change` | ✅ | A gateway's configuration changed. |
+| `gateway.allagentsgrant.set` | `state_change` | — | A workspace-wide agent grant on a Gateway was set or cleared. |
+| `gateway.create` | `state_change` | ✅ | A Gateway was created. |
+| `gateway.default.set` | `state_change` | — | A Gateway was made the workspace default. |
+| `gateway.delete` | `state_change` | ✅ | A Gateway was deleted and its endpoint stopped accepting traffic. |
+| `gateway.member.create` | `state_change` | ✅ | A resource was attached to a Gateway. |
+| `gateway.member.delete` | `state_change` | ✅ | A resource was detached from a Gateway. |
+| `gateway.read` | `governing` | — | Gateways were read. |
+| `gateway.state.set` | `state_change` | — | A Gateway was enabled or disabled. |
+| `gateway.update` | `state_change` | ✅ | A Gateway's configuration changed. |
 
 ### Govern
 
@@ -240,7 +246,7 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 
 | Event type | Class | Webhook | Description |
 |------------|-------|---------|-------------|
-| `assistant.run` | `governing` | — | The rules assistant drafted or refined a policy. |
+| `assistant.run` | `governing` | — | The Rules assistant drafted or refined a policy. |
 | `authorization.evaluate` | `governing` | — | Cedar evaluated a governed request and returned allow or deny. |
 | `authorization.simulate` | `governing` | — | A decision was simulated without affecting live traffic. |
 | `bundle.delete` | `state_change` | ✅ | A rule bundle was deleted. |
@@ -253,32 +259,49 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 | `simulation.run` | `state_change` | — | A simulation batch was run against historical or supplied requests. |
 | `snapshot.apply` | `state_change` | — | A policy snapshot was applied. |
 
+#### Escalations
+
+| Event type | Class | Webhook | Description |
+|------------|-------|---------|-------------|
+| `escalation.create` | `state_change` | ✅ | An escalation workflow and its first active version were created. |
+| `escalation.delete` | `state_change` | ✅ | An escalation workflow and its version history were deleted. |
+| `escalation.judgment.consume` | `state_change` | — | A terminal governed request consumed the judgments that decided it. |
+| `escalation.judgment.create` | `state_change` | ✅ | An escalation opened a pending judgment. The targeted webhook delivery may carry a decision link. |
+| `escalation.judgment.evaluate` | `governing` | — | An escalation evaluation read an existing judgment. |
+| `escalation.judgment.resolve` | `state_change` | ✅ | An escalation judgment was approved, denied, or expired. |
+| `escalation.read` | `governing` | — | An escalation workflow or list read was denied. |
+| `escalation.rollback` | `state_change` | ✅ | An earlier escalation workflow configuration was copied into a new active version. |
+| `escalation.run` | `governing` | — | An escalation workflow evaluation started or completed. |
+| `escalation.update` | `state_change` | ✅ | An escalation's metadata or active workflow version changed. |
+
 #### Guards
 
 | Event type | Class | Webhook | Description |
 |------------|-------|---------|-------------|
-| `filter.assignment.set` | `state_change` | — | filter assignments on a connection changed. |
-| `filter.create` | `state_change` | — | A filter guard was created. |
-| `filter.delete` | `state_change` | — | A filter guard was deleted. |
-| `filter.read` | `governing` | — | filter guards were read. |
-| `filter.rollback` | `state_change` | — | A filter guard was rolled back to an earlier version. |
-| `filter.update` | `state_change` | — | A filter guard was updated. |
-| `guard.filter.evaluate` | `governing` | ✅ | A filter inspected request or response content. The verdict stays on the enclosing call. |
-| `guard.validator.evaluate` | `governing` | ✅ | A validator checked a tool call against its schema. The verdict stays on the enclosing call. |
-| `validator.create` | `state_change` | — | A validator guard was created. |
-| `validator.delete` | `state_change` | — | A validator guard was deleted. |
-| `validator.read` | `governing` | — | validator guards were read. |
-| `validator.rollback` | `state_change` | — | A validator guard was rolled back to an earlier version. |
-| `validator.update` | `state_change` | — | A validator guard was updated. |
+| `filter.assignment.set` | `state_change` | — | Filter assignments on a connection changed. |
+| `filter.create` | `state_change` | — | A Filter Guard was created. |
+| `filter.delete` | `state_change` | — | A Filter Guard was deleted. |
+| `filter.read` | `governing` | — | Filter Guards were read. |
+| `filter.rollback` | `state_change` | — | A Filter Guard was rolled back to an earlier version. |
+| `filter.update` | `state_change` | — | A Filter Guard was updated. |
+| `guard.assignment.read` | `governing` | — | Guard assignments for a connection were read. |
+| `guard.assignment.set` | `state_change` | — | Guard assignments for a connection changed. |
+| `guard.filter.evaluate` | `governing` | ✅ | A Filter inspected request or response content. The verdict stays on the enclosing call. |
+| `guard.validator.evaluate` | `governing` | ✅ | A Validator checked a tool call against its schema. The verdict stays on the enclosing call. |
+| `validator.create` | `state_change` | — | A Validator Guard was created. |
+| `validator.delete` | `state_change` | — | A Validator Guard was deleted. |
+| `validator.read` | `governing` | — | Validator Guards were read. |
+| `validator.rollback` | `state_change` | — | A Validator Guard was rolled back to an earlier version. |
+| `validator.update` | `state_change` | — | A Validator Guard was updated. |
 
 #### Quotas
 
 | Event type | Class | Webhook | Description |
 |------------|-------|---------|-------------|
-| `quota.create` | `state_change` | — | A quota was created. |
-| `quota.delete` | `state_change` | — | A quota was removed. |
-| `quota.read` | `governing` | — | quotas were read. |
-| `quota.update` | `state_change` | — | A quota's limit or scope changed. |
+| `quota.create` | `state_change` | — | A Quota was created. |
+| `quota.delete` | `state_change` | — | A Quota was removed. |
+| `quota.read` | `governing` | — | Quotas were read. |
+| `quota.update` | `state_change` | — | A Quota's limit or scope changed. |
 
 ### Operate
 
@@ -330,13 +353,13 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 
 | Event type | Class | Webhook | Description |
 |------------|-------|---------|-------------|
-| `export.read` | `governing` | — | Exportable configuration was listed. |
 | `export.create` | `governing` | — | A configuration export was created. |
-| `import.job.create` | `state_change` | — | An import or plan job was created. |
-| `import.job.read` | `governing` | — | An import job was read. |
+| `export.read` | `governing` | — | Exportable configuration was listed. |
 | `import.job.cancel` | `state_change` | — | Cancellation of an import job was requested. |
-| `import.job.run` | `state_change` | — | An import job reached a terminal result. |
+| `import.job.create` | `state_change` | — | An import or plan job was created. |
 | `import.job.output.consume` | `security` | — | One-time outputs from an import job were revealed. |
+| `import.job.read` | `governing` | — | An import job was read. |
+| `import.job.run` | `state_change` | — | An import job reached a terminal result. |
 
 #### Workspaces
 
@@ -346,13 +369,14 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 | `workspace.config.update` | `state_change` | ✅ | Workspace configuration changed. |
 | `workspace.create` | `state_change` | — | A workspace was created. |
 | `workspace.delete` | `state_change` | — | A workspace was deleted. |
-| `workspace.filterwindow.update` | `state_change` | — | The workspace filter window changed. |
+| `workspace.filterwindow.update` | `state_change` | — | The workspace Filter window changed. |
 | `workspace.freshnesswindow.update` | `state_change` | ✅ | The workspace policy freshness window changed. |
 | `workspace.membership.set` | `state_change` | ✅ | A member's workspace role was assigned or changed. |
 | `workspace.membership.unset` | `state_change` | ✅ | A member was removed from the workspace. |
-| `workspace.physicalgateway.credential.move` | `state_change` | — | gateway credentials were moved between physical gateways. |
+| `workspace.physicalgateway.credential.move` | `state_change` | — | Gateway credentials were moved between physical gateways. |
 | `workspace.physicalgateway.set` | `state_change` | — | The workspace's physical gateway assignment changed. |
 | `workspace.read` | `governing` | — | Workspace records were read. |
+| `workspace.sandbox.provision` | `governing` | — | A workspace sandbox was provisioned. |
 | `workspace.update` | `state_change` | — | Workspace settings changed. |
 
 #### Tenants
@@ -366,6 +390,7 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 | `tenant.membership.set` | `state_change` | — | A member's tenant role was assigned or changed. |
 | `tenant.membership.unset` | `state_change` | — | A member was removed from the tenant. |
 | `tenant.read` | `governing` | — | Tenant records were read. |
+| `tenant.sandbox.provision` | `state_change` | — | A tenant sandbox was provisioned. |
 | `tenant.update` | `state_change` | — | Tenant settings changed. |
 
 #### Organization, SSO, and billing
@@ -378,9 +403,14 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 | `organization.billing.read` | `governing` | — | Billing records were read. |
 | `organization.create` | `state_change` | — | An organization was created. |
 | `organization.defaultphysicalgateway.set` | `state_change` | — | The organization's default physical gateway changed. |
+| `organization.domain.autojoin.set` | `state_change` | — | Automatic membership joining for an organization domain changed. |
 | `organization.domain.create` | `state_change` | — | A verified email domain was added. |
+| `organization.domain.idplink.set` | `state_change` | — | An identity-provider link for an organization domain changed. |
 | `organization.domain.requiresso.set` | `state_change` | — | SSO enforcement for a domain was turned on or off. |
+| `organization.domain.sync` | `state_change` | — | Members for an organization domain were synchronized. |
+| `organization.domain.verified.set` | `state_change` | — | An organization domain's verification state changed. |
 | `organization.featureflags.read` | `governing` | — | Organization feature flags were read. |
+| `organization.mcp.signin.set` | `state_change` | — | The organization MCP sign-in configuration changed. |
 | `organization.membership.read` | `governing` | — | Organization memberships were read. |
 | `organization.membership.set` | `state_change` | — | A member's organization role was assigned or changed. |
 | `organization.membership.unset` | `state_change` | — | A member was removed from the organization. |
@@ -396,6 +426,8 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 | `organization.read` | `governing` | — | Organization records were read. |
 | `organization.seats.set` | `state_change` | — | The purchased seat count changed. |
 | `organization.sku.set` | `state_change` | — | The subscription SKU changed. |
+| `organization.sso.active.set` | `state_change` | — | The active organization SSO configuration changed. |
+| `organization.sso.join.set` | `state_change` | — | Organization SSO joining requirements changed. |
 | `organization.sso.read` | `governing` | — | SSO configuration was read. |
 | `organization.sso.setup.start` | `state_change` | — | An SSO connection setup flow started. |
 | `organization.subscription.cancel` | `state_change` | — | The subscription was cancelled. |
@@ -416,7 +448,9 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 | `integration.instance.update` | `state_change` | — | A connected integration changed. |
 | `mcpcatalog.create` | `state_change` | — | An MCP catalog entry was added. |
 | `mcpcatalog.delete` | `state_change` | — | An MCP catalog entry was removed. |
+| `mcpcatalog.displayname.set` | `state_change` | — | An MCP catalog entry's display name changed. |
 | `mcpcatalog.enabled.set` | `state_change` | — | An MCP catalog entry was enabled or disabled. |
+| `mcpcatalog.review.set` | `state_change` | — | An MCP catalog entry's review state changed. |
 
 #### Scheduled jobs
 
@@ -426,6 +460,7 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 | `job.delete` | `state_change` | — | A scheduled job was deleted. |
 | `job.read` | `governing` | — | Scheduled jobs were read. |
 | `job.run` | `state_change` | — | A scheduled job ran. |
+| `job.suspend` | `state_change` | — | A scheduled job was suspended. |
 | `job.update` | `state_change` | — | A scheduled job was updated. |
 
 {/* END GENERATED CATALOG */}
@@ -436,3 +471,4 @@ This page stops at the event type. Each type also has a typed payload whose fiel
 - [Audit events](/concepts/audit) concept for how the one trail works
 - [Audit events](/operate/audit) to query events and follow activity chains
 - [Subscribe to Events](/operate/webhooks) to send the marked types to a destination
+- [Escalation reference](/reference/controls/escalations#audit-and-webhook-events) for the escalation event lifecycle and webhook payloads

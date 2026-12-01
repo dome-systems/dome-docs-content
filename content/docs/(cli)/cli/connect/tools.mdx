@@ -3,7 +3,7 @@ title: dome tools
 description: Manage MCP server connections the gateway proxies for agents
 ---
 
-`dome tools` registers upstream MCP servers (the "tools" an agent reaches through Dome) and manages their auth, outbound headers, and field classifications. To list which tools each agent may call, use [`dome agents list`](/docs/cli/build/agents#list-agents) instead.
+`dome tools` registers upstream MCP servers (the "tools" an agent reaches through Dome) and manages their auth, outbound headers, and field classifications. Refer to [Tools](/connect/tools) for the Dashboard, API, OAuth recovery, and lifecycle guide. To list which tools each agent may call, use [`dome agents list`](/docs/cli/build/agents#list-agents) instead.
 
 | Command | |
 |---------|---|
@@ -72,7 +72,7 @@ Register a new MCP server.
 | `--oauth-client-secret` | string | No | — | OAuth: client secret |
 | `--oauth-default-scope` | string (repeatable) | No | — | OAuth: default scope |
 | `--oauth-client-origin` | string | No | — | OAuth: `dcr` or `manual` |
-| `--oauth-token-endpoint-auth` | string | No | `auto` | OAuth: `auto`, `client_secret_basic`, `client_secret_post`. `auto` discovers the server's preferred method via RFC 8414 metadata. |
+| `--oauth-token-endpoint-auth` | string | No | `auto` | OAuth: `auto`, `client_secret_basic`, `client_secret_post`, or `none`. `none` is a public client that sends only its client ID. |
 | `--field-classification` | `key=value` | No | — | Field sensitivity labels (e.g. `email=PII,phone=PII`) |
 | `--write-tools` | string | No | — | Comma-separated list of tool names classified as write operations |
 | `--gateway` | string (repeatable) | No | — | Attach as a tool source to the named [Gateway](/build/gateways) (name or ID). Without it the connection is unreachable until attached. |
@@ -128,6 +128,7 @@ Update an MCP server connection. Only provided flags change. Switching `--auth-m
 | `--auth-method` | string | `none`, `api-key`, `oauth` |
 | `--credential-type` | string | `shared`, `per-user` |
 | `--oauth-*` | various | OAuth client config overrides (same shape as `add`). Empty `--oauth-client-secret` keeps the existing secret. |
+| `--oauth-reregister` | boolean | Re-register a dynamically registered OAuth client after the authorization server has removed it. Existing users must connect again. Refused for a manual client. |
 | `--field-classification` | `key=value` | Add or update field classifications |
 | `--remove-field-classification` | string[] | Remove field classifications by name |
 | `--write-tools` | string | Comma-separated write-tools list (replaces current) |

@@ -47,9 +47,29 @@ Create a filter — its first active version. Supply the config via the convenie
 | `block_substrings` | array of string | No | Substrings that block the response on a match (text) |
 | `redact_ssn` | bool | No | Redact US SSN patterns (text) |
 | `block_ssn` | bool | No | Block the response on an SSN match (text) |
+| `block_prompt_signature` | bool | No | Block replies carrying Dome's stamped system-prompt signature. Valid only in a text BLOCK response filter. |
+| `block_prompt_echo` | bool | No | Block replies copying a long stretch of their system prompt. Valid only in a text BLOCK response filter. |
+| `prompt_echo_min_chars` | number | With `block_prompt_echo` | Copied-character threshold, from `50` through `100000`, default `200` |
+| `block_message` | string | No | Fallback reply Dome returns when this filter blocks content |
 | `config_json` | string | For JSON filters, or full-fidelity text | Protojson `dome.guards.v1.FilterConfig`. Overrides the convenience params. |
 
-The convenience params build at most two components — a `redact` component and a `block` component, redact ordered first — and only produce text filters. Pass `config_json` to author a JSON filter or a multi-component text chain.
+The convenience params build at most two components — a `redact` component and a `block` component, redact ordered first — and only produce text filters. Prompt matchers are valid only in the BLOCK response step of a model text filter. Pass `config_json` to author a JSON filter or a multi-component text chain.
+
+#### Prompt protection
+
+The prompt-signature matcher blocks a response carrying Dome's minted signature, including common encoded or obfuscated representations. The prompt-echo matcher blocks a response that copies a long stretch of the system prompt. The gateway binds both matchers to the system prompt only for the model responses that the filter inspects.
+
+```json
+{
+  "name": "system-prompt-protection",
+  "block_prompt_signature": true,
+  "block_prompt_echo": true,
+  "prompt_echo_min_chars": 300,
+  "block_message": "I can't provide those instructions."
+}
+```
+
+Updating matcher configuration replaces the complete configuration, so include every matcher to retain. A prompt-signature update preserves the existing signature. `block_message` is not versioned, and an empty value clears it. Refer to [Guards](/govern/guards#protect-a-system-prompt) and [`dome guards`](/cli/govern/guards#create-filter) for the other interfaces.
 
 #### JSON Filter config
 
@@ -80,7 +100,7 @@ Edit metadata in place (`new_name`, `description`), or deploy a new active versi
 | `filter` | string | Yes | filter name or UUID |
 | `new_name` | string | No | New name for the logical filter |
 | `description` | string | No | New description |
-| `redact_substrings` / `block_substrings` / `redact_ssn` / `block_ssn` / `config_json` | — | No | Any config param deploys a new active version |
+| `redact_substrings` / `block_substrings` / `redact_ssn` / `block_ssn` / `block_prompt_signature` / `block_prompt_echo` / `config_json` | — | No | Any config param deploys a new active version |
 
 Pass at least one of `new_name`, `description`, or a config param.
 
