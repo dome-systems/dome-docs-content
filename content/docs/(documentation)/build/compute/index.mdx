@@ -5,7 +5,7 @@ description: Run managed agents in isolated sandboxes
 
 <PreviewBadge />
 
-Compute chooses where Dome runs a [managed agent](/build/agents/managed). The dashboard and CLI call this resource **compute**. The API calls it a **compute connection**. Every sandbox run starts with a fresh machine, and Dome removes it when the run ends. Use an external compute when you need the sandbox to run in an account or infrastructure you control. Without one, a managed agent uses built-in Dome compute.
+Compute chooses where Dome runs a [managed agent](/docs/build/agents/managed). The dashboard and CLI call this resource **compute**. The API calls it a **compute connection**. Every sandbox run starts with a fresh machine, and Dome removes it when the run ends. Use an external compute when you need the sandbox to run in an account or infrastructure you control. Without one, a managed agent uses built-in Dome compute.
 
 ## What compute provides
 
@@ -19,7 +19,7 @@ Compute separates the execution environment from the agent's identity, model, ga
 | Agent-level assignment | A managed agent has one compute assignment. New runs use its current assignment. |
 | Governed execution | The sandbox uses the agent's existing gateway, rules, audit trail, and run limits. |
 
-<Callout icon="info">Compute is in preview. Ask an organization owner or administrator to [enable public preview](/manage/public-preview). Providers are available only when your organization enables them. Use `dome compute providers` to see the providers and exact requirements available in your workspace.</Callout>
+<Callout icon="info">Compute is in preview. Ask an organization owner or administrator to [enable public preview](/docs/manage/public-preview). Providers are available only when your organization enables them. Use `dome compute providers` to see the providers and exact requirements available in your workspace.</Callout>
 
 ## Choose a provider
 
@@ -39,11 +39,11 @@ Provider settings are not interchangeable. The provider catalog returns the auth
 dome compute providers
 ```
 
-For AWS Nitro, follow the full [AWS Nitro setup guide](/build/compute/aws-nitro). It explains the EKS, IAM, network policy, and validation requirements.
+For AWS Nitro, follow the full [AWS Nitro setup guide](/docs/build/compute/aws-nitro). It explains the EKS, IAM, network policy, and validation requirements.
 
 ## Understand compute
 
-Read the [compute concept](/concepts/agents/compute) to understand how compute fits with managed agents, triggers, gateways, audit, sandbox lifecycle, and configuration portability. It also explains the differences between built-in and external compute before you choose a provider.
+Read the [compute concept](/docs/concepts/agents/compute) to understand how compute fits with managed agents, triggers, gateways, audit, sandbox lifecycle, and configuration portability. It also explains the differences between built-in and external compute before you choose a provider.
 
 ## Create a connection
 
@@ -58,7 +58,7 @@ Creating a connection records the provider settings and stores credentials witho
       --credential api_key="$E2B_API_KEY"
     ```
 
-    <Callout icon="terminal">Reference: [`dome compute create`](/cli/build/compute#create-a-connection)</Callout>
+    <Callout icon="terminal">Reference: [`dome compute create`](/docs/cli/build/compute#create-a-connection)</Callout>
   </Tab>
 
   <Tab value="MCP">
@@ -75,7 +75,7 @@ Creating a connection records the provider settings and stores credentials witho
     }
     ```
 
-    <Callout icon="cpu">Reference: [compute MCP tools](/reference/mcp/compute)</Callout>
+    <Callout icon="cpu">Reference: [compute MCP tools](/docs/reference/mcp/compute)</Callout>
   </Tab>
 
   <Tab value="API">
@@ -94,7 +94,7 @@ Creating a connection records the provider settings and stores credentials witho
     }
     ```
 
-    <Callout icon="code">Reference: [compute API](/api/tag/compute)</Callout>
+    <Callout icon="code">Reference: [compute API](/docs/api/tag/compute)</Callout>
   </Tab>
 </Tabs>
 
@@ -116,13 +116,13 @@ An agent without an explicit assignment uses built-in Dome compute. Assign a nam
   <Tab value="MCP">
     Pass `compute: "e2b-production"` to `dome_managed_agents_create` or `dome_managed_agents_update`.
 
-    <Callout icon="cpu">Reference: [Managed-agent MCP tools](/reference/mcp/managed-agents)</Callout>
+    <Callout icon="cpu">Reference: [Managed-agent MCP tools](/docs/reference/mcp/managed-agents)</Callout>
   </Tab>
 
   <Tab value="API">
     Set `compute_connection_id` in the create or update managed-agent request.
 
-    <Callout icon="code">Reference: [Managed agents API](/api/tag/managed-agents)</Callout>
+    <Callout icon="code">Reference: [Managed agents API](/docs/api/tag/managed-agents)</Callout>
   </Tab>
 </Tabs>
 
@@ -181,11 +181,11 @@ Run the check after any infrastructure or IAM change. A run does not wait for an
 
 ## Observe compute runs
 
-Use managed-agent run details to find the compute provider and Provider ID for an external sandbox. The [compute concept](/concepts/agents/compute#observe-and-move-configuration) explains the sandbox lifecycle and related audit events. For event contracts, use the [audit event catalog](/reference/events/catalog).
+Use managed-agent run details to find the compute provider and Provider ID for an external sandbox. The [compute concept](/docs/concepts/agents/compute#observe-and-move-configuration) explains the sandbox lifecycle and related audit events. For event contracts, use the [audit event catalog](/docs/reference/events/catalog).
 
 ## Export and import compute
 
-Compute participates in [configuration import and export](/manage/import-export). A non-built-in compute exports as a `dome_compute` resource. Provider credentials export as sensitive variables, never as credential values. Managed agents assigned to an external compute retain that relationship in the export, while an assignment to built-in Dome compute is omitted because it is the default.
+Compute participates in [configuration import and export](/docs/manage/import-export). A non-built-in compute exports as a `dome_compute` resource. Provider credentials export as sensitive variables, never as credential values. Managed agents assigned to an external compute retain that relationship in the export, while an assignment to built-in Dome compute is omitted because it is the default.
 
 Export and import are also preview-gated for compute. Include the compute resource and its managed-agent dependents when you want to reproduce their relationship in another workspace.
 
@@ -204,9 +204,9 @@ Compute access is permission-bound. The following permissions apply in addition 
 
 Use these references when you automate compute or integrate it into an operational workflow.
 
-- [AWS Nitro setup](/build/compute/aws-nitro)
-- [Managed agents](/build/agents/managed)
-- [Compute CLI](/cli/build/compute)
-- [Compute MCP tools](/reference/mcp/compute)
-- [Compute API](/api/tag/compute)
-- [Import and export configuration](/manage/import-export)
+- [AWS Nitro setup](/docs/build/compute/aws-nitro)
+- [Managed agents](/docs/build/agents/managed)
+- [Compute CLI](/docs/cli/build/compute)
+- [Compute MCP tools](/docs/reference/mcp/compute)
+- [Compute API](/docs/api/tag/compute)
+- [Import and export configuration](/docs/manage/import-export)

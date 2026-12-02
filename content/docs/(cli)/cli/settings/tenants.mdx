@@ -89,7 +89,7 @@ dome tenants create --name acme-prod --plan managed --join-policy request
 dome tenants create --name acme-staging --org-id 7d2c…
 ```
 
-The success line echoes the resolved join policy so you can verify what the server applied. Unknown values return `InvalidArgument`. See [Join policies](/manage/environments#join-policies) for what each value means. The `get` view surfaces the current Join Policy row.
+The success line echoes the resolved join policy so you can verify what the server applied. Unknown values return `InvalidArgument`. See [Join policies](/docs/manage/environments#join-policies) for what each value means. The `get` view surfaces the current Join Policy row.
 
 <Callout type="info">
   `dome tenants create` works directly after `dome auth login` — no prior `dome context use` is required. As long as `--org-id` (or the default active org) names an org you hold `tenants.manage` on, the request succeeds.

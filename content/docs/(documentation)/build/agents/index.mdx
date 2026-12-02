@@ -8,11 +8,11 @@ import { agent } from '@/snippets/glossary';
 
 <p>{agent}</p>
 
-Refer to [Agents](/concepts/agents) concept for how agent identity works.
+Refer to [Agents](/docs/concepts/agents) concept for how agent identity works.
 
 ## Overview
 
-Dome separates an agent's identity from its credentials and access. Registering an agent creates a durable identity for the application or process, but does not grant access. An API key lets the runtime authenticate as that identity. Allowed resources, gateway membership, and [rules](/govern/rules) determine what requests Dome permits.
+Dome separates an agent's identity from its credentials and access. Registering an agent creates a durable identity for the application or process, but does not grant access. An API key lets the runtime authenticate as that identity. Allowed resources, gateway membership, and [rules](/docs/govern/rules) determine what requests Dome permits.
 
 Because credentials and access are separate, you can rotate a key without changing permissions or change permissions without issuing a new key.
 
@@ -20,22 +20,22 @@ Because credentials and access are separate, you can rotate a key without changi
 
 Dome has three agent types:
 
-- An **external agent** runs in your own runtime. Register it on [External agents](/build/agents/external), then issue the credentials that let it call Dome.
-- A **managed agent** runs on Dome. Configure its prompt, model, gateway, and triggers on [Managed agents](/build/agents/managed).
-- An **interactive agent** is system-provisioned for signed-in human gateway traffic. Configure it through [Interactive access](/build/gateways/interactive-mcp-access).
+- An **external agent** runs in your own runtime. Register it on [External agents](/docs/build/agents/external), then issue the credentials that let it call Dome.
+- A **managed agent** runs on Dome. Configure its prompt, model, gateway, and triggers on [Managed agents](/docs/build/agents/managed).
+- An **interactive agent** is system-provisioned for signed-in human gateway traffic. Configure it through [Interactive access](/docs/build/gateways/interactive-mcp-access).
 
 External and managed agents use the same agent identity, gateway grants, rules, lifecycle, and audit trail. Choose between them based on where the worker should run, not on the permissions it needs.
 
 <Cards>
-  <Card title="External agent" href="/build/agents/external">
+  <Card title="External agent" href="/docs/build/agents/external">
     Register and operate an agent that runs in your own runtime.
   </Card>
-  <Card title="Managed agent" href="/build/agents/managed">
+  <Card title="Managed agent" href="/docs/build/agents/managed">
     Configure an agent that Dome runs from a prompt, model, gateway, and triggers.
   </Card>
 </Cards>
 
-For external and managed agents, configure [delegated identity](/build/agents/delegated) only when access must depend on the person the agent acts for. Interactive agents receive the signed-in person's identity through interactive access. When one agent spawns others, set a [parent](#hierarchy) at registration time.
+For external and managed agents, configure [delegated identity](/docs/build/agents/delegated) only when access must depend on the person the agent acts for. Interactive agents receive the signed-in person's identity through interactive access. When one agent spawns others, set a [parent](#hierarchy) at registration time.
 
 ## Allowed resources
 
@@ -51,7 +51,7 @@ Each selection generates the actions it implies:
 | tool | `mcp:call`, `mcp:discover` |
 | gateway | `llm:invoke`, `mcp:call`, `mcp:discover` |
 
-When the shorthand cannot express a condition, such as a time window, a PII field, or an act-as claim, create [rules](/govern/rules) directly. A generated bundle adds to workspace defaults rather than replacing them.
+When the shorthand cannot express a condition, such as a time window, a PII field, or an act-as claim, create [rules](/docs/govern/rules) directly. A generated bundle adds to workspace defaults rather than replacing them.
 
 You can set allowed resources while registering or updating an agent.
 
@@ -61,13 +61,13 @@ An agent can act for a person rather than only for itself. When it presents an a
 
 On the agent you choose the verification method (`oidc`, `hmac`, `bound`, or `none`), whether a claim is mandatory on every request, which provider to use, and optional allow-lists by group, email, or subject. An agent with no restrictions accepts any verified identity. Like allowed resources, these settings generate rules, so changing them needs `rules.deploy`.
 
-Workspace providers, the workspace floor, and claim-aware rules are on [Delegated agents](/build/agents/delegated). You can configure per-agent settings while registering or updating an agent.
+Workspace providers, the workspace floor, and claim-aware rules are on [Delegated agents](/docs/build/agents/delegated). You can configure per-agent settings while registering or updating an agent.
 
 ## Hierarchy
 
 An agent can have a parent. The parent and its descendants form a hierarchy, which helps when one agent spawns or manages others and you want to act on them together. A hierarchy grants no access on its own, and each agent reaches only what you allow it.
 
-A hierarchy can be at most 10 levels deep, and a parent and child must belong to the same tenant. You can set an agent's parent while registering it. An update cannot change it afterward. How lifecycle operations reach descendants is under [Agent lifecycle](/concepts/agents/agent-lifecycle).
+A hierarchy can be at most 10 levels deep, and a parent and child must belong to the same tenant. You can set an agent's parent while registering it. An update cannot change it afterward. How lifecycle operations reach descendants is under [Agent lifecycle](/docs/concepts/agents/agent-lifecycle).
 
 ## Token lifetime
 
@@ -77,11 +77,11 @@ Shorten the lifetime for ephemeral jobs. Lengthen it only when refresh overhead 
 
 ## Next steps
 
-- [External agents](/build/agents/external) to register an agent you run.
-- [Managed agents](/build/agents/managed) to configure an agent Dome runs.
-- [Delegated agents](/build/agents/delegated) when access must depend on the person the agent acts for.
-- [Tools](/connect/tools) and [Models](/connect/models) an agent can call.
-- [gateways](/build/gateways) for membership and grants.
-- [Develop](/develop) to authenticate and route runtime traffic.
-- [Agent lifecycle](/concepts/agents/agent-lifecycle) concept for states and cascades.
-- [Agent concepts](/concepts/agents) for the identity and authorization model.
+- [External agents](/docs/build/agents/external) to register an agent you run.
+- [Managed agents](/docs/build/agents/managed) to configure an agent Dome runs.
+- [Delegated agents](/docs/build/agents/delegated) when access must depend on the person the agent acts for.
+- [Tools](/docs/connect/tools) and [Models](/docs/connect/models) an agent can call.
+- [gateways](/docs/build/gateways) for membership and grants.
+- [Develop](/docs/develop) to authenticate and route runtime traffic.
+- [Agent lifecycle](/docs/concepts/agents/agent-lifecycle) concept for states and cascades.
+- [Agent concepts](/docs/concepts/agents) for the identity and authorization model.

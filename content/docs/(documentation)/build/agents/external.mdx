@@ -8,11 +8,11 @@ import { agent } from '@/snippets/glossary';
 
 <p>{agent}</p>
 
-Refer to [Agents](/concepts/agents) concept for how agent identity works.
+Refer to [Agents](/docs/concepts/agents) concept for how agent identity works.
 
 ## Overview
 
-An external agent runs in your own runtime. Registering it creates a durable identity for the application or process, but does not grant access. An API key lets the runtime authenticate as that identity. Allowed resources, gateway membership, and [Rules](/govern/rules) determine what requests Dome permits.
+An external agent runs in your own runtime. Registering it creates a durable identity for the application or process, but does not grant access. An API key lets the runtime authenticate as that identity. Allowed resources, gateway membership, and [Rules](/docs/govern/rules) determine what requests Dome permits.
 
 Because credentials and access are separate, you can rotate a key without changing permissions or change permissions without issuing a new key.
 
@@ -24,7 +24,7 @@ For an external agent, the typical workflow is:
 2. [Get the agent](#get-agent) to confirm the record and note the workspace gateway endpoint.
 3. Allow the [resources](#allowed-resources) it needs.
 4. [Create an API key](#create-key) for the runtime.
-5. Point the client at Dome. Refer to [Develop](/develop#authenticate).
+5. Point the client at Dome. Refer to [Develop](/docs/develop#authenticate).
 
 ### Allowed resources
 
@@ -40,7 +40,7 @@ Each selection generates the actions it implies:
 | tool | `mcp:call`, `mcp:discover` |
 | gateway | `llm:invoke`, `mcp:call`, `mcp:discover` |
 
-When the shorthand cannot express a condition, such as a time window, a PII field, or an act-as claim, create [Rules](/govern/rules) directly. A generated bundle adds to workspace defaults rather than replacing them.
+When the shorthand cannot express a condition, such as a time window, a PII field, or an act-as claim, create [Rules](/docs/govern/rules) directly. A generated bundle adds to workspace defaults rather than replacing them.
 
 You can allow resources when you [register an agent](#register-agent) or [change them later](#change-allowed-resources).
 
@@ -50,7 +50,7 @@ An agent can act for a person rather than only for itself. When it presents an a
 
 On the agent you choose the verification method (`oidc`, `hmac`, `bound`, or `none`), whether a claim is mandatory on every request, which provider to use, and optional allow-lists by group, email, or subject. An agent with no restrictions accepts any verified identity. Like allowed resources, these settings generate rules, so changing them needs `rules.deploy`.
 
-Workspace providers, the workspace floor, and claim-aware rules are on [Delegated agents](/build/agents/delegated). You can configure per-agent settings when you [register](#register-agent) or [update](#change-end-user-identity) the agent.
+Workspace providers, the workspace floor, and claim-aware rules are on [Delegated agents](/docs/build/agents/delegated). You can configure per-agent settings when you [register](#register-agent) or [update](#change-end-user-identity) the agent.
 
 ### Hierarchy
 
@@ -69,7 +69,7 @@ Shorten the lifetime for ephemeral jobs. Lengthen it only when refresh overhead 
 Before you begin:
 
 - Install and authenticate the Dome CLI, then select a workspace context
-- Create or select a [Gateway](/build/gateways), attach the required resources, and grant the agent access
+- Create or select a [Gateway](/docs/build/gateways), attach the required resources, and grant the agent access
 
 ### Permissions
 
@@ -219,7 +219,7 @@ Update an agent to change its metadata or [token lifetime](#token-lifetime). Onl
 
 ### Change allowed resources
 
-You can change which pools, models, tools, and gateways the agent may reach. Refer to [Allowed resources](#allowed-resources) for what these grants mean. When you allow models, a pool is usually the better choice than an individual model, because a pool can [fail over and load-balance](/connect/pools).
+You can change which pools, models, tools, and gateways the agent may reach. Refer to [Allowed resources](#allowed-resources) for what these grants mean. When you allow models, a pool is usually the better choice than an individual model, because a pool can [fail over and load-balance](/docs/connect/pools).
 
 <Callout icon="key">Requires `agents.register` and `rules.deploy`, because every change regenerates the agent's rule bundle.</Callout>
 
@@ -281,7 +281,7 @@ The generated rules propagate through rule sync. Until an agent's generated rule
 
 ### Change end-user identity
 
-You can also change how Dome verifies the end user an agent acts for, and which identities it may present. Refer to [Delegated identity](#delegated-identity) and [Delegated agents](/build/agents/delegated) for providers and the workspace floor.
+You can also change how Dome verifies the end user an agent acts for, and which identities it may present. Refer to [Delegated identity](#delegated-identity) and [Delegated agents](/docs/build/agents/delegated) for providers and the workspace floor.
 
 <Callout icon="key">Requires `agents.register` and `rules.deploy`.</Callout>
 
@@ -481,7 +481,7 @@ When agents are in a [hierarchy](#hierarchy), lifecycle operations reach descend
 | Revoke | The agent and every descendant, always, depth-first, any state |
 | Delete | The agent alone, or the agent plus its descendants when you request a cascade |
 
-Parent and child must already share a tenant. Hierarchy does not grant access. Full transition detail is on the [Agent Lifecycle](/concepts/agents/agent-lifecycle) concept.
+Parent and child must already share a tenant. Hierarchy does not grant access. Full transition detail is on the [Agent Lifecycle](/docs/concepts/agents/agent-lifecycle) concept.
 
 ### Suspend
 
@@ -880,7 +880,7 @@ Revoke a key to retire it without affecting the agent's other keys. A revoked ke
 
 ## Manage agent-scoped rules
 
-Agent-scope rules apply to one agent, for conditions [allowed resources](#allowed-resources) cannot express. They evaluate in addition to organization, tenant, and workspace rules, and a deny at the workspace scope overrides an allow at the agent scope. Refer to [Authorize Access](/govern/rules) for creating rules, inherited scopes, and deployment.
+Agent-scope rules apply to one agent, for conditions [allowed resources](#allowed-resources) cannot express. They evaluate in addition to organization, tenant, and workspace rules, and a deny at the workspace scope overrides an allow at the agent scope. Refer to [Authorize Access](/docs/govern/rules) for creating rules, inherited scopes, and deployment.
 
 ### Assign rules
 
@@ -958,8 +958,8 @@ Retrieve the rules assigned at the agent scope. The result excludes the organiza
 
 ## Next steps
 
-- [Delegated agents](/build/agents/delegated) when access must depend on the person
-- [Tools](/connect/tools) and [Models](/connect/models) an agent can call
-- [Gateways](/build/gateways) for membership and grants
-- [Develop](/develop#authenticate) to authenticate and route runtime traffic
-- [Agent Lifecycle](/concepts/agents/agent-lifecycle) concept for states and cascades
+- [Delegated agents](/docs/build/agents/delegated) when access must depend on the person
+- [Tools](/docs/connect/tools) and [Models](/docs/connect/models) an agent can call
+- [Gateways](/docs/build/gateways) for membership and grants
+- [Develop](/docs/develop#authenticate) to authenticate and route runtime traffic
+- [Agent Lifecycle](/docs/concepts/agents/agent-lifecycle) concept for states and cascades

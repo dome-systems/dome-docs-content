@@ -82,8 +82,8 @@ To do this, you will:
 
 For this tutorial, you will need:
 
-- The Dome CLI. Refer to [Install](/install) for Homebrew and direct-download instructions.
-- A tenant `admin` role (or an org `owner` / `admin` via cascade) to create the workspace, plus permission to deploy rules. Refer to [Permissions](/concepts/platform/permissions).
+- The Dome CLI. Refer to [Install](/docs/install) for Homebrew and direct-download instructions.
+- A tenant `admin` role (or an org `owner` / `admin` via cascade) to create the workspace, plus permission to deploy rules. Refer to [Permissions](/docs/concepts/platform/permissions).
 - Optional: Cursor, Claude Code, or another MCP client that accepts a remote URL plus a bearer `Authorization` header. If you only want to exercise the governed tools, curl is enough — skip [Connect your client](#connect-your-client) after you have the gateway URL and agent key.
 
 ### Install the CLI
@@ -161,9 +161,9 @@ Dome nests resources so teams can share a company account without sharing data.
 
 - An **organization** is the company boundary for billing, ownership, and invites.
 - A **tenant** is a hard isolation wall inside that company. Agents and data in one tenant cannot see another.
-- A **workspace** is where you actually work: agents, tools, rules, and audit. Refer to [Platform scope](/concepts/platform/scopes) concept.
+- A **workspace** is where you actually work: agents, tools, rules, and audit. Refer to [Platform scope](/docs/concepts/platform/scopes) concept.
 
-Create a standard [workspace](/concepts/platform/scopes) for this tutorial. It has the same capabilities as any other workspace, so use a clear name and delete it only when you no longer need its resources.
+Create a standard [workspace](/docs/concepts/platform/scopes) for this tutorial. It has the same capabilities as any other workspace, so use a clear name and delete it only when you no longer need its resources.
 
 ```bash
 dome workspaces create --name studio-get-started
@@ -186,9 +186,9 @@ Check that the workspace reads `studio-get-started` before continuing. Everythin
 
 ## Add a tool
 
-A [tool](/connect/tools) is a backend the gateway calls on an agent's behalf. The agent never sees its URL or credentials.
+A [tool](/docs/connect/tools) is a backend the gateway calls on an agent's behalf. The agent never sees its URL or credentials.
 
-Register the public demo server as `demo-hr` and attach it to Default, the [Gateway](/build/gateways) your client will connect to. A tool is unreachable until it belongs to one.
+Register the public demo server as `demo-hr` and attach it to Default, the [Gateway](/docs/build/gateways) your client will connect to. A tool is unreachable until it belongs to one.
 
 ```bash
 dome tools add \
@@ -203,7 +203,7 @@ The connection name prefixes every tool it exposes, so the demo server's ten too
 
 ## Redact contact fields
 
-The assistant needs employee directory details. It does not need anyone's email address or phone number. A [Guard](/govern/guards) inspects tool responses before they reach the agent, so you can strip those fields without asking the backend to change.
+The assistant needs employee directory details. It does not need anyone's email address or phone number. A [Guard](/docs/govern/guards) inspects tool responses before they reach the agent, so you can strip those fields without asking the backend to change.
 
 Tool connections take JSON filters, which match fields by path and act on them. Create `redact-contact.json`:
 
@@ -252,7 +252,7 @@ Assignments are per direction. This one inspects what comes back from the tool. 
 
 ## Create the agent
 
-Register an [agent](/concepts/agents/identity) to mint its identity, then issue a credential.
+Register an [agent](/docs/concepts/agents/identity) to mint its identity, then issue a credential.
 
 ```bash
 dome agents register --name hr-assistant --if-not-exists
@@ -347,7 +347,7 @@ Because only the `mcp:call` rules carry an allowlist, these rules gate invocatio
 
 ## Connect your client
 
-Point your MCP client at the Default gateway's [tools ingress](/concepts/gateways/tools-gateway) and authenticate as the agent. That path is where MCP discovery and `tools/call` traffic enter the data plane:
+Point your MCP client at the Default gateway's [tools ingress](/docs/concepts/gateways/tools-gateway) and authenticate as the agent. That path is where MCP discovery and `tools/call` traffic enter the data plane:
 
 ```
 https://<gateway-host>/gateways/<DEFAULT_GATEWAY_ID>/mcp
@@ -645,5 +645,5 @@ You learned how to register an agent, attach a tool through a gateway, deploy ru
 
 Refer to the following docs for topics covered in this lab:
 
-- [Agents](/build/agents) to manage identities, keys, and lifecycle
-- [Authorize Access](/govern/rules) to write and deploy Cedar rules
+- [Agents](/docs/build/agents) to manage identities, keys, and lifecycle
+- [Authorize Access](/docs/govern/rules) to write and deploy Cedar rules

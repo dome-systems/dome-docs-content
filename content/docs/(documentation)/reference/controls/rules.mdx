@@ -6,7 +6,7 @@ description: Entity types, actions, attributes, constraint forms, and argument k
 
 This page lists `Dome::*` entity types, actions the gateways set, attributes and argument keys rules can read, and constraint forms. It does not catalog customer-owned `resource.<key>` vocabulary.
 
-Dome rules are based on [Cedar](https://www.cedarpolicy.com/) policies. For how evaluation works, see the [Authorization Model](/concepts/architecture/authorization-model) concept. To write and deploy rules, see [Authorize Access](/govern/rules).
+Dome rules are based on [Cedar](https://www.cedarpolicy.com/) policies. For how evaluation works, see the [Authorization Model](/docs/concepts/architecture/authorization-model) concept. To write and deploy rules, see [Authorize Access](/docs/govern/rules).
 
 ## Entity types
 
@@ -38,7 +38,7 @@ Actions are string literals. There is no separate registration step. The gateway
 
 `llm:count-tokens` is distinct from `llm:invoke`, so token counting can be allowed broadly while invocation stays tightly gated. `llm:passthrough` is likewise distinct from `llm:invoke`.
 
-The LLM protocol endpoint catalog lives on the [LLM gateway](/concepts/gateways/llm-gateway#endpoints) concept.
+The LLM protocol endpoint catalog lives on the [LLM gateway](/docs/concepts/gateways/llm-gateway#endpoints) concept.
 
 ## Constraint forms
 
@@ -54,7 +54,7 @@ An omitted constraint matches every value. `==` matches one entity. `is` matches
 
 ## Escalation trigger policies
 
-An `escalate` policy selects an [escalation](/govern/escalations) after Dome has evaluated the ordinary Cedar policy set. It is a trigger, not an authorization grant: a matching `escalate` policy never permits a request by itself.
+An `escalate` policy selects an [escalation](/docs/govern/escalations) after Dome has evaluated the ordinary Cedar policy set. It is a trigger, not an authorization grant: a matching `escalate` policy never permits a request by itself.
 
 Use the target syntax with no whitespace between `escalate` and `<`:
 
@@ -92,7 +92,7 @@ Deploying a bundle with an `escalate` policy requires escalations preview access
 | `act_as.groups` | set of strings | End-user groups |
 | `act_as.claims` | record | Additional customer-defined claims |
 
-`metadata` is present only when the agent record carries at least one pair, so guard reads with `principal has metadata` before dereferencing a key. Act-as attributes are available only when the act-as header is present and verified. Claim names and verification methods for setup are on [Delegated agents](/build/agents/delegated#identity-claims).
+`metadata` is present only when the agent record carries at least one pair, so guard reads with `principal has metadata` before dereferencing a key. Act-as attributes are available only when the act-as header is present and verified. Claim names and verification methods for setup are on [Delegated agents](/docs/build/agents/delegated#identity-claims).
 
 ## Resource attributes
 
@@ -105,7 +105,7 @@ Reserved structural attributes cannot be overridden.
 | `gateways` | set | gateway IDs that include this resource (stamped at sync from membership) |
 | `<custom>` | string, bool, long, set, record | Any top-level key in the connection's `attributes` JSONB |
 
-The custom attribute namespace is customer-owned. Dome does not define keys such as `pii_certified` or `data_locality`. Those come from whatever your team stores on the connection. A gateway grant can test membership with `resource.gateways.contains("<id>")`. Configure membership on [Gateways](/build/gateways#resource-membership).
+The custom attribute namespace is customer-owned. Dome does not define keys such as `pii_certified` or `data_locality`. Those come from whatever your team stores on the connection. A gateway grant can test membership with `resource.gateways.contains("<id>")`. Configure membership on [Gateways](/docs/build/gateways#resource-membership).
 
 Supported value shapes: strings, booleans, whole-number JSON numbers (`Long`), homogeneous sets, and nested records. Fractional numbers, `null`, and mixed-type lists are dropped. Reserved keys (`type`, `name`, `arguments`) are ignored if present in `attributes`.
 
@@ -120,7 +120,7 @@ For LLM actions, Dome also injects server-side keys that describe the upstream a
 | `resource.connection_name` | Resolved connection's name. |
 | `resource.pool` | Pool that routed the call, or absent when the request addressed a connection directly. |
 
-`resolved_model`, `connection_name`, and `pool` win over any same-named key in `attributes`. On failover, each candidate upstream is evaluated against its own attributes and resolved model. Use `resource.pool` to grant every model behind a pool without enumerating members. Direct connection calls leave `resource.pool` unset, so a pool grant does not authorize them. Ingress behavior is on the [LLM gateway](/concepts/gateways/llm-gateway#authorization) concept.
+`resolved_model`, `connection_name`, and `pool` win over any same-named key in `attributes`. On failover, each candidate upstream is evaluated against its own attributes and resolved model. Use `resource.pool` to grant every model behind a pool without enumerating members. Direct connection calls leave `resource.pool` unset, so a pool grant does not authorize them. Ingress behavior is on the [LLM gateway](/docs/concepts/gateways/llm-gateway#authorization) concept.
 
 ## Per-call arguments
 
@@ -152,15 +152,15 @@ By default the audit event for a call does not persist `resource.arguments`, bec
 | No rule matches | Denied (default-deny) |
 | Evaluator error, stale policy, or no policy loaded | Denied |
 
-`forbid` always wins over `permit`, regardless of scope. Refer to [Authorization Model](/concepts/architecture/authorization-model) concept for effective policy assembly and fail-closed detail.
+`forbid` always wins over `permit`, regardless of scope. Refer to [Authorization Model](/docs/concepts/architecture/authorization-model) concept for effective policy assembly and fail-closed detail.
 
 ## Next steps
 
 Write and simulate against this catalog:
 
-- [Authorization Model](/concepts/architecture/authorization-model) concept for permit/forbid semantics and effective policy
-- [Authorize Access](/govern/rules) to write, validate, simulate, and apply rules
-- [Simulate](/govern/rules/simulate) to probe decisions before deploy
-- [Escalations](/govern/escalations) to configure an `escalate` target and review workflow
-- [Escalation reference](/reference/controls/escalations) for workflow, resolver, API, and audit details
-- [Permissions](/reference/permissions) reference for platform RBAC (separate from rules)
+- [Authorization Model](/docs/concepts/architecture/authorization-model) concept for permit/forbid semantics and effective policy
+- [Authorize Access](/docs/govern/rules) to write, validate, simulate, and apply rules
+- [Simulate](/docs/govern/rules/simulate) to probe decisions before deploy
+- [Escalations](/docs/govern/escalations) to configure an `escalate` target and review workflow
+- [Escalation reference](/docs/reference/controls/escalations) for workflow, resolver, API, and audit details
+- [Permissions](/docs/reference/permissions) reference for platform RBAC (separate from rules)

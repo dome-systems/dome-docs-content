@@ -3,7 +3,7 @@ title: dome webhooks
 description: Manage webhook subscriptions, delivery history, and the provider catalog
 ---
 
-`dome webhooks` subscribes your HTTPS endpoints to Dome events, delivered as signed webhooks from the active workspace. Each subscription carries its endpoint and event selection, and deliveries are inspected, replayed, or cancelled separately. Refer to [Webhooks](/operate/webhooks) for the delivery contract.
+`dome webhooks` subscribes your HTTPS endpoints to Dome events, delivered as signed webhooks from the active workspace. Each subscription carries its endpoint and event selection, and deliveries are inspected, replayed, or cancelled separately. Refer to [Webhooks](/docs/operate/webhooks) for the delivery contract.
 
 | Command | |
 |---------|---|
@@ -92,7 +92,7 @@ The signing secret prints **once** — capture it before the terminal closes. It
 | `key~=glob` | Glob pattern. `*` any run, `?` one char, `\` escapes. Matches the full value, case-sensitive. |
 | `tool=conn/tool` | Sugar. Splits at the first `/` into `connection_name` + `tool_name` filters; each side globs when it contains `*` or `?`. |
 
-Filter keys: `agent_name`, `connection_name` (resolved from IDs at delivery time), `agent_id`, `tool_name`, plus each event type's own filterable payload fields — browse them with [`dome audit catalog`](/operate/audit#browse-the-event-catalog) or the dashboard **Event catalog** tab. An event delivers only if it satisfies every filter that applies to its type.
+Filter keys: `agent_name`, `connection_name` (resolved from IDs at delivery time), `agent_id`, `tool_name`, plus each event type's own filterable payload fields — browse them with [`dome audit catalog`](/docs/operate/audit#browse-the-event-catalog) or the dashboard **Event catalog** tab. An event delivers only if it satisfies every filter that applies to its type.
 
 ### Update subscription
 

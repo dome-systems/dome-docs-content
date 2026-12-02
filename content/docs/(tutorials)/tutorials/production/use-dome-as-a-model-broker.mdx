@@ -64,7 +64,7 @@ In this tutorial, you will hold a provider key in Dome, register your assistant,
 
 For this tutorial, you will need:
 
-- The Dome CLI. Refer to [Install](/install) for Homebrew and direct-download instructions.
+- The Dome CLI. Refer to [Install](/docs/install) for Homebrew and direct-download instructions.
 - A tenant `admin` role (or an org `owner` / `admin` via cascade) to create the workspace, plus permission to deploy rules.
 - An API key for OpenAI, Anthropic, or both. Dome calls the provider on your behalf, so the spend lands on your provider account. A key for each provider lets you try swapping which model answers a given client, later in this tutorial.
 - Cursor, Claude Code, or Codex, each configurable with a custom model base URL and key.
@@ -90,7 +90,7 @@ dome context current
 
 ## Add a model connection
 
-A [model connection](/connect/models) is one upstream LLM endpoint and the credential Dome uses to reach it. The endpoint a client points at is a wire protocol, not a provider. Dome's Anthropic-shaped endpoint and its OpenAI-compatible endpoint can each resolve to any connection you name. The model behind a connection does not have to match the client calling it.
+A [model connection](/docs/connect/models) is one upstream LLM endpoint and the credential Dome uses to reach it. The endpoint a client points at is a wire protocol, not a provider. Dome's Anthropic-shaped endpoint and its OpenAI-compatible endpoint can each resolve to any connection you name. The model behind a connection does not have to match the client calling it.
 
 Add whichever provider you have a key for. Add both if you want to try the swap later in this tutorial:
 
@@ -115,7 +115,7 @@ Add whichever provider you have a key for. Add both if you want to try the swap 
   </Tab>
 </Tabs>
 
-`--gateway Default` attaches it directly, without a pool. A [pool](/connect/pools) buys you failover and weighted routing across several connections. Reach for one once you have more than one model to route across; a single connection does not need it.
+`--gateway Default` attaches it directly, without a pool. A [pool](/docs/connect/pools) buys you failover and weighted routing across several connections. Reach for one once you have more than one model to route across; a single connection does not need it.
 
 Confirm the connection is registered:
 
@@ -127,7 +127,7 @@ dome models get claude-broker   # or openai-broker
 
 Every call through a gateway is authorized and audited against this agent identity, not against Cursor, Claude Code, or Codex as a product.
 
-Register an [agent](/concepts/agents/identity) for your assistant, then mint a credential:
+Register an [agent](/docs/concepts/agents/identity) for your assistant, then mint a credential:
 
 ```bash
 dome agents register --name code-assistant --if-not-exists
@@ -142,7 +142,7 @@ The `Token: dome_…` value is shown once. Save it. You paste it into your clien
 
 ## Authorize inference
 
-Grant access to the [Gateway](/build/gateways) if you have not already:
+Grant access to the [Gateway](/docs/build/gateways) if you have not already:
 
 ```bash
 dome gateways access grant Default code-assistant
@@ -307,6 +307,6 @@ Expect a completed `model.call` event naming `claude-broker` or `openai-broker`,
 
 Your assistant's own inference (not just a demo script) now runs through Dome. Continue with:
 
-- [Set Usage Limits](/govern/quotas) to cap what your assistant can spend per day or month before it becomes a surprise invoice
+- [Set Usage Limits](/docs/govern/quotas) to cap what your assistant can spend per day or month before it becomes a surprise invoice
 - [Call a model through a pool](/tutorials/get-started/call-a-model-through-a-pool) to add failover across two models behind the same name
 - [Use Dome as an MCP gateway](/tutorials/production/use-dome-as-an-mcp-gateway) if you have not governed this assistant's tool calls yet

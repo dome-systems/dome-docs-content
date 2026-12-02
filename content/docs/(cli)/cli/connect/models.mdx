@@ -3,7 +3,7 @@ title: dome models
 description: Manage LLM model connections and routing pools
 ---
 
-`dome models` registers LLM upstreams the gateway proxies and groups them into routing pools that fan out across providers with priority, weighting, and failover. Refer to [Models](/connect/models) for the Dashboard, API, OAuth recovery, and lifecycle guide.
+`dome models` registers LLM upstreams the gateway proxies and groups them into routing pools that fan out across providers with priority, weighting, and failover. Refer to [Models](/docs/connect/models) for the Dashboard, API, OAuth recovery, and lifecycle guide.
 
 Supported upstreams: Anthropic, OpenAI, Azure OpenAI, Google, Bedrock, hosted OpenAI-compatible vendors (Groq, Mistral, Together, Fireworks, DeepSeek, xAI, Perplexity, Cohere, OpenRouter, Cerebras, NVIDIA, DeepInfra, SambaNova, AI21, Moonshot, Z.ai, Meta, Xiaomi, MiniMax, Tencent, ByteDance, Baseten, Wafer, Alibaba, Databricks), and self-hosted endpoints.
 
@@ -192,7 +192,7 @@ Register an LLM model upstream. The shared API key, when supplied, is stored und
 
 | Flag | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| `--provider` | string | Yes | — | `openai`, `anthropic`, `google`, `bedrock`, `azure_openai`, `mistral`, `groq`, `together`, `fireworks`, `deepseek`, `xai`, `perplexity`, `cohere`, `openrouter`, `cerebras`, `nvidia`, `deepinfra`, `sambanova`, `ai21`, `moonshot`, `zai`, `meta`, `xiaomi`, `minimax`, `tencent`, `bytedance`, `baseten`, `wafer`, `alibaba`, `databricks`, `openai_compatible`, `custom`. Refer to [Supported providers](/reference/resources/models#providers) reference. |
+| `--provider` | string | Yes | — | `openai`, `anthropic`, `google`, `bedrock`, `azure_openai`, `mistral`, `groq`, `together`, `fireworks`, `deepseek`, `xai`, `perplexity`, `cohere`, `openrouter`, `cerebras`, `nvidia`, `deepinfra`, `sambanova`, `ai21`, `moonshot`, `zai`, `meta`, `xiaomi`, `minimax`, `tencent`, `bytedance`, `baseten`, `wafer`, `alibaba`, `databricks`, `openai_compatible`, `custom`. Refer to [Supported providers](/docs/reference/resources/models#providers) reference. |
 | `--model` | string | No | — | model id (e.g. `gpt-4o-mini`, `claude-3-5-sonnet-20241022`) |
 | `--endpoint` | string | No | registry default | Provider endpoint URL. Required for `azure_openai`, `bedrock`, `databricks`, `openai_compatible`, and `custom`. |
 | `--auth-method` | string | No | `api-key` | `none`, `api-key`, `oauth` |
@@ -203,7 +203,7 @@ Register an LLM model upstream. The shared API key, when supplied, is stored und
 | `--attributes` | JSON | No | — | Cedar attributes as JSON object |
 | `--filter-window-bytes` | uint32 | No | `0` | Outbound filter window in bytes for this connection. `0` inherits the workspace floor; the engine takes the max of workspace, connection, and per-request. |
 | `--filter-window-tokens` | uint32 | No | `0` | Outbound filter window in tokens for this connection. `0` inherits the workspace floor. |
-| `--gateway` | string (repeatable) | No | — | Attach directly to the named [Gateway](/build/gateways) (name or ID). Without it the model is unreachable until attached. |
+| `--gateway` | string (repeatable) | No | — | Attach directly to the named [Gateway](/docs/build/gateways) (name or ID). Without it the model is unreachable until attached. |
 | `--oauth-token-endpoint-auth` | string | No | `auto` | OAuth: `auto`, `client_secret_basic`, `client_secret_post`, or `none`. `none` is a public client that sends only its client ID. |
 
 ```bash title="Anthropic shared API key"
@@ -310,14 +310,14 @@ Create a logical pool that fans out across one or more model connections.
 | Flag | Type | Default | Description |
 |------|------|---------|-------------|
 | `--description` | string | — | Pool description |
-| `--match-when` | JSON | — | Predicate selecting this pool by request shape (e.g. `'{"prompt_tokens":{"gt":100000}}'`). Refer to [match_when predicates](/reference/resources/model-pools#pool-resolution) reference. |
+| `--match-when` | JSON | — | Predicate selecting this pool by request shape (e.g. `'{"prompt_tokens":{"gt":100000}}'`). Refer to [match_when predicates](/docs/reference/resources/model-pools#pool-resolution) reference. |
 | `--default` | bool | `false` | Mark as workspace default (or use [`set-default`](#set-default-pool) later) |
 | `--cache-ttl-secs` | int32 | `0` | Exact-match cache TTL (`0` disables) |
 | `--cache-scope` | string | `workspace` | `workspace` or `caller` |
-| `--routing-strategy` | string | `priority_weighted` | `priority_weighted`, `round_robin`, `least_loaded`, `most_quota_remaining`. Refer to [Routing strategies](/reference/resources/model-pools#routing-strategies) reference. |
+| `--routing-strategy` | string | `priority_weighted` | `priority_weighted`, `round_robin`, `least_loaded`, `most_quota_remaining`. Refer to [Routing strategies](/docs/reference/resources/model-pools#routing-strategies) reference. |
 | `--strategy-scope` | string | `workspace` | Scope of stateful routing counters: `workspace` or `caller`. Ignored by `priority_weighted`. Scopes only the tiebreak for `most_quota_remaining`. |
 | `--failover-max` | string | `all` | Failover ceiling. `all` walks every member; integer `N` gives primary + N retries (`0` disables failover). |
-| `--gateway` | string (repeatable) | — | Attach to the named [Gateway](/build/gateways) (name or ID). Without it the pool is unreachable until attached. |
+| `--gateway` | string (repeatable) | — | Attach to the named [Gateway](/docs/build/gateways) (name or ID). Without it the pool is unreachable until attached. |
 
 ```bash title="Pool with two providers and weighted distribution"
 dome models pool create default --failover-max 2
@@ -383,7 +383,7 @@ dome models pool move <name> --before <anchor>
 # or --after <anchor>
 ```
 
-Reposition a pool in its workspace's `match_when` evaluation order. Pools with non-empty predicates evaluate in ascending `sort_key`; the first match wins. Refer to [Pool order](/reference/resources/model-pools#pool-resolution) reference.
+Reposition a pool in its workspace's `match_when` evaluation order. Pools with non-empty predicates evaluate in ascending `sort_key`; the first match wins. Refer to [Pool order](/docs/reference/resources/model-pools#pool-resolution) reference.
 
 | Flag | Type | Description |
 |------|------|-------------|
@@ -421,7 +421,7 @@ Without `--reassign-to`, managed agents configured to run on the pool cannot run
 dome models pool gateways <list|add|remove> <pool-name-or-id> [gateway-name-or-id]
 ```
 
-Manage the pool's membership in [Gateways](/build/gateways) from the pool side. Mirrors [`dome gateways model-pools`](/docs/cli/build/gateway#add-model-pool).
+Manage the pool's membership in [Gateways](/docs/build/gateways) from the pool side. Mirrors [`dome gateways model-pools`](/docs/cli/build/gateway#add-model-pool).
 
 - `list <pool>` — gateways this pool belongs to. Alias: `ls`.
 - `add <pool> <gateway>` — expose the pool's models at the gateway's `/gateways/<id>/v1` endpoint.

@@ -3,7 +3,7 @@ title: Managed agents
 description: Managed-agent configuration and run states
 ---
 
-A managed agent is an agent whose execution worker Dome runs. An external agent runs its worker in your own runtime. A managed agent extends an [agent](/reference/entities/agents) with the configuration needed to execute its prompt through one gateway.
+A managed agent is an agent whose execution worker Dome runs. An external agent runs its worker in your own runtime. A managed agent extends an [agent](/docs/reference/entities/agents) with the configuration needed to execute its prompt through one gateway.
 
 | Field | Description |
 | --- | --- |
@@ -29,4 +29,4 @@ Managed agents cannot carry separate tool grants. Dome holds the runner credenti
 | `cancel_reason` | Why pending work was withdrawn, when cancelled |
 | `act_as` | Verified end user for a webhook-fired run, including subject, email when available, method, and verification provider |
 
-Refer to [Managed agents](/build/agents/managed) for operations and [Triggers](/reference/entities/triggers) for the resource that starts runs.
+Refer to [Managed agents](/docs/build/agents/managed) for operations and [Triggers](/docs/reference/entities/triggers) for the resource that starts runs.

@@ -21,10 +21,10 @@ Governance treats every backend as its own authorizable surface with its own pol
 
 | Threat | Dome Capability | How It Helps |
 |--------|----------------|--------------|
-| Over-privileged tool access | [Authorize](/govern/rules), [Pass identity for delegated agents](/develop#pass-identity-for-delegated-agents) | Per-backend Cedar rules grant only the specific tools each agent needs |
-| Credential leakage between backends | [Attach Backends](/connect/tools#add-tool), [Route Traffic](/develop#route-traffic) | The gateway manages credentials per-backend — agents never see backend credentials |
-| Unauthorized cross-service data flow | [Guards](/govern/guards), [Authenticate Identities](/develop#authenticate) | Field classifications prevent sensitive data from leaving its backend, act-as identity enforces user-level access |
-| Backend configuration drift | [Stream Live Events](/operate/observe), [Audit and Export](/operate/audit) | Audit trail captures every backend interaction for drift detection and compliance review |
+| Over-privileged tool access | [Authorize](/docs/govern/rules), [Pass identity for delegated agents](/docs/develop#pass-identity-for-delegated-agents) | Per-backend Cedar rules grant only the specific tools each agent needs |
+| Credential leakage between backends | [Attach Backends](/docs/connect/tools#add-tool), [Route Traffic](/docs/develop#route-traffic) | The gateway manages credentials per-backend — agents never see backend credentials |
+| Unauthorized cross-service data flow | [Guards](/docs/govern/guards), [Authenticate Identities](/docs/develop#authenticate) | Field classifications prevent sensitive data from leaving its backend, act-as identity enforces user-level access |
+| Backend configuration drift | [Stream Live Events](/docs/operate/observe), [Audit and Export](/docs/operate/audit) | Audit trail captures every backend interaction for drift detection and compliance review |
 
 ## Implementation
 
@@ -44,7 +44,7 @@ Governance treats every backend as its own authorizable surface with its own pol
     Setting `--actas-required` ensures every request carries end-user identity. The gateway rejects requests without a valid act-as header. Once the backends exist, allow them on the agent with `dome agents update multi-tools-agent --tool analytics-api/query --tool crm-api/lookup --tool payments-api/read`.
 
     <Callout type="info">
-      `vp_workspace_oidc` is a placeholder ID for a [workspace verification provider](/build/agents/delegated#create-a-verification-provider). Create one for your IdP and pass its returned ID, or skip the provider step and inline the discovery URL on the agent with `--actas-oidc-url <discovery-url>`.
+      `vp_workspace_oidc` is a placeholder ID for a [workspace verification provider](/docs/build/agents/delegated#create-a-verification-provider). Create one for your IdP and pass its returned ID, or skip the provider step and inline the discovery URL on the agent with `--actas-oidc-url <discovery-url>`.
     </Callout>
   </Step>
   <Step title="Configure backends with field classifications">
@@ -188,6 +188,6 @@ permit(
 ## Next steps
 
 - [Adapters](/docs/sdks/python/adapters) for framework wrappers
-- [Tools](/connect/tools) to attach catalogs and credentials
-- [Gateways](/build/gateways) for membership and grants
-- [Authorize Access](/govern/rules) to permit and forbid tool calls
+- [Tools](/docs/connect/tools) to attach catalogs and credentials
+- [Gateways](/docs/build/gateways) for membership and grants
+- [Authorize Access](/docs/govern/rules) to permit and forbid tool calls

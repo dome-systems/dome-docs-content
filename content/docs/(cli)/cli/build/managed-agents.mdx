@@ -3,7 +3,7 @@ title: dome managed-agents
 description: Create, configure, and run managed agents
 ---
 
-`dome managed-agents` manages managed agents, whose execution worker Dome runs. For agents whose worker you run in your own runtime, use [`dome agents`](/docs/cli/build/agents). Refer to [Managed agents](/build/agents/managed) for the operating model and [compute](/build/compute) for sandbox placement.
+`dome managed-agents` manages managed agents, whose execution worker Dome runs. For agents whose worker you run in your own runtime, use [`dome agents`](/docs/cli/build/agents). Refer to [Managed agents](/docs/build/agents/managed) for the operating model and [compute](/docs/build/compute) for sandbox placement.
 
 | Command | |
 | --- | --- |
@@ -177,7 +177,7 @@ List a managed agent's runs, newest first.
 dome managed-agents runs get [run-id]
 ```
 
-Show one run's status, source, attempts, timestamps, output, and error when available. An external compute run also reports its compute provider and Provider ID for locating the sandbox in the provider console. This command has no command-specific flags. See [compute runtime behavior](/build/compute#runtime-behavior-and-audit-trail) for sandbox lifecycle details.
+Show one run's status, source, attempts, timestamps, output, and error when available. An external compute run also reports its compute provider and Provider ID for locating the sandbox in the provider console. This command has no command-specific flags. See [compute runtime behavior](/docs/build/compute#runtime-behavior-and-audit-trail) for sandbox lifecycle details.
 
 ## Permissions
 

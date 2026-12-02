@@ -6,7 +6,7 @@ description: 'Provider IDs, model-rate behavior, credential pairings, and filter
 
 This page lists supported providers, model-rate behavior, authentication pairings, and filter-window bounds.
 
-Refer to [Models](/concepts/resources/models) concept for how connections work. Configure on [Models](/connect/models).
+Refer to [Models](/docs/concepts/resources/models) concept for how connections work. Configure on [Models](/docs/connect/models).
 
 ## Providers
 
@@ -81,17 +81,17 @@ Configure `header_passthrough_allow` (and related `custom` keys such as `endpoin
 | `oauth` | `shared` | One administrator-authorized OAuth grant for every call |
 | `oauth` | `per-user` | An OAuth grant linked to the verified end user |
 
-When the provider requires no authentication, set both to `none`. When the provider uses an API key or OAuth, the credential type must be `shared` or `per-user`. If you omit both settings, Dome uses `api-key` with `shared`. Per-user provisioning and workload identity are on [Models](/connect/models#credentials).
+When the provider requires no authentication, set both to `none`. When the provider uses an API key or OAuth, the credential type must be `shared` or `per-user`. If you omit both settings, Dome uses `api-key` with `shared`. Per-user provisioning and workload identity are on [Models](/docs/connect/models#credentials).
 
 ## Filter window
 
-A model can buffer at most 1 MiB or 4,096 tokens of streamed output before outbound guards run. Dome uses the largest window configured on the workspace, model, or request. A value of `0` uses the workspace setting. Layer sources and effective-max rules are on the [Guards](/reference/controls/guards#streaming-window) reference.
+A model can buffer at most 1 MiB or 4,096 tokens of streamed output before outbound guards run. Dome uses the largest window configured on the workspace, model, or request. A value of `0` uses the workspace setting. Layer sources and effective-max rules are on the [Guards](/docs/reference/controls/guards#streaming-window) reference.
 
 ## Next steps
 
 Add connections, or jump to pools when you need routing:
 
-- [Models](/concepts/resources/models) concept for connections, attributes, and direct vs pool
-- [Models](/connect/models) to add models, rotate credentials, and attach gateways
-- [Pools](/reference/resources/model-pools) reference for routing across connections
-- [LLM gateway](/concepts/gateways/llm-gateway) concept for the model ingress
+- [Models](/docs/concepts/resources/models) concept for connections, attributes, and direct vs pool
+- [Models](/docs/connect/models) to add models, rotate credentials, and attach gateways
+- [Pools](/docs/reference/resources/model-pools) reference for routing across connections
+- [LLM gateway](/docs/concepts/gateways/llm-gateway) concept for the model ingress

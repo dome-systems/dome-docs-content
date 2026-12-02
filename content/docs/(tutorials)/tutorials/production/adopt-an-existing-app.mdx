@@ -70,7 +70,7 @@ To do this, you will:
 For this tutorial, you will need:
 
 - An app that calls OpenAI or Anthropic through their official SDK or plain HTTP.
-- The Dome CLI. Refer to [Install](/install) for Homebrew and direct-download instructions.
+- The Dome CLI. Refer to [Install](/docs/install) for Homebrew and direct-download instructions.
 - The provider API key your app uses today.
 - A workspace you can experiment in. Create a workspace if you do not have one:
 
@@ -348,11 +348,11 @@ Roll out the way you would any configuration change: one environment, then a sha
 
 In this tutorial, you:
 
-- Confirmed your [API surface](/concepts/gateways/llm-gateway) was proxied before starting, rather than discovering a gap midway.
-- Moved a provider credential into [Dome](/connect/models) and out of your app's environment.
+- Confirmed your [API surface](/docs/concepts/gateways/llm-gateway) was proxied before starting, rather than discovering a gap midway.
+- Moved a provider credential into [Dome](/docs/connect/models) and out of your app's environment.
 - Changed three configuration values and no application logic, keeping a one-variable rollback.
 - Proved parity before adding constraints.
-- Applied a [rule](/govern/rules) and a [quota](/govern/quotas) sized from real usage.
+- Applied a [rule](/docs/govern/rules) and a [quota](/docs/govern/quotas) sized from real usage.
 
 Continue with:
 
@@ -363,10 +363,10 @@ Continue with:
   <Card title="Govern per end user" href="/tutorials/get-started/govern-per-end-user">
     The agent inherits each user's permissions — same agent, different tool access and answers per person.
   </Card>
-  <Card title="Pools" href="/connect/pools">
+  <Card title="Pools" href="/docs/connect/pools">
     Failover and routing across providers once you are behind the gateway.
   </Card>
-  <Card title="LLM gateway" href="/concepts/gateways/llm-gateway">
+  <Card title="LLM gateway" href="/docs/concepts/gateways/llm-gateway">
     Endpoints, pipeline stages, and error shapes in full.
   </Card>
 </Cards>

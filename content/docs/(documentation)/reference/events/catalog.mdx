@@ -6,14 +6,14 @@ description: Every audit event type Dome emits, with its class, webhook delivery
 
 Dome writes one audit trail for configuration and runtime activity. This page is the complete list of event types on that trail, what each one records, and which are also delivered to webhook subscriptions.
 
-Use it to pick the types you want to query, subscribe to, or alert on. For the envelope fields, enum forms, and filter syntax those types share, refer to [Event contracts](/reference/events/contracts).
+Use it to pick the types you want to query, subscribe to, or alert on. For the envelope fields, enum forms, and filter syntax those types share, refer to [Event contracts](/docs/reference/events/contracts).
 
 ## How an event type is named
 
 Every type is `entity.verb` in present tense: the entity the event is about, then the operation. `agent.register`, `bundle.deploy`, `connection.create`, `workspace.config.update`. Nested entities keep their path, as in `agent.key.rotate` and `verification.provider.update`.
 
 <Callout type="info">
-Event types name a single entity: `agent.register`, `bundle.deploy`, `quota.update`. [Permissions](/reference/permissions) name a collection: `agents.register`, `rules.deploy`, `gateways.manage`. The singular form is always the event. The plural form is always the permission.
+Event types name a single entity: `agent.register`, `bundle.deploy`, `quota.update`. [Permissions](/docs/reference/permissions) name a collection: `agents.register`, `rules.deploy`, `gateways.manage`. The singular form is always the event. The plural form is always the permission.
 </Callout>
 
 ## Event classes
@@ -56,7 +56,7 @@ These five carry the most contract detail:
 
 Webhook event types are the same strings as audit event types, byte for byte, so one fact carries one name on both. The delivered catalog is a subset: the **Webhook** column below marks which types reach subscriptions. `eventing.test` is webhook-only, a synthetic ping with no audit twin.
 
-The body differs even when the name matches. A webhook carries a slim public `data` projection with no PII, credentials, or raw tool payloads. Refer to [Event contracts](/reference/events/contracts#webhooks) for that envelope and the bundle presets.
+The body differs even when the name matches. A webhook carries a slim public `data` projection with no PII, credentials, or raw tool payloads. Refer to [Event contracts](/docs/reference/events/contracts#webhooks) for that envelope and the bundle presets.
 
 ## Payload fields
 
@@ -467,8 +467,8 @@ These events record connection configuration, credential operations, and externa
 
 ## Next steps
 
-- [Event contracts](/reference/events/contracts) for the envelope, enum forms, correlation, and filter syntax
-- [Audit events](/concepts/audit) concept for how the one trail works
-- [Audit events](/operate/audit) to query events and follow activity chains
-- [Subscribe to Events](/operate/webhooks) to send the marked types to a destination
-- [Escalation reference](/reference/controls/escalations#audit-and-webhook-events) for the escalation event lifecycle and webhook payloads
+- [Event contracts](/docs/reference/events/contracts) for the envelope, enum forms, correlation, and filter syntax
+- [Audit events](/docs/concepts/audit) concept for how the one trail works
+- [Audit events](/docs/operate/audit) to query events and follow activity chains
+- [Subscribe to Events](/docs/operate/webhooks) to send the marked types to a destination
+- [Escalation reference](/docs/reference/controls/escalations#audit-and-webhook-events) for the escalation event lifecycle and webhook payloads

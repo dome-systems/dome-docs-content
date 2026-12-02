@@ -12,8 +12,8 @@ Use triggers to decide when managed agents run. A trigger is a workspace resourc
 
 Before you begin:
 
-- Ask an organization owner or administrator to [enable public preview](/manage/public-preview) for the organization.
-- Create a [managed agent](/build/agents/managed) and run it manually before automating it.
+- Ask an organization owner or administrator to [enable public preview](/docs/manage/public-preview) for the organization.
+- Create a [managed agent](/docs/build/agents/managed) and run it manually before automating it.
 - Authenticate the Dome CLI and select a workspace.
 
 Trigger operations require the `managedagents.manage` permission. Firing a trigger also requires `managedagents.invoke`.
@@ -93,7 +93,7 @@ Use `--catch-up once|all|skip` to control occurrences missed while the scheduler
 
 `--max-concurrent` limits concurrent runs across every target on the trigger. Runs over that limit remain pending until a slot is available.
 
-Use a [run quota](/govern/quotas#limit-managed-agent-runs) when you also need a fixed daily or monthly limit on how many runs the trigger queues. A run quota refuses a run before it enters the queue; it does not replace `--max-concurrent`.
+Use a [run quota](/docs/govern/quotas#limit-managed-agent-runs) when you also need a fixed daily or monthly limit on how many runs the trigger queues. A run quota refuses a run before it enters the queue; it does not replace `--max-concurrent`.
 
 ## Create signed webhook
 
@@ -350,5 +350,5 @@ A changed schedule, paused trigger, removed target, or suspended agent can cance
 
 ## Next steps
 
-- [Configure managed agents](/build/agents/managed) to change the worker that a trigger starts.
-- [Inspect audit events](/operate/audit) to investigate managed agent activity.
+- [Configure managed agents](/docs/build/agents/managed) to change the worker that a trigger starts.
+- [Inspect audit events](/docs/operate/audit) to investigate managed agent activity.

@@ -3,7 +3,7 @@ title: dome audit
 description: Query, stream, get, export, catalog, and SIEM-stream audit events
 ---
 
-`dome audit` reads the evidence Dome records for every governed action. Query or tail events, follow one activity chain end to end, browse the event catalog, and export to a file or a SIEM destination. Refer to [Audit](/operate/audit) for what each event carries.
+`dome audit` reads the evidence Dome records for every governed action. Query or tail events, follow one activity chain end to end, browse the event catalog, and export to a file or a SIEM destination. Refer to [Audit](/docs/operate/audit) for what each event carries.
 
 | Command | |
 |---------|---|
@@ -42,7 +42,7 @@ Query audit events with optional filters.
 | `--primary-resource-id` | string | filter by primary resource ID |
 | `--primary-resource-kind` | string | filter by primary resource kind |
 | `--trace-id` | string | filter by trace ID — events for one request |
-| `--activity-id` | string | filter by activity chain ID. Refer to [Activity chains](/reference/events/contracts#correlation) reference. |
+| `--activity-id` | string | filter by activity chain ID. Refer to [Activity chains](/docs/reference/events/contracts#correlation) reference. |
 | `--operation-id` | string | filter by operation ID |
 | `--parent-event-id` | string | filter by parent event ID |
 | `--actor-kind` | string | filter by actor kind |
@@ -51,7 +51,7 @@ Query audit events with optional filters.
 | `--producer-gateway-id` | string | filter by producer gateway ID |
 | `--request-surface` | string | filter by request surface |
 | `--caller-surface` | string | filter by caller application surface |
-| `--payload-filter` | string[] | `event.type:field` or `event.type:field=value` (repeatable). Refer to [Payload filters](/reference/events/contracts#payload-filters) reference. |
+| `--payload-filter` | string[] | `event.type:field` or `event.type:field=value` (repeatable). Refer to [Payload filters](/docs/reference/events/contracts#payload-filters) reference. |
 | `--since` | string | Start time (RFC3339) |
 | `--until` | string | End time (RFC3339) |
 | `--limit` | int32 | Maximum results (default: 50) |
@@ -101,7 +101,7 @@ dome audit get [event-id]
 
 Get a single audit event by ID.
 
-Enum values — event class, result, actor kind, surface — render as short tokens (`governing`, `denied`, `gateway_mcp`) in both the table and `--format json` output, and the filter flags accept those same tokens. Refer to [Enum rendering](/reference/events/contracts#enum-rendering) reference.
+Enum values — event class, result, actor kind, surface — render as short tokens (`governing`, `denied`, `gateway_mcp`) in both the table and `--format json` output, and the filter flags accept those same tokens. Refer to [Enum rendering](/docs/reference/events/contracts#enum-rendering) reference.
 
 ## Export events
 
@@ -186,7 +186,7 @@ dome audit chains
 
 List activity chains in the active workspace. A chain is the set of audit events sharing one `activity_id` — a session, an LLM turn, a conversation thread, or a scripted run — computed at read time by grouping on `activity_id` within the workspace.
 
-A chain is listed when **any** of its events matches the filter. Per-chain counts always reflect the full chain. Drill into one chain's events with [`dome audit chain <activity-id>`](#show-chain). Refer to [Activity chains](/reference/events/contracts#correlation) reference for the model and trust labels.
+A chain is listed when **any** of its events matches the filter. Per-chain counts always reflect the full chain. Drill into one chain's events with [`dome audit chain <activity-id>`](#show-chain). Refer to [Activity chains](/docs/reference/events/contracts#correlation) reference for the model and trust labels.
 
 | Flag | Type | Description |
 |------|------|-------------|
@@ -220,7 +220,7 @@ dome audit chains \
   --since 2026-06-05T00:00:00Z
 ```
 
-Each row reports the chain's `activity_id`, event count, last activity timestamp, outcome breakdown, trust label (`server-owned`, `caller-asserted`, or mixed — refer to [Activity trust](/reference/events/contracts#correlation) reference), and distinct event-type count.
+Each row reports the chain's `activity_id`, event count, last activity timestamp, outcome breakdown, trust label (`server-owned`, `caller-asserted`, or mixed — refer to [Activity trust](/docs/reference/events/contracts#correlation) reference), and distinct event-type count.
 
 ### Show chain
 

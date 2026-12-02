@@ -117,17 +117,17 @@ leaves the agent.
 
 Dome provides three control points, one for each part of the agent:
 
-- The [Registry](/build/agents) governs the code. It gives the agent an identity
+- The [Registry](/docs/build/agents) governs the code. It gives the agent an identity
   that rules, logs, and operators can reference.
-- The [Tool Gateway](/build/gateways) governs tool calls. It decides each call
+- The [Tool Gateway](/docs/build/gateways) governs tool calls. It decides each call
   before it runs, keeps backend credentials out of the agent, and runs
-  [Guards](/govern/guards) on the response.
-- The [Model Broker](/connect/models) governs model calls. It routes
-  calls to the provider, evaluates them with the same [Rules](/govern/rules) and
+  [Guards](/docs/govern/guards) on the response.
+- The [Model Broker](/docs/connect/models) governs model calls. It routes
+  calls to the provider, evaluates them with the same [Rules](/docs/govern/rules) and
   guards, and records them in the same audit trail.
 
 All three use the same control plane for access, authorization, and audit.
-Dome uses [Cedar](/concepts/architecture/authorization-model) to evaluate the
+Dome uses [Cedar](/docs/concepts/architecture/authorization-model) to evaluate the
 same request consistently. The audit trail records the reason for a denial as
 well as the result.
 

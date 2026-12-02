@@ -9,7 +9,7 @@ import { webhook } from '@/snippets/glossary';
 
 <p>{webhook}</p>
 
-Refer to [Webhooks](/operate/webhooks) for setup, signature verification, and the event catalog. Refer to [Webhooks](/concepts/audit/webhooks) concept for how signed delivery works.
+Refer to [Webhooks](/docs/operate/webhooks) for setup, signature verification, and the event catalog. Refer to [Webhooks](/docs/concepts/audit/webhooks) concept for how signed delivery works.
 
 The surface is subscription-first: creating a subscription creates its delivery destination in the same call, and the destination's URL, headers, secret, and credentials are managed through the subscription tools. There are no standalone destination tools. All tools require workspace context.
 
@@ -233,14 +233,14 @@ List the off-the-shelf provider catalog: each provider's setting and credential 
 <Callout icon="key">Requires `eventing.view`.</Callout>
 
 <Callout type="info">
-**Dashboard-only views.** Delivery statistics live in the dashboard's Webhooks page. The event catalog is also available via [`dome audit catalog`](/operate/audit#browse-the-event-catalog) and MCP `dome_audit_catalog_*`. Agents list, inspect, and replay deliveries through the tools above.
+**Dashboard-only views.** Delivery statistics live in the dashboard's Webhooks page. The event catalog is also available via [`dome audit catalog`](/docs/operate/audit#browse-the-event-catalog) and MCP `dome_audit_catalog_*`. Agents list, inspect, and replay deliveries through the tools above.
 </Callout>
 
 ## Next steps
 
 Create destinations and subscriptions from Operate:
 
-- [Subscribe to Events](/operate/webhooks)
-- [Webhooks](/concepts/audit/webhooks) concept
-- [Event catalog](/reference/events/catalog) reference for the types you can subscribe to
-- [Event contracts](/reference/events/contracts#webhooks) reference for the webhook envelope and headers
+- [Subscribe to Events](/docs/operate/webhooks)
+- [Webhooks](/docs/concepts/audit/webhooks) concept
+- [Event catalog](/docs/reference/events/catalog) reference for the types you can subscribe to
+- [Event contracts](/docs/reference/events/contracts#webhooks) reference for the webhook envelope and headers

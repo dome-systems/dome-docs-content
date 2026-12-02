@@ -118,10 +118,10 @@ Upgrades apply on the next request. Downgrades and cancellations keep the curren
 
 On Pro, **purchased** workspaces are the number the organization pays for and **in use** is the number of live workspaces across its tenants. Creating a workspace is refused when it would exceed the purchased count. Deleting a workspace lowers the in-use count, but does not lower the purchased count or the bill automatically. Review `dome billing quantity` or the billing page after deleting workspaces and explicitly schedule a reduction if appropriate. A reduction can never take effect below the number of workspaces the organization still holds.
 
-Downgrading may put existing assets — extra tenants, workspaces, seats, agents, managed agents, or connections — over the target plan's caps. Managed agents consume both the agent cap and their separate managed-agent cap. The dashboard blocks the switch and lists the over-limit resources; remove them first, then retry. Creates that hit a SKU cap return HTTP 429 and emit the refused create operation with `result=denied` and `denial.reason=plan_limit` (see [Denied operations](/operate/audit#denied-operations)). Use `dome usage-caps` to inspect free-tier caps when they apply.
+Downgrading may put existing assets — extra tenants, workspaces, seats, agents, managed agents, or connections — over the target plan's caps. Managed agents consume both the agent cap and their separate managed-agent cap. The dashboard blocks the switch and lists the over-limit resources; remove them first, then retry. Creates that hit a SKU cap return HTTP 429 and emit the refused create operation with `result=denied` and `denial.reason=plan_limit` (see [Denied operations](/docs/operate/audit#denied-operations)). Use `dome usage-caps` to inspect free-tier caps when they apply.
 
 ## Next steps
 
-- [Export data](/manage/export#stream-audit-evidence-to-a-siem) for continuous SIEM streaming when your plan includes it
-- [Set usage limits](/govern/quotas) for workspace quotas (runtime spend caps, separate from plan metering)
-- [Manage access](/manage/access) for who can administer the organization
+- [Export data](/docs/manage/export#stream-audit-evidence-to-a-siem) for continuous SIEM streaming when your plan includes it
+- [Set usage limits](/docs/govern/quotas) for workspace quotas (runtime spend caps, separate from plan metering)
+- [Manage access](/docs/manage/access) for who can administer the organization

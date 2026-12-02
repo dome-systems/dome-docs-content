@@ -14,7 +14,7 @@ An agent can be:
 
 All three types share this identity record, lifecycle, grants, rules, and audit behavior.
 
-Refer to [Agents](/concepts/agents) for the identity model. Register and manage agents on [Connect agents](/build/agents).
+Refer to [Agents](/docs/concepts/agents) for the identity model. Register and manage agents on [Connect agents](/docs/build/agents).
 
 ## Identity
 
@@ -61,13 +61,13 @@ Writing these fields generates an agent-scoped rule bundle. Pool and model grant
 
 A managed agent is an agent that Dome executes. An external agent runs in your own runtime instead. A managed agent keeps the identity, lifecycle, gateway grant, rules, and audit behavior on this page, then adds a system prompt, model or pool, and one gateway for its execution worker.
 
-Managed agents cannot carry separate tool grants: their one gateway grant permits the tools that gateway exposes. A [trigger](/build/agents/managed#schedule-runs) decides when the agent runs; it can start work manually, on a schedule, or from a signed webhook.
+Managed agents cannot carry separate tool grants: their one gateway grant permits the tools that gateway exposes. A [trigger](/docs/build/agents/managed#schedule-runs) decides when the agent runs; it can start work manually, on a schedule, or from a signed webhook.
 
-Refer to [Managed agents](/build/agents/managed) for configuration and run operations.
+Refer to [Managed agents](/docs/build/agents/managed) for configuration and run operations.
 
 ## Interactive agents
 
-An interactive agent is a system-provisioned agent record for signed-in human MCP traffic on one gateway. It does not run a worker. Refer to [Interactive access](/build/gateways/interactive-mcp-access) for configuration.
+An interactive agent is a system-provisioned agent record for signed-in human MCP traffic on one gateway. It does not run a worker. Refer to [Interactive access](/docs/build/gateways/interactive-mcp-access) for configuration.
 
 ## Delegated identity
 
@@ -108,4 +108,4 @@ Key secrets are returned once. Dome stores their verification material, not a re
 - [`dome agents`](/docs/cli/build/agents) CLI commands
 - [Agents MCP tools](/docs/reference/mcp/agents)
 - [Agents API](/docs/api/tag/agents/register-agent)
-- [Rules entity types](/reference/controls/rules#entity-types)
+- [Rules entity types](/docs/reference/controls/rules#entity-types)

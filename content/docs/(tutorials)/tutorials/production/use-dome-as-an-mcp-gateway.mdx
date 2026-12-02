@@ -65,12 +65,12 @@ In this tutorial, you will put a public demo MCP server behind the Default gatew
 
 For this tutorial, you will need:
 
-- The Dome CLI. Refer to [Install](/install) for Homebrew and direct-download instructions.
+- The Dome CLI. Refer to [Install](/docs/install) for Homebrew and direct-download instructions.
 - A tenant `admin` role (or an org `owner` / `admin` via cascade) to create the workspace, plus permission to deploy rules.
 - Cursor, Claude Code, or Codex, each pointed at your Dome account rather than a shared agent key.
 
 <Callout type="info">
-This tutorial uses [interactive access](/build/gateways/interactive-mcp-access): a real person signs in and rides an interactive agent. For a headless agent, a CI job, or anything without a browser, mint a static agent key instead. [Govern your first agent](/tutorials/get-started/govern-your-first-agent) covers that path.
+This tutorial uses [interactive access](/docs/build/gateways/interactive-mcp-access): a real person signs in and rides an interactive agent. For a headless agent, a CI job, or anything without a browser, mint a static agent key instead. [Govern your first agent](/tutorials/get-started/govern-your-first-agent) covers that path.
 </Callout>
 
 ## Prepare your environment
@@ -92,7 +92,7 @@ dome context current
 
 ## Add a tool
 
-A [tool](/connect/tools) is a backend the gateway calls on your assistant's behalf. By connecting it to a [Gateway](/build/gateways), you decide which tools your assistant can discover and call, without your assistant ever seeing the tool's URL or credentials.
+A [tool](/docs/connect/tools) is a backend the gateway calls on your assistant's behalf. By connecting it to a [Gateway](/docs/build/gateways), you decide which tools your assistant can discover and call, without your assistant ever seeing the tool's URL or credentials.
 
 Register the public demo server and attach it to the Default gateway:
 
@@ -109,7 +109,7 @@ The connection name prefixes every tool it exposes, so this server's tools becom
 
 ## Enable interactive access
 
-Every call through a gateway is authorized and audited against an agent identity, not against a person or a product name. [interactive access](/build/gateways/interactive-mcp-access) gives you that identity without registering one by hand: enabling it creates an interactive agent that you, and anyone else you allow-list, sign in as through a browser.
+Every call through a gateway is authorized and audited against an agent identity, not against a person or a product name. [interactive access](/docs/build/gateways/interactive-mcp-access) gives you that identity without registering one by hand: enabling it creates an interactive agent that you, and anyone else you allow-list, sign in as through a browser.
 
 Enable it on Default, allow-listing the email you used for `dome auth login`:
 
@@ -156,12 +156,12 @@ dome rules apply interactive-access.cedar \
 ```
 
 <Callout type="info">
-This bundle allows every tool behind every gateway this agent can reach. [Govern your first agent](/tutorials/get-started/govern-your-first-agent) shows narrowing it to a named allowlist and redacting fields on the way back. [Interactive MCP access](/build/gateways/interactive-mcp-access#authorize-the-interactive-agent) shows scoping a rule to `principal.act_as.email`, useful once more than one person shares this agent.
+This bundle allows every tool behind every gateway this agent can reach. [Govern your first agent](/tutorials/get-started/govern-your-first-agent) shows narrowing it to a named allowlist and redacting fields on the way back. [Interactive MCP access](/docs/build/gateways/interactive-mcp-access#authorize-the-interactive-agent) shows scoping a rule to `principal.act_as.email`, useful once more than one person shares this agent.
 </Callout>
 
 ## Connect your client
 
-Point your MCP client at the Default gateway's [tools ingress](/concepts/gateways/tools-gateway). One call resolves the whole URL, so there is nothing to assemble by hand.
+Point your MCP client at the Default gateway's [tools ingress](/docs/concepts/gateways/tools-gateway). One call resolves the whole URL, so there is nothing to assemble by hand.
 
 Run it:
 
@@ -269,5 +269,5 @@ Expect a `tool.call` event naming `demo-hr/hr/list_employees` (or whichever tool
 You pointed a real MCP client at a Dome gateway, signed in as yourself, and watched a governed call land in audit under your own identity. Continue with:
 
 - [Use Dome as a model broker](/tutorials/production/use-dome-as-a-model-broker) to route your assistant's own inference through Dome the same way
-- [Interactive MCP access](/build/gateways/interactive-mcp-access) to allow-list teammates, scope rules per person, and manage grants
+- [Interactive MCP access](/docs/build/gateways/interactive-mcp-access) to allow-list teammates, scope rules per person, and manage grants
 - [Govern your first agent](/tutorials/get-started/govern-your-first-agent) to narrow this broad rule to an allowlist and redact fields on the way back

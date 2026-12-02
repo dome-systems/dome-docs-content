@@ -7,7 +7,7 @@ description: Dome MCP tools for agents — permission-aware discovery across Bui
 The Dome MCP server exposes platform tools organized into groups. Tool discovery is permission-aware and fail-closed: for API-key and CLI sessions, Dome introspects the credential scope and hides tools the caller cannot invoke. You only see tools matching your permissions.
 
 <Callout type="info">
-  [Dome MCP](/manage/mcp) and `dome mcp serve` expose the same Dome management tools. Dome MCP is the remote server at `https://mcp.domesystems.ai` and signs each person in with their Dome account. `dome mcp serve` is a local stdio server that uses the active CLI context or a platform API key.
+  [Dome MCP](/docs/manage/mcp) and `dome mcp serve` expose the same Dome management tools. Dome MCP is the remote server at `https://mcp.domesystems.ai` and signs each person in with their Dome account. `dome mcp serve` is a local stdio server that uses the active CLI context or a platform API key.
 </Callout>
 
 ## Setup
@@ -232,7 +232,7 @@ Tools follow the [MCP specification](https://modelcontextprotocol.io/) for tool 
 
 Connect a client, then start with agents or rules:
 
-- [Setup AI assistant](/setup-ai-assistant) to connect Claude Code, Cursor, Codex, or another client
+- [Setup AI assistant](/docs/setup-ai-assistant) to connect Claude Code, Cursor, Codex, or another client
 - [Agents](/docs/reference/mcp/agents) for the first tool group most operators use
 - [Rules](/docs/reference/mcp/rules) to draft and deploy Cedar from an assistant
-- [Quickstart](/quickstart) to verify governed traffic end to end
+- [Quickstart](/tutorials/get-started/govern-your-first-agent) to verify governed traffic end to end

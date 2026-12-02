@@ -68,7 +68,7 @@ To do this, you will:
 
 For this tutorial, you will need:
 
-- The Dome CLI. Refer to [Install](/install) for Homebrew and direct-download instructions.
+- The Dome CLI. Refer to [Install](/docs/install) for Homebrew and direct-download instructions.
 - [Govern your first agent](/tutorials/get-started/govern-your-first-agent) completed, with its workspace still active. You will use its `hr-assistant` agent, its rule bundle, and its `demo-hr` connection.
 
 Confirm the workspace, and stay in the workspace. You are about to break things deliberately:
@@ -299,25 +299,25 @@ Expect `ALLOW` then `DENY`. `dome rules simulate` exits non-zero on a denial, wh
 
 In this tutorial, you:
 
-- Learned the order the [gates](/concepts/architecture/dataplane) run in, and why quota sits above rules.
-- Attributed a denial to its rule using the [audit trail](/operate/audit) rather than the client's paraphrase.
+- Learned the order the [gates](/docs/concepts/architecture/dataplane) run in, and why quota sits above rules.
+- Attributed a denial to its rule using the [audit trail](/docs/operate/audit) rather than the client's paraphrase.
 - Found a missing gateway grant from its explicit invocation denial.
 - Separated transport errors from policy answers.
-- Distinguished a [Guard](/govern/guards) rewriting a field from a rule refusing a call.
+- Distinguished a [Guard](/docs/govern/guards) rewriting a field from a rule refusing a call.
 
 Continue with:
 
 <Cards>
-  <Card title="Simulate rules" href="/govern/rules/simulate">
+  <Card title="Simulate rules" href="/docs/govern/rules/simulate">
     Every flag, including identity and argument evaluation.
   </Card>
-  <Card title="Audit reference" href="/operate/audit">
+  <Card title="Audit reference" href="/docs/operate/audit">
     Event envelope, filters, chains, and export formats.
   </Card>
   <Card title="Adopt an existing app" href="/tutorials/production/adopt-an-existing-app">
     Move an app you already run onto the governed path.
   </Card>
-  <Card title="Stream Live Events" href="/operate/observe">
+  <Card title="Stream Live Events" href="/docs/operate/observe">
     Live streams, metrics, and OpenTelemetry export.
   </Card>
 </Cards>

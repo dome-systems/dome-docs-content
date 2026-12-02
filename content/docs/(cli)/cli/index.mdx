@@ -13,7 +13,7 @@ brew trust dome-systems/tap
 brew install dome-systems/tap/dome
 ```
 
-Homebrew 6 requires the `brew trust` line before it loads a third-party tap's formulae. Refer to [Install](/install) for the full walkthrough, including a direct-download alternative.
+Homebrew 6 requires the `brew trust` line before it loads a third-party tap's formulae. Refer to [Install](/docs/install) for the full walkthrough, including a direct-download alternative.
 
 ## Global flags
 
@@ -23,7 +23,7 @@ All commands support these flags:
 |------|------|-------------|
 | `--context` | string | Use a specific context (overrides active context) |
 | `--server` | string | Target a different Dome Platform host. Resolves a [context](/docs/cli/session/context) for that host (credential and scope), not just the URL. |
-| `--activity` | string | Stable activity ID this run asserts. Every Connect RPC carries `X-Dome-Activity-Id` so audit events from the run share one [activity chain](/operate/audit#list-activity-chains). Overrides `DOME_ACTIVITY_ID`. |
+| `--activity` | string | Stable activity ID this run asserts. Every Connect RPC carries `X-Dome-Activity-Id` so audit events from the run share one [activity chain](/docs/operate/audit#list-activity-chains). Overrides `DOME_ACTIVITY_ID`. |
 | `--format` | string | Output format: `text`, `json`, or `quiet` |
 | `--json` | bool | Output as JSON |
 | `--quiet` | bool | Minimal output (IDs only) |
@@ -115,7 +115,7 @@ All commands support these flags:
 
 Authenticate first, then scaffold — or drive the same jobs from MCP:
 
-- [Install](/install) to authenticate and select a workspace
-- [Quickstart](/quickstart) to scaffold and verify governed traffic
+- [Install](/docs/install) to authenticate and select a workspace
+- [Quickstart](/tutorials/get-started/govern-your-first-agent) to scaffold and verify governed traffic
 - [MCP](/docs/reference/mcp) when you prefer tool-based access from an assistant
 - [API](/docs/api) for the management and data-plane HTTP surfaces

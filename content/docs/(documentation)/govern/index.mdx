@@ -9,45 +9,45 @@ description: Authorize actions, route selected decisions to review, filter conte
 ## The four controls
 
 <Cards>
-  <Card title="Rules" href="/govern/rules">
+  <Card title="Rules" href="/docs/govern/rules">
     Make deterministic allow and deny decisions for an agent, action, and resource, reading request arguments and verified end-user claims.
   </Card>
-  <Card title="Escalations" href="/govern/escalations">
+  <Card title="Escalations" href="/docs/govern/escalations">
     Route selected Cedar authorization decisions through a versioned review workflow.
   </Card>
-  <Card title="Guards" href="/govern/guards">
+  <Card title="Guards" href="/docs/govern/guards">
     Inspect request and response content on model and tool connections. Filters are a guard type.
   </Card>
-  <Card title="Quotas" href="/govern/quotas">
+  <Card title="Quotas" href="/docs/govern/quotas">
     Cap LLM spend over a window for a workspace, agent, gateway, pool, model, or verified end user.
   </Card>
-  <Card title="Rules assistant" href="/govern/rules/assistant">
+  <Card title="Rules assistant" href="/docs/govern/rules/assistant">
     Draft Cedar from natural language when you would rather describe the intent than write the policy.
   </Card>
-  <Card title="Simulate" href="/govern/rules/simulate">
+  <Card title="Simulate" href="/docs/govern/rules/simulate">
     Check a change against real requests before it affects production behavior.
   </Card>
-  <Card title="Probes" href="/govern/probes">
+  <Card title="Probes" href="/docs/govern/probes">
     Run adversarial tests against an agent, then apply fixes for what gets through.
   </Card>
 </Cards>
 
 At runtime, Dome evaluates applicable quotas, then rules and any matching escalations, then guards on the content path. Each control fails closed: exhausted limits, unavailable authorization, pending review, and blocking guards stop the request or response. Exhausted total caps reject the call, while exhausted model budgets can spill to another pool member.
 
-See [Architecture](/concepts/architecture) for where these controls sit in the request path.
+See [Architecture](/docs/concepts/architecture) for where these controls sit in the request path.
 
 ## Typical workflow
 
-1. [Authorize access](/govern/rules) by writing, validating, simulating, and applying Cedar rules.
-2. Add [escalations](/govern/escalations) when selected rules need an operator’s decision.
-3. Create [guards](/govern/guards) and assign filters to the connections that need inspection.
-4. [Set usage limits](/govern/quotas) at the scopes that own the budget.
+1. [Authorize access](/docs/govern/rules) by writing, validating, simulating, and applying Cedar rules.
+2. Add [escalations](/docs/govern/escalations) when selected rules need an operator’s decision.
+3. Create [guards](/docs/govern/guards) and assign filters to the connections that need inspection.
+4. [Set usage limits](/docs/govern/quotas) at the scopes that own the budget.
 
 Afterward you can revise rules, roll workflows or filters forward or back, and adjust quotas without rewiring Build or Connect entities.
 
 ## Next steps
 
-- [Build](/build) to create agents, gateways, and managed-agent triggers.
-- [Connect](/connect) to attach callers, tools, models, and pools.
-- [Operate](/operate) to investigate audit events, stream live activity, and subscribe external systems.
-- [Manage](/manage) to administer access, environments, configuration, exports, and billing.
+- [Build](/docs/build) to create agents, gateways, and managed-agent triggers.
+- [Connect](/docs/connect) to attach callers, tools, models, and pools.
+- [Operate](/docs/operate) to investigate audit events, stream live activity, and subscribe external systems.
+- [Manage](/docs/manage) to administer access, environments, configuration, exports, and billing.

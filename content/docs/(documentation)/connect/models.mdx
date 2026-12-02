@@ -12,14 +12,14 @@ import { modelConnection } from '@/snippets/glossary';
 
 A model connection represents one upstream model in Dome. The connection stores the configuration and credentials Dome needs to call that model. An agent selects the connection by putting its name in the request's `model` field.
 
-A [pool](/connect/pools) groups multiple models behind one name. Dome selects one member for each request. Prefer a pool when you need routing, traffic distribution, or failover. Refer to [Pools](/concepts/resources/model-pools) concept.
+A [pool](/docs/connect/pools) groups multiple models behind one name. Dome selects one member for each request. Prefer a pool when you need routing, traffic distribution, or failover. Refer to [Pools](/docs/concepts/resources/model-pools) concept.
 
 The typical workflow is:
 
 1. [Choose a provider](#providers) and model identifier.
 2. [Add the model](#add-model) with its upstream credentials.
-3. Attach the model directly to a [gateway](#attach-to-a-gateway) or add it to a [model pool](/connect/pools).
-4. Allow the gateway on the [external agent](/build/agents/external#allowed-resources).
+3. Attach the model directly to a [gateway](#attach-to-a-gateway) or add it to a [model pool](/docs/connect/pools).
+4. Allow the gateway on the [external agent](/docs/build/agents/external#allowed-resources).
 5. [Verify the route](#verify-model) with that agent's API key.
 
 ### Providers
@@ -32,7 +32,7 @@ Provider IDs fall into three groups.
 - **Hosted OpenAI-compatible providers.** Dome sends requests through the provider's OpenAI-compatible API (for example `mistral`, `groq`, `together`, `moonshot`, `zai`, `meta`, `xiaomi`, `minimax`, `tencent`, `bytedance`, `baseten`, `wafer`, `alibaba`, `openrouter`, and `databricks`).
 - **Bring your own endpoint.** Use `openai_compatible` for an OpenAI-shaped endpoint such as vLLM or Ollama. Use `custom` when Dome should forward provider-specific requests without translating them.
 
-Dome supplies a base URL for hosted providers that have a default. For Google, Azure OpenAI, Bedrock, Databricks, `openai_compatible`, and `custom`, you must provide an endpoint or the provider-specific details needed to locate the model. The full provider ID list is on the [Models](/reference/resources/models#providers) reference.
+Dome supplies a base URL for hosted providers that have a default. For Google, Azure OpenAI, Bedrock, Databricks, `openai_compatible`, and `custom`, you must provide an endpoint or the provider-specific details needed to locate the model. The full provider ID list is on the [Models](/docs/reference/resources/models#providers) reference.
 
 Discover valid provider and model ids from the same catalog the dashboard picker uses: [`dome models providers`](/docs/cli/connect/models#list-providers) or [`dome_models_providers`](/docs/reference/mcp/models#dome_models_providers). Curated lists exist for providers with stable public ids (OpenAI, Anthropic, Google) and always include a default. Other providers return an empty model list and accept any model string the upstream accepts. A model your upstream supports but the catalog does not list is still valid — pass it as `--model <id>`.
 
@@ -50,7 +50,7 @@ Agent API keys authenticate inbound requests to Dome. Model credentials authenti
 
 When the provider requires no authentication, set both the authentication method and credential type to `none`. When the provider uses an API key or OAuth, the credential type must be `shared` or `per-user`. If you omit both settings, Dome uses `api-key` with `shared`.
 
-With per-user credentials, Dome uses the verified act-as identity on each request to select the provider credential. If that end user has not connected a credential, Dome returns HTTP `401` with a short-lived `provision_url`. The end user opens the URL to enter an API key or complete OAuth consent, then retries the request. Refer to [Errors and denials](/develop#errors-and-denials) for runtime handling.
+With per-user credentials, Dome uses the verified act-as identity on each request to select the provider credential. If that end user has not connected a credential, Dome returns HTTP `401` with a short-lived `provision_url`. The end user opens the URL to enter an API key or complete OAuth consent, then retries the request. Refer to [Errors and denials](/docs/develop#errors-and-denials) for runtime handling.
 
 Google models with shared credentials use a service account. On a self-hosted gateway, Google and Bedrock models can instead use the gateway's cloud-native identity. A Dome-hosted gateway cannot assume a role or workload identity from your cloud account.
 
@@ -58,7 +58,7 @@ Model API keys and OAuth client secrets are write-only. Dome uses them for outbo
 
 ### Attributes
 
-Attributes add trusted metadata to a model for [rules](/govern/rules) to evaluate. For example, a rule can allow models with `region=eu` for a European workload or deny models whose `data_class` does not match the request. Attributes do not change how Dome calls the provider.
+Attributes add trusted metadata to a model for [rules](/docs/govern/rules) to evaluate. For example, a rule can allow models with `region=eu` for a European workload or deny models whose `data_class` does not match the request. Attributes do not change how Dome calls the provider.
 
 You can set attributes when you [add a model](#add-model) or [change them later](#change-attributes).
 
@@ -75,7 +75,7 @@ Before you begin:
 - Authenticate to Dome and select a workspace
 - Have the provider, model identifier, and provider-specific configuration
 - Have a provider credential unless the model uses no authentication or workload identity
-- Have a [Gateway](/build/gateways) ready when you want the model reachable
+- Have a [Gateway](/docs/build/gateways) ready when you want the model reachable
 
 ### Permissions
 
@@ -535,7 +535,7 @@ The result identifies dependent managed agents, agents granted the model, gatewa
 
 Attach a model directly to a gateway when its name should always route to that one connection. The attachment makes the model reachable at the gateway endpoint but does not authorize an agent to call it. The agent must allow the gateway, and rules must permit the request.
 
-When a route needs failover or weighted distribution across multiple models, add the model to a [model pool](/connect/pools) and attach the pool instead.
+When a route needs failover or weighted distribution across multiple models, add the model to a [model pool](/docs/connect/pools) and attach the pool instead.
 
 <Callout icon="key">Requires `gateways.manage`.</Callout>
 
@@ -625,7 +625,7 @@ dome models update {{MODEL_NAME}} --oauth-reregister
 
 Dome registers a replacement client, or uses client metadata when the authorization server supports it. Every user must complete OAuth consent again afterwards. Manually registered clients cannot use this repair because the operator owns their registration.
 
-The same repair is available through [`dome_models_update`](/reference/mcp/models#dome_models_update) and the [Models API](/api/tag/models). Use [Tools OAuth](/connect/tools#manage-oauth) for MCP server connections.
+The same repair is available through [`dome_models_update`](/docs/reference/mcp/models#dome_models_update) and the [Models API](/docs/api/tag/models). Use [Tools OAuth](/docs/connect/tools#manage-oauth) for MCP server connections.
 
 ### Connect OAuth
 
@@ -723,7 +723,7 @@ Disconnect shared OAuth to revoke the stored provider tokens. The OAuth client c
 
 ## Next steps
 
-- [Models](/concepts/resources/models) concept for how connections and attributes work and [Models](/reference/resources/models) reference for providers and credentials
-- [Create a model pool](/connect/pools) for routing, traffic distribution, and failover
-- Manage membership and grants in [Gateways](/build/gateways)
-- Authenticate clients and route model traffic in [Develop](/develop#authenticate)
+- [Models](/docs/concepts/resources/models) concept for how connections and attributes work and [Models](/docs/reference/resources/models) reference for providers and credentials
+- [Create a model pool](/docs/connect/pools) for routing, traffic distribution, and failover
+- Manage membership and grants in [Gateways](/docs/build/gateways)
+- Authenticate clients and route model traffic in [Develop](/docs/develop#authenticate)

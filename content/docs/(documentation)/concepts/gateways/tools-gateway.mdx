@@ -9,7 +9,7 @@ import { toolsGateway } from '@/snippets/glossary';
 
 ## High-level overview
 
-Every tool call targets a [Gateway](/concepts/gateways). Bare `/mcp` fails closed with a `"select a gateway"` 400.
+Every tool call targets a [Gateway](/docs/concepts/gateways). Bare `/mcp` fails closed with a `"select a gateway"` 400.
 
 A tool call through the tools gateway looks like this:
 
@@ -40,7 +40,7 @@ Tool calls share these stages:
 4. **Filter:** Apply response guards and field-level redaction before the agent sees the result.
 5. **Audit:** Emit `tool.call`, filtering, discovery, and denial events stamped with the gateway id.
 
-Details of credential models, denial wire shapes, and deployment topology live on the [Data plane](/concepts/architecture/dataplane) concept.
+Details of credential models, denial wire shapes, and deployment topology live on the [Data plane](/docs/concepts/architecture/dataplane) concept.
 
 ### Discovery vs invoke
 
@@ -58,9 +58,9 @@ Details of credential models, denial wire shapes, and deployment topology live o
 
 With the tools gateway model in mind, continue with:
 
-- [Gateways](/concepts/gateways) concept for membership, grants, and URL shape
-- [Data plane](/concepts/architecture/dataplane) concept for the shared pipeline, credentials, and readiness
-- [LLM gateway](/concepts/gateways/llm-gateway) concept for the sibling model ingress
-- [Tools](/concepts/resources/tools) concept for credentials, catalogs, and reachability
-- [Tools](/connect/tools) to register MCP and tool connections
-- [Gateways](/build/gateways) to attach tools to a gateway
+- [Gateways](/docs/concepts/gateways) concept for membership, grants, and URL shape
+- [Data plane](/docs/concepts/architecture/dataplane) concept for the shared pipeline, credentials, and readiness
+- [LLM gateway](/docs/concepts/gateways/llm-gateway) concept for the sibling model ingress
+- [Tools](/docs/concepts/resources/tools) concept for credentials, catalogs, and reachability
+- [Tools](/docs/connect/tools) to register MCP and tool connections
+- [Gateways](/docs/build/gateways) to attach tools to a gateway

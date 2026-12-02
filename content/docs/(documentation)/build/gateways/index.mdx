@@ -37,7 +37,7 @@ Membership determines which resources a gateway exposes:
 | Pool | A pool behind its stable name |
 | Direct model | One model connection by name |
 
-A resource with no gateway membership stays valid. The resource shows as **Unreachable** because no runtime endpoint addresses it. Removing a membership leaves the underlying resource intact. Gateway membership is available in rules through `resource.gateways.contains("<id>")`. Refer to the [Rules reference](/reference/controls/rules#resource-attributes).
+A resource with no gateway membership stays valid. The resource shows as **Unreachable** because no runtime endpoint addresses it. Removing a membership leaves the underlying resource intact. Gateway membership is available in rules through `resource.gateways.contains("<id>")`. Refer to the [Rules reference](/docs/reference/controls/rules#resource-attributes).
 
 You can change what a gateway exposes when you [add or remove members](#manage-resource-memberships).
 
@@ -69,13 +69,13 @@ Refer to [Build the runtime endpoint](#build-the-runtime-endpoint) for client-sp
 
 A gateway cost quota caps aggregate LLM spend for member pools and direct model connections. Exceeding the cap blocks further LLM calls through that gateway until the active window resets. Filter audit by `producer_gateway_id`. Metrics dashboards do not break down by gateway.
 
-You can cap spend when you [set a cost quota](#set-a-cost-quota). Window and scope semantics are on the [Quotas](/reference/controls/quotas) reference.
+You can cap spend when you [set a cost quota](#set-a-cost-quota). Window and scope semantics are on the [Quotas](/docs/reference/controls/quotas) reference.
 
 ### Interactive access
 
 People can also reach a gateway by signing in with their own Dome account, instead of you minting them an agent key. Enabling it creates one managed agent that every allow-listed person shares and rides individually, each audited under their own identity.
 
-Enabling, eligibility, client setup, and token behavior are on [Interactive MCP access](/build/gateways/interactive-mcp-access).
+Enabling, eligibility, client setup, and token behavior are on [Interactive MCP access](/docs/build/gateways/interactive-mcp-access).
 
 ## Requirements
 
@@ -1136,7 +1136,7 @@ After any access change, [list agent access](#list-agent-access) to confirm the 
 
 ## Manage cost quotas
 
-Cap aggregate LLM spend for member pools and direct model connections on this gateway. Refer to [Overview](#cost-quotas). Window and scope semantics are on the [Quotas](/reference/controls/quotas) reference.
+Cap aggregate LLM spend for member pools and direct model connections on this gateway. Refer to [Overview](#cost-quotas). Window and scope semantics are on the [Quotas](/docs/reference/controls/quotas) reference.
 
 ### List cost quotas
 
@@ -1333,7 +1333,7 @@ curl "https://{{GATEWAY_HOST}}/gateways/{{GATEWAY_ID}}/v1/models" \
   -H "Authorization: Bearer {{DOME_AGENT_KEY}}"
 ```
 
-Configure runtime credentials and SDK clients in [Develop](/develop).
+Configure runtime credentials and SDK clients in [Develop](/docs/develop).
 
 ## Check synchronization
 
@@ -1367,8 +1367,8 @@ After changing memberships or grants, wait for gateway synchronization before te
 
 ## Next steps
 
-- [Gateways](/concepts/gateways) concept for how membership and grants work
-- [Interactive MCP access](/build/gateways/interactive-mcp-access) to let people sign in with their own account instead of an agent key
-- [Register external agents](/build/agents/external) to create agent identities and keys
-- [Tools](/connect/tools) to configure tool connections and catalog state
-- [Pools](/connect/pools) to configure pools and routing
+- [Gateways](/docs/concepts/gateways) concept for how membership and grants work
+- [Interactive MCP access](/docs/build/gateways/interactive-mcp-access) to let people sign in with their own account instead of an agent key
+- [Register external agents](/docs/build/agents/external) to create agent identities and keys
+- [Tools](/docs/connect/tools) to configure tool connections and catalog state
+- [Pools](/docs/connect/pools) to configure pools and routing

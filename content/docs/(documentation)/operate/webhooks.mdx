@@ -8,15 +8,15 @@ import { webhook } from '@/snippets/glossary';
 
 <p>{webhook}</p>
 
-Refer to [Webhooks](/concepts/audit/webhooks) concept for how signed delivery works. Refer to [Event contracts](/reference/events/contracts#webhooks) reference for the wire contract.
+Refer to [Webhooks](/docs/concepts/audit/webhooks) concept for how signed delivery works. Refer to [Event contracts](/docs/reference/events/contracts#webhooks) reference for the wire contract.
 
 ## Overview
 
-A **subscription** matches events by type and filter. The [Event catalog](/reference/events/catalog) marks which types are delivered. A **destination** receives them as signed HTTP POSTs. Create both in one call with `subscriptions create`, or attach a second subscription to an existing destination. Providers and custom URLs use the same model. Discover provider fields with `dome webhooks providers list`. Operating limits (body cap, rate, retention) are on [Webhooks](/concepts/audit/webhooks#operating-limits).
+A **subscription** matches events by type and filter. The [Event catalog](/docs/reference/events/catalog) marks which types are delivered. A **destination** receives them as signed HTTP POSTs. Create both in one call with `subscriptions create`, or attach a second subscription to an existing destination. Providers and custom URLs use the same model. Discover provider fields with `dome webhooks providers list`. Operating limits (body cap, rate, retention) are on [Webhooks](/docs/concepts/audit/webhooks#operating-limits).
 
 Webhook `event_type` values use the same names as Audit schema-v4 operations (`agent.suspend`, `tool.call`, `guard.filter.evaluate`). There is no `access.denied` type: subscribe to the operation and filter on `result=denied`. Retired names such as `mcp.tool_call.completed` and `llm.output.filtered` do not match.
 
-Create and manage webhooks with the [CLI reference](/cli/operate/webhooks), [MCP reference](/reference/mcp/webhooks), or [API reference](/api). All three use the same destination, subscription, provider, and delivery contract.
+Create and manage webhooks with the [CLI reference](/docs/cli/operate/webhooks), [MCP reference](/docs/reference/mcp/webhooks), or [API reference](/docs/api). All three use the same destination, subscription, provider, and delivery contract.
 
 The typical workflow is:
 
@@ -49,7 +49,7 @@ Choose a Custom webhook for a generic HTTPS receiver or a built-in provider pres
 
 Choose **Custom webhook** for any HTTPS receiver that is not in the provider catalog. Give it a name and public HTTPS endpoint. Private, loopback, and metadata addresses are rejected. You can add up to five literal or secret headers and choose an object body or a single-element array body. Secret header values are write-only.
 
-Custom endpoints receive the canonical [webhook event contract](/reference/events/contracts#webhooks). Save the `whsec_…` signing secret when Dome shows it, then [verify the signature](#verify-a-signature) at the receiver.
+Custom endpoints receive the canonical [webhook event contract](/docs/reference/events/contracts#webhooks). Save the `whsec_…` signing secret when Dome shows it, then [verify the signature](#verify-a-signature) at the receiver.
 
 ### Built-in providers
 
@@ -109,7 +109,7 @@ Use these destinations for low-noise human notification and paging. They presele
 
 ### Event bundles
 
-When creating a subscription, choose one of four curated bundles, individual event types, or all events. Bundles are starting points, not limits. The [Event catalog](/reference/events/catalog) is the complete source for event types, fields, and filterability.
+When creating a subscription, choose one of four curated bundles, individual event types, or all events. Bundles are starting points, not limits. The [Event catalog](/docs/reference/events/catalog) is the complete source for event types, fields, and filterability.
 
 | Bundle | Includes | Best for |
 |--------|----------|----------|
@@ -179,13 +179,13 @@ dome webhooks subscriptions create critical-agents \
   --filter 'agent_name=billing-worker'
 ```
 
-Envelope filters apply to every event type: `stage` (`attempted` / `completed`), `result` (`allowed` / `denied`), `denial.reason`, and `error` (boolean presence). Payload filters include `agent_name`, `connection_name` (resolved from IDs at delivery time), `agent_id`, `tool_name`, plus each event type's own filterable fields. [`dome audit catalog`](/operate/audit#browse-the-event-catalog) and the dashboard Event catalog mark them. Repeated keys OR. Distinct keys AND. Caps: 16 keys, 16 alternatives per key, 256-byte patterns with up to 8 wildcards.
+Envelope filters apply to every event type: `stage` (`attempted` / `completed`), `result` (`allowed` / `denied`), `denial.reason`, and `error` (boolean presence). Payload filters include `agent_name`, `connection_name` (resolved from IDs at delivery time), `agent_id`, `tool_name`, plus each event type's own filterable fields. [`dome audit catalog`](/docs/operate/audit#browse-the-event-catalog) and the dashboard Event catalog mark them. Repeated keys OR. Distinct keys AND. Caps: 16 keys, 16 alternatives per key, 256-byte patterns with up to 8 wildcards.
 
 Per-request events (`tool.call`, `guard.filter.evaluate`, `guard.validator.evaluate`) are high volume. Point them at a log sink rather than a chat channel, and narrow with filters. `model.call` is on the audit trail and is not delivered as a webhook.
 
 ## Route external escalation decisions
 
-An external [escalation](/govern/escalations) resolver requires an **active destination in the same workspace** and an active subscription to the exact `escalation.judgment.create` event. That event is the only delivery that can carry the decision link. `escalation.judgment.resolve` is optional, but subscribe to it when the receiving system needs to reconcile approvals, denials, and expirations.
+An external [escalation](/docs/govern/escalations) resolver requires an **active destination in the same workspace** and an active subscription to the exact `escalation.judgment.create` event. That event is the only delivery that can carry the decision link. `escalation.judgment.resolve` is optional, but subscribe to it when the receiving system needs to reconcile approvals, denials, and expirations.
 
 Create the destination and required subscription, then retrieve the destination ID for the escalation workflow:
 
@@ -203,7 +203,7 @@ The `get` output includes **Destination ID**. Set that UUID as `external.destina
 
 The targeted `escalation.judgment.create` delivery contains `data.action_url` only when the destination is the one named by that external resolver. The same event sent to any other destination has an empty `action_url`. Treat a populated URL as a bearer credential: anyone who obtains it can approve or deny until the judgment expires. Do not forward it to broad channels, log it, or expose retained delivery bodies to people who should not hold approval authority.
 
-`data` also includes the judgment, escalation, version, step, resolver, expiry, agent, action, resource, policy outcome, and request fingerprint. The optional `escalation.judgment.resolve` delivery records the final verdict, whether it expired, and the destination ID for a link-based decision. Refer to the [escalation reference](/reference/controls/escalations#webhook-payloads-and-decision-links) for the complete payload contract and to [Configure escalations](/govern/escalations#send-a-decision-externally) for the workflow configuration.
+`data` also includes the judgment, escalation, version, step, resolver, expiry, agent, action, resource, policy outcome, and request fingerprint. The optional `escalation.judgment.resolve` delivery records the final verdict, whether it expired, and the destination ID for a link-based decision. Refer to the [escalation reference](/docs/reference/controls/escalations#webhook-payloads-and-decision-links) for the complete payload contract and to [Configure escalations](/docs/govern/escalations#send-a-decision-externally) for the workflow configuration.
 
 ## Test a subscription
 
@@ -404,8 +404,8 @@ Rotate a destination's signing secret without dropping deliveries. For 24 hours,
 
 ## Next steps
 
-- [Audit events](/operate/audit) for the durable record
-- [Escalations](/govern/escalations) to configure external approval workflows
-- [Escalation reference](/reference/controls/escalations#webhook-payloads-and-decision-links) for external-decision payloads
-- [Export Data](/manage/export) for scheduled batch export
-- [Stream Live Events](/operate/observe) for live Audit v1 streaming
+- [Audit events](/docs/operate/audit) for the durable record
+- [Escalations](/docs/govern/escalations) to configure external approval workflows
+- [Escalation reference](/docs/reference/controls/escalations#webhook-payloads-and-decision-links) for external-decision payloads
+- [Export Data](/docs/manage/export) for scheduled batch export
+- [Stream Live Events](/docs/operate/observe) for live Audit v1 streaming

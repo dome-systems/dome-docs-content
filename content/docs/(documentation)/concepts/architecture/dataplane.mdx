@@ -14,8 +14,8 @@ The data plane is the process that enforces traffic to gateway surfaces. A gatew
 
 Two **ingresses** share one engine, credential store, and audit pipeline. Both require a gateway prefix on the wire:
 
-- [Tools gateway](/concepts/gateways/tools-gateway) concept — MCP and related tool traffic at `/gateways/<id>/mcp`
-- [LLM gateway](/concepts/gateways/llm-gateway) concept — OpenAI- and Anthropic-shaped model traffic at `/gateways/<id>/v1/...`
+- [Tools gateway](/docs/concepts/gateways/tools-gateway) concept — MCP and related tool traffic at `/gateways/<id>/mcp`
+- [LLM gateway](/docs/concepts/gateways/llm-gateway) concept — OpenAI- and Anthropic-shaped model traffic at `/gateways/<id>/v1/...`
 
 A request through the data plane looks like this:
 
@@ -46,12 +46,12 @@ Each call walks the same stages on the hot path. Audit records the outcome at th
 | Stage | What happens |
 |-------|----------------|
 | **Ingress** | Resolve the gateway from the URL, validate the agent credential, check gateway admission, verify act-as when present, apply kill switches and rate limits |
-| **Evaluate** | Load the workspace's effective Cedar policy and decide allow or deny. Stale policy denies. [quotas](/concepts/controls/quotas) can stop metered calls here |
+| **Evaluate** | Load the workspace's effective Cedar policy and decide allow or deny. Stale policy denies. [quotas](/docs/concepts/controls/quotas) can stop metered calls here |
 | **Egress** | Resolve the backend or model, inject stored credentials, forward over the configured protocol |
-| **filter** | Apply [guards](/concepts/controls/guards) and related content controls before the agent sees the response |
+| **filter** | Apply [guards](/docs/concepts/controls/guards) and related content controls before the agent sees the response |
 | **Audit** | Emit an event for allowed, denied, filtered, and errored outcomes into the shared trail |
 
-Protocol details for MCP live on the [Tools gateway](/concepts/gateways/tools-gateway) concept. Model ingress behavior lives on the [LLM gateway](/concepts/gateways/llm-gateway) concept. Connections and routing live on the [Models](/concepts/resources/models) concept and [Pools](/concepts/resources/model-pools) concept. How Cedar decides a call is on the [rules](/concepts/controls/rules) concept and [Authorization Model](/concepts/architecture/authorization-model) concept.
+Protocol details for MCP live on the [Tools gateway](/docs/concepts/gateways/tools-gateway) concept. Model ingress behavior lives on the [LLM gateway](/docs/concepts/gateways/llm-gateway) concept. Connections and routing live on the [Models](/docs/concepts/resources/models) concept and [Pools](/docs/concepts/resources/model-pools) concept. How Cedar decides a call is on the [rules](/docs/concepts/controls/rules) concept and [Authorization Model](/docs/concepts/architecture/authorization-model) concept.
 
 ### Credentials stay server-side
 
@@ -60,7 +60,7 @@ Backends declare an auth method (`none`, `api-key`, `oauth`) and a credential ty
 - **Shared** uses one credential for the connection. Every allowed caller reuses it.
 - **Per-user** gives each verified end user their own credential. First use can prompt provisioning (magic link / OAuth consent)
 
-Dome stores runtime secrets and injects them on egress. Agents present Dome credentials only. Configure connections on [Tools](/connect/tools) and [Models](/connect/models).
+Dome stores runtime secrets and injects them on egress. Agents present Dome credentials only. Configure connections on [Tools](/docs/connect/tools) and [Models](/docs/connect/models).
 
 ### Policy sync and fail-closed
 
@@ -85,11 +85,11 @@ All combinations run the same Cedar evaluation engine and produce the same audit
 
 With the data-plane hot-path model in mind, continue with:
 
-- [Architecture](/concepts/architecture) concept for where the data plane sits on the request path
-- [gateways](/concepts/gateways) concept for the access surfaces the data plane serves
-- [Tools gateway](/concepts/gateways/tools-gateway) concept for MCP ingress
-- [LLM gateway](/concepts/gateways/llm-gateway) concept for model ingress
-- [rules](/concepts/controls/rules) concept for authorization after admission
-- [guards](/concepts/controls/guards) concept for content inspection on the path
-- [Audit events](/concepts/audit) concept for the evidence trail
-- [Develop](/develop#errors-and-denials) for denial and credential wire shapes
+- [Architecture](/docs/concepts/architecture) concept for where the data plane sits on the request path
+- [gateways](/docs/concepts/gateways) concept for the access surfaces the data plane serves
+- [Tools gateway](/docs/concepts/gateways/tools-gateway) concept for MCP ingress
+- [LLM gateway](/docs/concepts/gateways/llm-gateway) concept for model ingress
+- [rules](/docs/concepts/controls/rules) concept for authorization after admission
+- [guards](/docs/concepts/controls/guards) concept for content inspection on the path
+- [Audit events](/docs/concepts/audit) concept for the evidence trail
+- [Develop](/docs/develop#errors-and-denials) for denial and credential wire shapes

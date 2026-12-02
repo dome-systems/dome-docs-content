@@ -5,7 +5,7 @@ description: How compute places managed-agent runs in isolated sandboxes without
 
 <PreviewBadge />
 
-Compute selects where a [managed agent](/build/agents/managed) runs. It is a workspace resource that names either built-in Dome compute or an external sandbox provider. Compute does not change the managed agent's identity, model, gateway, triggers, or permissions.
+Compute selects where a [managed agent](/docs/build/agents/managed) runs. It is a workspace resource that names either built-in Dome compute or an external sandbox provider. Compute does not change the managed agent's identity, model, gateway, triggers, or permissions.
 
 ## How compute fits the platform
 
@@ -13,13 +13,13 @@ A managed agent combines configuration that defines what it can do with compute,
 
 | Component | Role in a managed-agent run |
 | --- | --- |
-| [Managed agent](/build/agents/managed) | Provides the identity, system prompt, model, gateway, triggers, and compute assignment. |
+| [Managed agent](/docs/build/agents/managed) | Provides the identity, system prompt, model, gateway, triggers, and compute assignment. |
 | Compute | Selects built-in Dome or an external provider sandbox for each new run. |
-| [Gateway](/concepts/gateways) | Governs every model and tool call with the agent's grants, [rules](/concepts/controls/rules), credentials, quotas, and guards. |
-| [Triggers](/build/triggers) | Starts runs manually, on a schedule, or from signed webhooks. Triggering a run does not override its compute assignment. |
-| [Audit](/concepts/audit) | Records the run, sandbox lifecycle, provider reference, and configuration changes. |
+| [Gateway](/docs/concepts/gateways) | Governs every model and tool call with the agent's grants, [rules](/docs/concepts/controls/rules), credentials, quotas, and guards. |
+| [Triggers](/docs/build/triggers) | Starts runs manually, on a schedule, or from signed webhooks. Triggering a run does not override its compute assignment. |
+| [Audit](/docs/concepts/audit) | Records the run, sandbox lifecycle, provider reference, and configuration changes. |
 
-Compute applies only to managed agents. An [external agent](/build/agents/external) continues to run in the runtime you operate.
+Compute applies only to managed agents. An [external agent](/docs/build/agents/external) continues to run in the runtime you operate.
 
 ## Sandbox lifecycle
 
@@ -61,7 +61,7 @@ Every workspace with managed agents has built-in Dome compute as the default. Yo
 
 For Tensorlake, E2B, and Vercel, creating compute stores the credential without calling the provider. Start a small manual run after setup. A rejected key or plan appears as `compute_rejected` in the run outcome.
 
-Compute is in preview. Provider availability varies by organization. Ask an organization owner or administrator to [enable public preview](/manage/public-preview), then use `dome compute providers` to inspect the providers available in your workspace.
+Compute is in preview. Provider availability varies by organization. Ask an organization owner or administrator to [enable public preview](/docs/manage/public-preview), then use `dome compute providers` to inspect the providers available in your workspace.
 
 ## Assign and change compute
 
@@ -69,7 +69,7 @@ A managed agent without an explicit assignment uses built-in Dome compute. When 
 
 Deleting external compute moves its managed agents to another usable compute, or to built-in Dome compute by default. Dome refuses deletion while a sandbox remains active or cleanup is outstanding. Suspend the affected managed agents or let their runs finish before trying again.
 
-See [compute](/build/compute) for configuration steps, [AWS Nitro](/build/compute/aws-nitro) for EKS setup, and [Managed agents](/build/agents/managed) for assignment commands.
+See [compute](/docs/build/compute) for configuration steps, [AWS Nitro](/docs/build/compute/aws-nitro) for EKS setup, and [Managed agents](/docs/build/agents/managed) for assignment commands.
 
 ## Observe and move configuration
 
@@ -83,13 +83,13 @@ Run details and audit records connect a managed-agent run to its compute placeme
 | `compute.instance.delete` | Sandbox cleanup at run completion or later cleanup activity. |
 | `connection.setup.test` | The result of an AWS Nitro setup check. |
 
-Non-built-in compute participates in [configuration import and export](/manage/import-export) as `dome_compute`. Provider credentials become sensitive variables and are never exported. An external compute assignment remains with an exported managed agent, while built-in Dome compute is omitted because it is the default.
+Non-built-in compute participates in [configuration import and export](/docs/manage/import-export) as `dome_compute`. Provider credentials become sensitive variables and are never exported. An external compute assignment remains with an exported managed agent, while built-in Dome compute is omitted because it is the default.
 
 ## Next steps
 
-- [Configure compute](/build/compute) to create, assign, inspect, and delete compute
-- [AWS Nitro setup](/build/compute/aws-nitro) to prepare Amazon EKS
-- [Managed agents](/build/agents/managed) to configure agents and inspect runs
-- [Compute CLI](/cli/build/compute), [Compute MCP tools](/reference/mcp/compute), or [Compute API](/api/tag/compute) to automate compute
-- [Audit event catalog](/reference/events/catalog) to inspect event contracts
-- [Import and export configuration](/manage/import-export) to move reviewed compute configuration between scopes
+- [Configure compute](/docs/build/compute) to create, assign, inspect, and delete compute
+- [AWS Nitro setup](/docs/build/compute/aws-nitro) to prepare Amazon EKS
+- [Managed agents](/docs/build/agents/managed) to configure agents and inspect runs
+- [Compute CLI](/docs/cli/build/compute), [Compute MCP tools](/docs/reference/mcp/compute), or [Compute API](/docs/api/tag/compute) to automate compute
+- [Audit event catalog](/docs/reference/events/catalog) to inspect event contracts
+- [Import and export configuration](/docs/manage/import-export) to move reviewed compute configuration between scopes

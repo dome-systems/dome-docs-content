@@ -15,7 +15,7 @@ For an agent to use a model:
 
 1. Choose a provider and model identifier.
 2. Add the model with its upstream credentials.
-3. Attach it directly to a gateway, or add it to a [pool](/concepts/resources/model-pools) attached to one.
+3. Attach it directly to a gateway, or add it to a [pool](/docs/concepts/resources/model-pools) attached to one.
 4. Allow that gateway on the agent.
 5. Verify the route with the agent's key.
 
@@ -27,23 +27,23 @@ Adding a model and calling it looks like this:
 
 The agent never sees the provider key.
 
-A model connection is one provider endpoint. Prefer a [pool](/concepts/resources/model-pools) when the client name should stay stable across failover or traffic shifts.
+A model connection is one provider endpoint. Prefer a [pool](/docs/concepts/resources/model-pools) when the client name should stay stable across failover or traffic shifts.
 
 ### Providers
 
-The provider determines how Dome translates requests and where it places the upstream credential. You cannot change the provider after create. Native providers, hosted OpenAI-compatible providers, and bring-your-own endpoints (`openai_compatible`, `custom`) are listed on the [Models](/reference/resources/models#providers) reference.
+The provider determines how Dome translates requests and where it places the upstream credential. You cannot change the provider after create. Native providers, hosted OpenAI-compatible providers, and bring-your-own endpoints (`openai_compatible`, `custom`) are listed on the [Models](/docs/reference/resources/models#providers) reference.
 
 ### Credentials
 
-Agent API keys authenticate inbound requests to Dome. Model credentials authenticate Dome's outbound requests to the provider. Authentication method and credential type must form a valid pair. Per-user credentials select the provider credential from the verified act-as identity and may return a `provision_url` when the user has not connected yet. Pairings and workload-identity notes are on the [Models](/reference/resources/models#credentials) reference.
+Agent API keys authenticate inbound requests to Dome. Model credentials authenticate Dome's outbound requests to the provider. Authentication method and credential type must form a valid pair. Per-user credentials select the provider credential from the verified act-as identity and may return a `provision_url` when the user has not connected yet. Pairings and workload-identity notes are on the [Models](/docs/reference/resources/models#credentials) reference.
 
 ### Attributes
 
-Attributes are trusted metadata on the connection for [Rules](/concepts/controls/rules) concept to evaluate, such as `region=eu` or `data_class=restricted`. They do not change how Dome calls the provider. Derived fields such as `resolved_model` and `pool` are set server-side and cannot be spoofed through attributes. Refer to [LLM gateway](/concepts/gateways/llm-gateway#authorization) concept.
+Attributes are trusted metadata on the connection for [Rules](/docs/concepts/controls/rules) concept to evaluate, such as `region=eu` or `data_class=restricted`. They do not change how Dome calls the provider. Derived fields such as `resolved_model` and `pool` are set server-side and cannot be spoofed through attributes. Refer to [LLM gateway](/docs/concepts/gateways/llm-gateway#authorization) concept.
 
 ### Filter window
 
-A model can raise how much streamed output Dome buffers before applying outbound guards. The effective window is the max of workspace floor, connection override, and per-request override. A model can increase coverage but cannot reduce the workspace minimum. Bounds are on the [Models](/reference/resources/models#filter-window) reference and [Guards](/reference/controls/guards#streaming-window) reference.
+A model can raise how much streamed output Dome buffers before applying outbound guards. The effective window is the max of workspace floor, connection override, and per-request override. A model can increase coverage but cannot reduce the workspace minimum. Bounds are on the [Models](/docs/reference/resources/models#filter-window) reference and [Guards](/docs/reference/controls/guards#streaming-window) reference.
 
 ### Model rates and estimated provider cost
 
@@ -65,10 +65,10 @@ Attach a model directly when that name should always route to one connection. Ad
 
 With the model connection model in mind, continue with:
 
-- [Resources](/concepts/resources) concept for how models sit among resource types
-- [Pools](/concepts/resources/model-pools) concept for routing and failover
-- [LLM gateway](/concepts/gateways/llm-gateway) concept for the model ingress under a gateway
-- [Gateways](/concepts/gateways) concept for membership and reachability
-- [Guards](/concepts/controls/guards) concept for text filters on prompts and completions
-- [Models](/reference/resources/models) reference for providers, credentials, and filter windows
-- [Models](/connect/models) to add models, rotate credentials, and attach gateways
+- [Resources](/docs/concepts/resources) concept for how models sit among resource types
+- [Pools](/docs/concepts/resources/model-pools) concept for routing and failover
+- [LLM gateway](/docs/concepts/gateways/llm-gateway) concept for the model ingress under a gateway
+- [Gateways](/docs/concepts/gateways) concept for membership and reachability
+- [Guards](/docs/concepts/controls/guards) concept for text filters on prompts and completions
+- [Models](/docs/reference/resources/models) reference for providers, credentials, and filter windows
+- [Models](/docs/connect/models) to add models, rotate credentials, and attach gateways

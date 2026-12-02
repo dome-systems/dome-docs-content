@@ -21,10 +21,10 @@ Governance binds every call to a verified end-user identity, then splits backend
 
 | Threat | Dome Capability | How It Helps |
 |--------|----------------|--------------|
-| Cross-user data leakage | [Authenticate Identities](/develop#authenticate), [Attach Backends](/connect/tools#add-tool) | `--actas-required` on the agent forces every call to carry verified user identity; per-user OAuth backends route each call with that user's upstream token, so the upstream enforces per-user data access |
-| Sensitive content surfacing | [Guards](/govern/guards) | Field classifications on document metadata redact PII and SECRET fields before the response reaches the agent |
-| Unauthorized backend access | [Authorize](/govern/rules) | Cedar rules pin the agent to specific knowledge backends and forbid write operations |
-| Missing user attribution | [Stream Live Events](/operate/observe), [Audit and Export](/operate/audit) | Every audit event captures both agent and act-as identities; per-user backend events (`connection.credentiallink.issue`, `connection.credentiallink.consume`, and `connection.consent.grant`) trace provisioning history per user |
+| Cross-user data leakage | [Authenticate Identities](/docs/develop#authenticate), [Attach Backends](/docs/connect/tools#add-tool) | `--actas-required` on the agent forces every call to carry verified user identity; per-user OAuth backends route each call with that user's upstream token, so the upstream enforces per-user data access |
+| Sensitive content surfacing | [Guards](/docs/govern/guards) | Field classifications on document metadata redact PII and SECRET fields before the response reaches the agent |
+| Unauthorized backend access | [Authorize](/docs/govern/rules) | Cedar rules pin the agent to specific knowledge backends and forbid write operations |
+| Missing user attribution | [Stream Live Events](/docs/operate/observe), [Audit and Export](/docs/operate/audit) | Every audit event captures both agent and act-as identities; per-user backend events (`connection.credentiallink.issue`, `connection.credentiallink.consume`, and `connection.consent.grant`) trace provisioning history per user |
 
 ## Implementation
 
@@ -44,7 +44,7 @@ Governance binds every call to a verified end-user identity, then splits backend
     With `--actas-required`, the gateway rejects any tool call without a verified act-as token. The per-user OAuth flow in step 2 keys credentials off this same act-as `sub`. Once the backends exist, allow them on the agent with `dome agents update knowledge-agent --tool notion-personal/search --tool company-wiki/search`.
 
     <Callout type="info">
-      `vp_workspace_oidc` is a placeholder ID for a [workspace verification provider](/build/agents/delegated#create-a-verification-provider). Create one for your IdP and pass its returned ID, or skip the provider step and inline the discovery URL on the agent with `--actas-oidc-url <discovery-url>`.
+      `vp_workspace_oidc` is a placeholder ID for a [workspace verification provider](/docs/build/agents/delegated#create-a-verification-provider). Create one for your IdP and pass its returned ID, or skip the provider step and inline the discovery URL on the agent with `--actas-oidc-url <discovery-url>`.
     </Callout>
   </Step>
   <Step title="Configure a per-user OAuth backend for personal knowledge bases">
@@ -168,7 +168,7 @@ permit(
 
 ## Next steps
 
-- [Authorize Access](/govern/rules) to write and deploy Cedar
-- [Tools](/connect/tools) to attach retrieval backends
+- [Authorize Access](/docs/govern/rules) to write and deploy Cedar
+- [Tools](/docs/connect/tools) to attach retrieval backends
 - [Code Execution Agent](/tutorials/examples/use-cases/code-agent) for workspace execution
-- [Audit events](/operate/audit) to verify retrieval and denials
+- [Audit events](/docs/operate/audit) to verify retrieval and denials
