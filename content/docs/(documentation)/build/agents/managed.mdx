@@ -325,13 +325,13 @@ A rule is either a tool name or `tool(pattern)`. `*` matches any sequence of cha
 
 The sandbox offers a stable set of common commands but does not install packages. A rule for another program can be saved, but the run may not find that program. When a shell command is refused because Dome cannot safely split it, the tool result tells the agent how to rewrite it as plain calls.
 
-On update, `--allow-local-tool` or `--deny-local-tool` replaces that list; use `--clear-local-tools` to remove both lists. The corresponding MCP arguments are `local_tools_allow`, `local_tools_deny`, and `clear_local_tools`.
+On update, `--allow-local-tool` or `--deny-local-tool` replaces that list; use `--clear-local-tools` to remove both lists. The corresponding MCP arguments are `local_tools_allow`, `local_tools_deny`, and `clear_local_tools`. See the [managed-agent CLI reference](/docs/cli/build/managed-agents#local-tools) or [managed-agent MCP reference](/docs/reference/mcp/managed-agents#configure-local-tools) for the complete command and tool arguments.
 
 ### Fan out a managed run
 
 Fan-out is a preview capability for managed agents on customer-controlled compute. It creates a bounded group of ordinary runs from one input: use a count for a prompt with no variables, or provide rows of values for variables in the input prompt. Each row becomes one independently governed run; prompt values are stored on the run and are not added to its audit event.
 
-Keep fan-out inputs small and review the resulting run group before enabling a schedule or webhook. The platform validates variable names and row shape before queuing work, and the organization’s fan-out limits bound both variables and runs. Fan-out never substitutes values into the system prompt.
+Keep fan-out inputs small and review the resulting run group before enabling a schedule or webhook. The platform validates variable names and row shape before queuing work, and the organization’s fan-out limits bound both variables and runs. Fan-out never substitutes values into the system prompt. Use the [managed-agent CLI reference](/docs/cli/build/managed-agents#fan-out-a-run), [trigger CLI reference](/docs/cli/build/triggers#fan-out-runs), [managed-agent MCP reference](/docs/reference/mcp/managed-agents#fan-out-a-run), or [trigger MCP reference](/docs/reference/mcp/triggers#fan-out-runs) for the request shapes.
 
 ## Get managed agent
 

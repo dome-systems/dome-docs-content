@@ -40,11 +40,19 @@ Create a managed agent in the active workspace. Supply fields directly or load a
 | `--model` | string | No | model or pool name the worker invokes |
 | `--gateway` | string | Yes* | Gateway name or ID. Each managed agent runs through exactly one gateway. |
 | `--compute` | string | No | Compute connection name or ID for new sandbox runs. Omit for the built-in Dome connection. |
+| `--allow-local-tool` | string[] | No | Allow one local-tool rule; repeat for each rule. Requires `rules.deploy` and customer-controlled compute. |
+| `--deny-local-tool` | string[] | No | Deny one local-tool rule; repeat for each rule. Requires `rules.deploy` and customer-controlled compute. |
 | `--file`, `-f` | string | Yes* | Path to a JSON or YAML `CreateManagedAgentRequest`. Use `-` for stdin. |
 
 *Provide fields directly or use `--file`. The gateway can be omitted only when exactly one workspace gateway admits every agent.
 
 The gateway grant permits every tool the gateway exposes. Managed agents cannot carry separate tool grants. Creating or changing the gateway grant also requires `rules.deploy`.
+
+### Local tools
+
+Use `--allow-local-tool` and `--deny-local-tool` to govern `bash`, `read_file`, `write_file`, and `edit_file` inside a managed agent's external sandbox. Each flag takes one rule and can be repeated. A rule is either a tool name or `tool(pattern)`, such as `bash(git *)` or `read_file(/tmp/work/*)`. `*` matches any sequence, `\*` matches a literal star, file patterns are absolute paths, and deny rules take precedence over allow rules.
+
+Local tools require `rules.deploy` and a customer-controlled compute connection. They are refused on built-in Dome compute. A call without a matching allow rule is refused before the sandbox executes it. The sandbox does not install packages, so an allowed program outside its standard command set can still be unavailable at runtime.
 
 ### Create from a file
 
@@ -94,8 +102,13 @@ Update one or more managed-agent fields. Fields you omit retain their current va
 | `--model` | string | Replace the model or pool |
 | `--gateway` | string | Replace the one gateway the agent runs through |
 | `--compute` | string | Replace the compute connection for future runs |
+| `--allow-local-tool` | string[] | Replace the full local-tool allow list; repeat for each rule |
+| `--deny-local-tool` | string[] | Replace the full local-tool deny list; repeat for each rule |
+| `--clear-local-tools` | bool | Remove both local-tool lists |
 
 Use [`dome agents update`](/docs/cli/build/agents#update-agent) for the agent's name, metadata, or act-as settings. Use [`dome triggers update`](/docs/cli/build/triggers#update-trigger) to change a schedule or webhook. Use [`dome compute`](/docs/cli/build/compute) to create, validate, and inspect compute connections. An assignment update applies to future runs, not a run already in progress.
+
+When updating local tools, each supplied list replaces only that list and keeps the other one. `--clear-local-tools` removes both lists and cannot be combined with either local-tool flag.
 
 ## Rotate runner key
 
@@ -126,8 +139,17 @@ Queue an immediate run and return its run ID.
 | Flag | Type | Description |
 | --- | --- | --- |
 | `--input` | string | Optional first user message for the run |
+| `--fan-out-data` | string | CSV file path, or `-` for stdin, with one row per run |
+| `--fan-out` | int | Run an input with no variables this many times; minimum `2` |
+| `--check` | bool | Validate fan-out settings without queuing runs |
 
 Use [`dome managed-agents runs get`](#get-run) with the returned ID to inspect the run.
+
+### Fan out a run
+
+Use `--fan-out-data` when `--input` contains variables such as `{{repo}}`. Its CSV header must name exactly the input variables, and each data row queues one independently governed run. Use `--fan-out N` only when the input has no variables. Fan-out is available only for paid plans and customer-controlled compute; the server checks the plan, compute, CSV shape, and configured limits before queuing any runs.
+
+Pass `--check` to receive every setup check without creating runs. A real fan-out either queues the full group or queues none. See [Managed agents](/build/agents/managed#fan-out-a-managed-run) for the execution model and [Triggers](/docs/cli/build/triggers#fan-out-runs) to save or fire fan-out settings through a trigger.
 
 ## Create webhook
 

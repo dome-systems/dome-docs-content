@@ -45,6 +45,10 @@ Create a schedule or webhook trigger in the active workspace. Supply fields dire
 | `--catch-up` | string | Schedule | Missed-occurrence policy: `once`, `all`, or `skip` |
 | `--catch-up-deadline` | duration | Schedule | Latest time a missed occurrence can run; `0` is one schedule interval |
 | `--max-retries` | int | No | Infrastructure retry budget; `0` disables retries |
+| `--fan-out-data` | string | No | CSV file path, or `-` for stdin, with one row per run per target |
+| `--fan-out` | int | No | Run an input with no variables this many times per target; minimum `2` |
+| `--no-fan-out` | bool | No | Explicitly save fan-out as off |
+| `--check` | bool | No | Validate fan-out settings without creating the trigger |
 | `--file`, `-f` | string | Yes* | Path to a JSON or YAML `CreateTriggerRequest`; use `-` for stdin |
 
 *Provide fields directly or use `--file`.
@@ -94,6 +98,10 @@ Update only the fields supplied. `--target` replaces the target list; use `targe
 | `--max-retries` | int | Replace the infrastructure retry budget; `0` disables retries |
 | `--enabled` | bool | Switch the trigger on |
 | `--disabled` | bool | Switch the trigger off |
+| `--fan-out-data` | string | Replace saved fan-out with CSV rows from this file or stdin |
+| `--fan-out` | int | Replace saved fan-out with this many runs per target |
+| `--no-fan-out` | bool | Turn saved fan-out off |
+| `--check` | bool | Validate the proposed fan-out settings without updating the trigger |
 
 The trigger kind cannot change. Delete the trigger and create another to switch between a schedule and webhook.
 
@@ -116,6 +124,18 @@ Queue one run for every enabled target that can run now.
 | Flag | Type | Description |
 | --- | --- | --- |
 | `--input` | string | Optional first user message; overrides the trigger's configured input for this fire |
+| `--fan-out-data` | string | Use CSV rows from this file or stdin for this fire |
+| `--fan-out` | int | Run an input with no variables this many times per target for this fire |
+| `--no-fan-out` | bool | Fire one run per target, ignoring saved fan-out settings |
+| `--check` | bool | Validate effective fan-out settings without queuing runs |
+
+## Fan out runs
+
+Fan-out creates a bounded group of independently governed runs. Use `--fan-out-data` with an input that contains `{{variables}}`; the CSV header names exactly those variables and each subsequent row supplies one run. Use `--fan-out N` for an input with no variables. CSV data is limited to 1 MiB.
+
+Fan-out requires a paid plan and customer-controlled compute for every target. `--check` returns the plan, compute, input, and limit checks without changing or queuing anything. A fire with no fan-out flag uses the trigger's saved setting. On create and update, no fan-out flag leaves fan-out off or unchanged respectively; `--no-fan-out` explicitly disables it.
+
+A fan-out fire creates all runs for a target or none. A webhook body replaces the saved input, so saved CSV data applies only to empty webhook deliveries. Schedule fan-out may be unavailable until enabled for the workspace.
 
 ## List trigger runs
 

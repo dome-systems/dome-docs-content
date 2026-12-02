@@ -20,6 +20,55 @@ Pass `compute` to `dome_managed_agents_create` or `dome_managed_agents_update` t
 
 Use [Triggers](/docs/reference/mcp/triggers) for reusable schedules and webhooks that can start one or more managed agents.
 
+## Configure local tools
+
+`dome_managed_agents_create` and `dome_managed_agents_update` accept local-tool rules for the agent's external sandbox.
+
+| Argument | Create | Update | Description |
+| --- | --- | --- | --- |
+| `local_tools_allow` | Optional | Optional | Array of rules the sandbox may execute. |
+| `local_tools_deny` | Optional | Optional | Array of rules denied even when allow rules match. |
+| `clear_local_tools` | No | Optional | Set `true` to clear both lists. Cannot be combined with either list. |
+
+Rules name `bash`, `read_file`, `write_file`, or `edit_file`, either alone or as `tool(pattern)`. For example, use `bash(git *)` or `read_file(/tmp/work/*)`. `*` matches any sequence, `\*` matches a literal star, file patterns are absolute paths, and deny rules win over allow rules. A call without an allow rule is refused before sandbox execution.
+
+Local tools require `rules.deploy` as well as `managedagents.manage`, and they work only with customer-controlled compute. Built-in Dome compute refuses them. On update, a supplied list replaces that list while omitting it preserves the current list.
+
+```json title="Create a managed agent with local tools"
+{
+  "name": "repo-triage",
+  "compute": "e2b-production",
+  "local_tools_allow": ["bash(git *)", "read_file(/tmp/work/*)"],
+  "local_tools_deny": ["bash(rm *)"]
+}
+```
+
+## Fan out a run
+
+`dome_managed_agents_run` accepts `fan_out` and `validate_only`.
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `fan_out.enabled` | boolean | Turns fan-out on. Defaults to `true` when `data` or `count` is supplied. |
+| `fan_out.data` | string | CSV text whose header exactly matches the `{{variables}}` in `input`; each row queues one run. |
+| `fan_out.count` | integer | Number of runs for an input with no variables. Minimum `2`. |
+| `validate_only` | boolean | Return every setup check without queuing runs. |
+
+Fan-out is a paid-plan capability for managed agents on customer-controlled compute. The server checks the plan, compute connection, data shape, and limits before it queues any work. A successful fan-out returns the shared `fanoutId`, all `runIds`, and the checks; it queues the complete group or none.
+
+```json title="Run once per CSV row"
+{
+  "agent_id": "{{AGENT_ID}}",
+  "input": "Review {{repo}}",
+  "fan_out": {
+    "data": "repo\nacme/api\nacme/web\n"
+  },
+  "validate_only": true
+}
+```
+
+Call again without `validate_only` after the checks pass. See [Trigger MCP tools](/docs/reference/mcp/triggers#fan-out-runs) to save or override fan-out settings on a trigger.
+
 ### dome_managed_agents_rotate_runner_key
 
 Rotate the runner key Dome holds for a managed agent. The replacement is stored before the prior key stops working, and the key is never returned. Running and later managed-agent runs use the replacement.
