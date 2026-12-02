@@ -307,8 +307,6 @@ dome managed-agents create \
 
 ### Use local tools in an external sandbox
 
-<Callout type="info">Local tools are a preview capability. They are currently enabled in development and staging only; do not depend on them in production workloads yet.</Callout>
-
 Local tools let a managed-agent run execute `bash`, `read_file`, `write_file`, and `edit_file` inside its own external-compute sandbox. Each call is authorized by the gateway before the sandbox executes it. They are unavailable on built-in Dome compute and require `rules.deploy` because their rules compile into the agent's Cedar policy.
 
 ```bash
