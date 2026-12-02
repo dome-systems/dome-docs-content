@@ -25,7 +25,7 @@ date: '2026-11-24'
 
 ## CLI, models, and gateways
 
-- Stay signed in to the [Dome CLI](/docs/cli/session/context) when it briefly can't reach Dome.
+- Stay signed in to the dashboard when it briefly can't reach Dome.
 - Stay signed in to the [`dome` CLI](/docs/cli/session/auth) v1.13.0 after [`dome mcp serve`](/docs/cli/standalone/mcp) starts, or after `--context` or [`dome context use`](/docs/cli/session/context) switches to another workspace in the same tenant.
 - List and export very large workspaces reliably, as [`dome tools list`](/docs/cli/connect/tools), the [Dome MCP server's tool listing](/docs/reference/mcp/tools), and import and export now read tool connections in pages.
 - Update to CLI v1.13.0 to list workspaces with more than 500 tool connections; older versions can't. Re-add the dome MCP server to pick up its paged tool list.

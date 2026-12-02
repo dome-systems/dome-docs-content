@@ -6,10 +6,10 @@ date: '2026-12-02'
 
 ## Managed agents and controls
 
-- Configure preview local tools for a [managed agent](/build/agents/managed) on external compute. Allow and deny rules govern `bash`, `read_file`, `write_file`, and `edit_file` at the Gateway before the sandbox runs them. Local tools are currently enabled in development and staging only.
+- Configure preview [local tools](/build/agents/managed#use-local-tools-in-an-external-sandbox) for a managed agent on external compute. Allow and deny rules govern `bash`, `read_file`, `write_file`, and `edit_file` at the Gateway before the sandbox runs them. Local tools are currently enabled in development and staging only.
 - Run a webhook-fired managed agent as the verified end user named by `X-Dome-Act-As`. Required Act-As agents refuse Run now and schedules because neither supplies an end user.
 - Managed-agent tokens now always last 10 minutes. A managed-agent create or update that sets a non-zero `token_ttl` is refused.
-- Fan out a preview managed-agent run over bounded input rows on customer-controlled compute. Each run remains independently governed and audited.
+- [Fan out a preview managed-agent run](/build/agents/managed#fan-out-a-managed-run) over bounded input rows on customer-controlled compute. Each run remains independently governed and audited.
 
 ## Escalations and audit
 
