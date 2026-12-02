@@ -6,6 +6,8 @@ date: '2026-10-28'
 
 ## MCP sign-in and sessions
 
+Related docs: [Manage MCP access](/manage/mcp) · [Sessions CLI reference](/docs/cli/session/sessions)
+
 - Connect Claude and other MCP clients to the hosted Dome MCP server by signing in with your Dome account instead of a platform API key.
 - Switch between your organizations, tenants, and workspaces in each signed-in conversation. The hosted server also answers on `/mcp`.
 - As an organization admin, turn MCP sign-in off for your members with `dome orgs mcp-sign-in set` or the MCP tools.
@@ -14,6 +16,8 @@ date: '2026-10-28'
 - The dashboard no longer occasionally signs you out while your session is still valid.
 
 ## Managed agents
+
+Related docs: [Managed agents](/build/agents/managed) · [Managed agent reference](/reference/entities/managed-agents)
 
 - Managed agent runs now open with a "Run context (from Dome)" block giving the time, what started the run, its schedule, and last successful run. Preview on all plans.
 - Reference run variables such as `{{dome.now}}`, `{{dome.today}}`, and `{{dome.last_successful_run}}` in system prompts and trigger or Run now input, using the Insert variable menu. Preview on all plans.
@@ -24,12 +28,16 @@ date: '2026-10-28'
 
 ## Tools, models, and OAuth
 
+Related docs: [Connect tools](/connect/tools) · [Connect models](/connect/models) · [OAuth client credentials](/develop/oauth-client-credentials)
+
 - Add tools from more MCP servers, including GitHub, Datadog, Airtable, and Google Workspace, with OAuth settings filled in once you pick OAuth.
 - Leave and return to adding a tool without losing your service pick, so a REST adapter still installs as a managed connection.
 - Rely on OAuth connections: disconnecting removes the stored credential, tokens refresh once per lifetime, and per-user credential changes show in the tool list right away.
 - Pick Kimi K3.1 Pro and GPT-6.1 Terra in the model picker. GPT-4.1 nano is removed, and new Fireworks connections prefill `glm-5p3-flash`.
 
 ## Verification, rules, and plans
+
+Related docs: [Connect callers](/connect/callers) · [Authorize access](/govern/rules) · [Manage billing](/manage/billing)
 
 - Required claims on OIDC verification providers are now enforced on every data plane. Data planes that can't check them refuse act-as; upgrade them or remove the claims.
 - Register agents as a workspace developer in workspaces that require act-as. An agent's own act-as setting no longer changes with the workspace requirement.

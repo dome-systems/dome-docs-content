@@ -6,6 +6,8 @@ date: '2026-11-11'
 
 ## Per-user tools and OAuth sign-in
 
+Related docs: [Connect tools](/connect/tools) · [OAuth client credentials](/develop/oauth-client-credentials)
+
 - Let people see a per-user connection's published tools before connecting their own account. Calling one shows the standard MCP sign-in prompt instead of failing as unauthorized.
 - Choose which of a per-user tool's tools people are offered, with `dome tools catalog publish` in CLI v1.8.0. New tools wait as Not published unless auto-publish is on.
 - Per-user tools whose sign-in stops working now give the agent a reconnect link instead of an error, and short-lived tokens no longer cause failures around each refresh.
@@ -18,6 +20,8 @@ date: '2026-11-11'
 
 ## Managed agents, act-as, and escalations
 
+Related docs: [Managed agents](/build/agents/managed) · [Configure escalations](/govern/escalations) · [Set usage limits](/govern/quotas)
+
 - Cap managed-agent runs queued per day or month on a workspace, managed agent, or trigger, from the Run quotas card or `dome quotas set --dimension run`. Preview on all plans.
 - See why a run was refused: Run now names the quota and reset time, webhooks answer 429 with Retry-After, and skipped schedules show Run quota reached. Preview on all plans.
 - Run managed agents for up to 24 hours with `--max-run-duration 24h`. Your plan sets concurrent runs (Pro 10, Team 100, Enterprise 500); extra runs wait. Preview on all plans.
@@ -28,6 +32,8 @@ date: '2026-11-11'
 
 ## Gateways, models, and MCP
 
+Related docs: [Gateways](/build/gateways) · [Connect models](/connect/models) · [Manage MCP access](/manage/mcp)
+
 - MCP clients now see the read-only and destructive hints upstream MCP servers publish on tools reached through a Gateway.
 - MCP clients no longer treat `dome_agents_list`, `dome_agents_get`, or `dome_rules_get_active` on the Dome MCP server as destructive.
 - The tool picker no longer lists MCP servers deprecated in the MCP Registry. Existing connections to them keep working.
@@ -35,6 +41,8 @@ date: '2026-11-11'
 - Webhooks for tool calls and guard evaluations are no longer delayed by heavy gateway traffic in other workspaces.
 
 ## Dashboard, import and export
+
+Related docs: [Import and export](/manage/import-export) · [Managed agent reference](/reference/entities/managed-agents)
 
 - Start with the Get started guide in a regular `get-started` workspace that counts toward your plan. Sandbox environments, `dome sandbox`, and `dome_provision_sandbox` are removed.
 - Enter each connection's credentials as separate fields on import, which skips unused OAuth client secrets. New exports drop those variables; remove any CI job values for them.

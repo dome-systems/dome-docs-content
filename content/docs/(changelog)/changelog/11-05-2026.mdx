@@ -6,6 +6,8 @@ date: '2026-11-05'
 
 ## Model connections and integrations
 
+Related docs: [Connect models](/connect/models) · [Integrations](/operate/integrations)
+
 - See what depends on a model connection or pool, including managed agents, granted agents, gateways, and pools, with `dome models usage` or `dome models pool usage` in CLI v1.7.0.
 - Move dependent agents to another model connection or pool as part of a delete with `--reassign-to` on `dome models rm` or `dome models pool rm`, or delete without moving them.
 - Rename a model connection or pool and the managed agents that run on it now stay pointed at the new name.
@@ -14,6 +16,8 @@ date: '2026-11-05'
 - Resume a scheduled audit export that stopped after failing for 72 hours or losing its destination. The export dialog says why it stopped.
 
 ## Verification providers and sign-in
+
+Related docs: [Connect callers](/connect/callers) · [Sign in with the CLI](/docs/cli/session/auth)
 
 - Require your Google Workspace domain as the `hd` claim on Google verification providers. Existing ones without `hd` stop verifying and show Inactive: needs hd until you add it.
 - Point an agent's act-as settings at a verification provider that requires `hd` instead of Google's issuer. Add the claim with `--oidc-required-claim hd=<your domain>`.
@@ -24,6 +28,8 @@ date: '2026-11-05'
 
 ## Organizations and SSO
 
+Related docs: [Manage access](/manage/access) · [Organization CLI reference](/docs/cli/settings/org)
+
 - Organizations Dome sets up for you now start with auto-join off for their email domain. Invite people, or turn it on under Single Sign-On → Domains.
 - Renaming your organization now also updates the name in the single sign-on setup portal and on sign-in screens. On Team and Enterprise plans.
 - See when the Single Sign-On page's domain list comes from a recent rather than fresh identity provider check, and check again. On Team and Enterprise plans.
@@ -31,6 +37,8 @@ date: '2026-11-05'
 - Organization exports now work on every plan, including organizations without custom SSO.
 
 ## Triggers
+
+Related docs: [Triggers](/build/triggers) · [Trigger reference](/reference/entities/triggers)
 
 - Read trigger lists in pages so they stay fast in workspaces with many triggers; `dome triggers list` still prints every trigger. Preview on all plans.
 - Update older Dome CLI, MCP server, and dashboard versions, which are refused once a workspace holds more than 500 triggers. Preview on all plans.

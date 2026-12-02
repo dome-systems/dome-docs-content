@@ -6,6 +6,8 @@ date: '2026-11-24'
 
 ## Agent capabilities and managed runs
 
+Related docs: [Agents](/build/agents) · [Managed agents](/build/agents/managed) · [Authorize access](/govern/rules)
+
 - See what an agent's rules allow and deny with `dome agents capabilities` or the `dome_agents_capabilities` MCP tool: each model, tool, and other resource, its condition, and the deciding rules.
 - Write, validate, simulate, and deploy a rule with the dome MCP server's new `write-rules` prompt, which deploys only on your approval.
 - Run a webhook-fired managed agent as one of your users via the `X-Dome-Act-As` header; its model and tool calls are governed and audited as that user. Preview on all plans.
@@ -13,6 +15,8 @@ date: '2026-11-24'
 - Scan an agent's Runs tab and a trigger's Runs card as standard tables, with a status dot that pulses mid-run and each run's end user. Preview on all plans.
 
 ## Audit, guards, and exports
+
+Related docs: [Audit events](/operate/audit) · [Configure guards](/govern/guards) · [Export data](/manage/export)
 
 - Send OCSF audit exports to SIEMs that validate on ingest; they're now valid OCSF 1.1.0, with calls as API Activity (6003). Update saved searches on old class or activity ids.
 - Match gateway refusals in audit on `surface: physical_connect`, which replaces `caller_gateway_id`; update any saved SIEM search that matched the old field.
@@ -25,6 +29,8 @@ date: '2026-11-24'
 
 ## CLI, models, and gateways
 
+Related docs: [CLI sessions](/docs/cli/session/context) · [Connect models](/connect/models) · [Gateways](/build/gateways)
+
 - Stay signed in to the dashboard when it briefly can't reach Dome.
 - Stay signed in to the `dome` CLI v1.13.0 after `dome mcp serve` starts, or after `--context` or `dome context use` switches to another workspace in the same tenant.
 - List and export very large workspaces reliably, as `dome tools list`, the dome MCP server's tool listing, and import and export now read tool connections in pages.
@@ -36,6 +42,8 @@ date: '2026-11-24'
 - A quota with a limit of 0 now shows as reached, matching how it blocks every call it covers, and the quota-reached alert counts only enabled quotas.
 
 ## Dashboard tables and labels
+
+Related docs: [Audit events](/operate/audit) · [Agent reference](/reference/entities/agents) · [Model reference](/reference/resources/models)
 
 - Home's Agents count is right as soon as you register an agent, and an agent or caller with no model tokens shows ~$0.00 instead of a dash.
 - Browse a caller's History and Denies as tables, with Sessions and Calls tabs, sessions that open in place, and deny reasons explained in a tooltip.

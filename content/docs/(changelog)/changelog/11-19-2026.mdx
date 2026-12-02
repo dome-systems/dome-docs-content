@@ -6,6 +6,8 @@ date: '2026-11-19'
 
 ## Escalations and guards
 
+Related docs: [Configure escalations](/govern/escalations) · [Escalation reference](/reference/controls/escalations) · [Configure guards](/govern/guards)
+
 - Send an escalation's judgment to an External resolver, a webhook destination that receives a link to approve or deny the action until its deadline. Preview on all plans.
 - Find the decision link in `action_url` on that destination's `escalation.judgment.create` deliveries, and `external` as the `resolver_kind` on `escalation.judgment.resolve`. Preview on all plans.
 - See a judgment's Destination and Operator Fallback with `dome escalations judgments get`, and resolve one allowing operator fallback with the `dome_escalations_judgments_resolve` MCP tool. Preview on all plans.
@@ -14,12 +16,16 @@ date: '2026-11-19'
 
 ## Models and managed runs
 
+Related docs: [Connect models](/connect/models) · [Managed agents](/build/agents/managed)
+
 - Choose Gemini 4 Hydrogen, GPT-6.2 Astra, and GPT-6.2 Sol in the model picker. Dome's rate book includes the GPT-6.2 models' list prices.
 - Start from `nvidia/nemotron-3-ultra-550b-a55b` in the NVIDIA model prefill, which replaces the model NVIDIA retired.
 - Managed agent runs now ride out brief network or load-balancer interruptions to the Gateway, while a spent allowance or quota fails at once. Preview on all plans.
 - Give a managed run the time with run variables such as `{{dome.now}}` or `{{dome.last_successful_run}}`; runs no longer start with a "Run context (from Dome)" block. Preview on all plans.
 
 ## Dashboard lists and tables
+
+Related docs: [Audit events](/operate/audit) · [Gateways](/build/gateways) · [Connect tools](/connect/tools)
 
 - Fit every table to your window or let it scroll sideways, with one setting that follows you across browsers. Numbers and dates are never cut.
 - Drag a column by the handle in its header to move it, or drag its edge to resize it, with Responsive off. Changes last until you reload the page.
@@ -30,6 +36,8 @@ date: '2026-11-19'
 - Work with lists across the dashboard, including Audit, Pools, Guards, escalations, and Rules, that link names alike, align numbers right, open sorted, and share one paging footer.
 
 ## Dashboard look and fixes
+
+Related docs: [Dome Assistant](/dome-assistant) · [Workspace settings](/manage/settings)
 
 - Open the Dome Assistant as a keyboard-accessible side rail or expand it into a full workspace, with saved conversations, suggestions, and each step shown as it runs.
 - See one loading indicator, three rising dots, everywhere, plus stronger status badge colors, brighter links, and consistent cards and empty screens across the dashboard.
