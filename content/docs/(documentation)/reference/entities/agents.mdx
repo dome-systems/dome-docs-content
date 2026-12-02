@@ -97,7 +97,7 @@ Credentials are separate records from the agent identity. Creating an agent does
 | Property | Behavior |
 |----------|----------|
 | agent API key | Long-lived secret exchanged for short-lived agent access tokens |
-| `token_ttl` | Lifetime of those access tokens; defaults to `10m`, accepted range `1m`–`24h` |
+| `token_ttl` | Lifetime of an external agent's access tokens; defaults to `10m`, accepted range `1m`–`24h`. Managed agents always use a 10-minute token and reject a non-zero value. |
 | Rotation | Revokes the old key and returns a new secret |
 | Revocation | Permanently invalidates one key without changing the agent's grants |
 

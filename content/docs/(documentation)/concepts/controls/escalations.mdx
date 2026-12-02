@@ -22,16 +22,17 @@ Escalations are not permissions. The Cedar baseline runs first, then a matching 
 
 ## Choose a resolver
 
-Choose the resolver based on who is allowed to make the decision and where they work. Operator judgments stay within Dome, while external judgments deliver a time-limited decision link through a webhook destination.
+Choose the resolver based on who is allowed to make the decision and where they work. Operator judgments stay within Dome, Judge judgments ask the workspace Court, and external judgments deliver a time-limited decision link through a webhook destination.
 
 | Resolver | Who decides | How it resolves |
 |----------|-------------|-----------------|
 | Operator | A Dome user with `escalations.resolve` | CLI, Dashboard, MCP, or API |
+| Judge | The workspace Court | Dome records the Court's ruling and follows its verdict |
 | External | A person holding a signed decision link | The link delivered through the configured webhook destination |
 
 External judgments require a deadline. When a pending judgment reaches its deadline, the next matching evaluation resolves it to deny and follows the workflow's deny branch.
 
-The external URL is a bearer link. Anyone who receives it can decide the judgment until it expires, so send it only to intended reviewers. Only the destination configured on the resolver receives a usable `action_url`. Disabling or deleting that destination invalidates it.
+The external URL is a bearer link by default. Anyone who receives it can decide the judgment until it expires, so send it only to intended reviewers. A resolver can instead require the caller's verified Act-As header as a second factor. Only the destination configured on the resolver receives a usable `action_url`. Disabling or deleting that destination invalidates it.
 
 ### When to use an escalation
 

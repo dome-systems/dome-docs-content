@@ -2,6 +2,7 @@
   "pages": [
     "index",
     "audit",
+    "code",
     "observe",
     "integrations",
     "webhooks"

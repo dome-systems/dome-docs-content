@@ -50,11 +50,14 @@ Each judgment chooses one resolver. The resolver determines who can submit its v
 | Resolver field | Requirements | Resolution path |
 |----------------|--------------|-----------------|
 | `operator: {}` | None | A user with `escalations.resolve` records the verdict. |
-| `external: { destinationId, allowOperatorFallback }` | An existing workspace destination and a `lifetime` between one minute and six days. | The target destination receives a signed decision link on `escalation.judgment.create`. |
+| `judge: {}` | Non-empty `instructions` and a ready workspace Court panel. | Dome asks the Court, stores a ruling linked to the judgment, then follows its verdict. |
+| `external: { destinationId, allowOperatorFallback, requireActAs }` | An existing workspace destination and a `lifetime` between one minute and six days. | The target destination receives a signed decision link on `escalation.judgment.create`. |
 
 Set `allowOperatorFallback: true` when a Dome reviewer can decide an external judgment if its link cannot be used. An external resolver without fallback cannot be resolved through the CLI, MCP tools, or REST API.
 
-`instructions` may contain up to 8 KiB of resolver guidance. Add `JUDGMENT_CONTEXT_TRIGGER_RULES` to `context` when the resolver needs the Cedar rules that selected the workflow. Add `JUDGMENT_CONTEXT_ACT_AS` only when the resolver needs the verified end-user subject.
+`instructions` may contain up to 8 KiB of resolver guidance and is required for `judge`. Add `JUDGMENT_CONTEXT_TRIGGER_RULES` to `context` when the resolver needs the Cedar rules that selected the workflow. Add `JUDGMENT_CONTEXT_ACT_AS` only when the resolver needs the verified end-user subject.
+
+Set `requireActAs: true` on an external resolver when the decision link must also carry an `X-Dome-Act-As` assertion. Dome accepts only an OIDC or HMAC assertion that verifies against the triggering agent's resolved Act-As provider; the link alone cannot view or decide the judgment.
 
 ### External resolver example
 
@@ -74,7 +77,8 @@ Set `allowOperatorFallback: true` when a Dome reviewer can decide an external ju
         "denyStep": "deny",
         "external": {
           "destinationId": "{{DESTINATION_ID}}",
-          "allowOperatorFallback": true
+          "allowOperatorFallback": true,
+          "requireActAs": true
         },
         "lifetime": { "seconds": "3600" },
         "instructions": "Approve only the scheduled production release.",
@@ -102,13 +106,13 @@ Subscribe the external resolver's destination to `escalation.judgment.create`. T
 | `escalation.judgment.create` | `judgment_id`, `escalation_id`, `version`, `step_name`, `resolver_kind`, `expires_at`, `agent_id`, `action`, `resource`, `policy_outcome`, `fingerprint`, and conditional `action_url` | Route a pending external decision to the intended reviewer. |
 | `escalation.judgment.resolve` | `judgment_id`, `escalation_id`, `resolver_kind`, `verdict`, `expired`, `agent_id`, and `destination_id` | Reconcile an approval, denial, deadline expiry, or link-based decision. |
 
-`action_url` is a signed bearer link, not an authenticated Dome session. Anyone who obtains it can decide the judgment until its deadline. Do not copy it to broad channels, logs, tickets, or systems that do not need decision authority. Disabling or deleting the configured destination invalidates the link. If the destination is unavailable, use an operator fallback when configured. Otherwise the judgment follows its deny branch at expiry.
+`action_url` is a signed bearer link, not an authenticated Dome session. Anyone who obtains it can decide the judgment until its deadline unless `requireActAs` is set; then the same request must also carry the verified `X-Dome-Act-As` header. Do not copy links or identity assertions to broad channels, logs, tickets, or systems that do not need decision authority. Disabling or deleting the configured destination invalidates the link. If the destination is unavailable, use an operator fallback when configured. Otherwise the judgment follows its deny branch at expiry.
 
 ## Judgment lifecycle
 
 An escalation creates one pending judgment for a logical request and reuses it on identical retries. A resolver's `approve` or `deny` verdict is final. The next evaluation follows that branch, then consumes the resolved judgment once the governed request reaches a terminal result.
 
-A pending judgment past `expires_at` remains visible as pending until a matching request evaluates it. That evaluation resolves the judgment to deny and follows `denyStep`. A later matching request receives a fresh judgment after a consumed judgment no longer applies.
+A pending judgment past `expires_at` remains visible as pending until a matching request evaluates it. That evaluation resolves the judgment to deny and follows `denyStep`. A Judge resolver is also denied when it exhausts its bounded resolution attempts; the `escalation.judgment.resolve` audit event sets `exhausted=true`. A later matching request receives a fresh judgment after a consumed judgment no longer applies.
 
 ## Runtime decision contract
 

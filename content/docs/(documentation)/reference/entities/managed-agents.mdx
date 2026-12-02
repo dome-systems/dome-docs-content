@@ -11,6 +11,7 @@ A managed agent is an agent whose execution worker Dome runs. An external agent 
 | `system_prompt` | Persistent instructions for each run |
 | `default_model` | model or pool the worker invokes |
 | gateway grant | Exactly one allowed gateway; it determines the models and tools the worker can reach |
+| `local_tools` | Preview external-sandbox allow and deny rules for `bash`, `read_file`, `write_file`, and `edit_file`; absent keeps rules on update and an empty value clears them |
 
 Managed agents cannot carry separate tool grants. Dome holds the runner credential and never returns it.
 
@@ -26,5 +27,6 @@ Managed agents cannot carry separate tool grants. Dome holds the runner credenti
 | `attempt`, `max_retries` | Attempt count and retry budget captured when the run was created |
 | `trigger_id` | Trigger that queued the run; empty for a manual run |
 | `cancel_reason` | Why pending work was withdrawn, when cancelled |
+| `act_as` | Verified end user for a webhook-fired run, including subject, email when available, method, and verification provider |
 
 Refer to [Managed agents](/build/agents/managed) for operations and [Triggers](/reference/entities/triggers) for the resource that starts runs.

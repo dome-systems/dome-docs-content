@@ -17,6 +17,7 @@ description: Registers external agents, manages agent lifecycle and API keys
 | [Delete agent](#delete-agent) | `dome agents delete [name-or-id]` |
 | [Assign policy](#assign-policy) | `dome agents assign-policy [name-or-id] [files...]` |
 | [Get policies](#get-policies) | `dome agents get-policies [name-or-id]` |
+| [Inspect capabilities](#inspect-capabilities) | `dome agents capabilities [name-or-id]` |
 | [Create key](#create-key) | `dome agents create-key [name-or-id]` |
 | [List keys](#list-keys) | `dome agents list-keys [name-or-id]` |
 | [Rotate key](#rotate-key) | `dome agents rotate-key [name-or-id] [key-name]` |
@@ -71,6 +72,16 @@ Populating `--pool`, `--model`, `--tool`, `--gateway`, or an act-as access field
 Identity-only registration needs `agents.register` alone.
 
 \* Provide either `--name` (per-field mode) or `--file`. The two modes cannot be combined.
+
+## Inspect capabilities
+
+```bash
+dome agents capabilities [name-or-id]
+```
+
+Show the resources the effective organization, tenant, workspace, and agent rules name for an agent. Each row reports the pillar, action, resource, allow-or-deny decision, condition, and deciding rules. An empty condition is unconditional. Resources no rule names are omitted because Dome denies them by default.
+
+Use this to review an agent before giving it a production credential or after a rule change. It is a read of the effective policy, not a simulation of one request; use `dome rules simulate` when request context changes the decision.
 
 ### Register from a file
 

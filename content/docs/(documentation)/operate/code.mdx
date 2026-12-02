@@ -1,0 +1,60 @@
+---
+title: Code
+sidebarTitle: Code
+description: Connect GitHub repositories, scan the code that runs your agents, and investigate findings
+---
+
+<PreviewBadge />
+
+Code connects your organization’s GitHub repositories to Dome so it can identify how agents are built and surface governed security findings. It checks paths that contain agent code and the code around them for traffic that bypasses Dome, exposed credentials, steerable tool calls, system prompts, data exposure, and loop limits.
+
+## Connect GitHub
+
+An organization administrator installs the Dome GitHub App, selects the repositories it may read, then attaches each repository to the workspaces whose agents it contains.
+
+```bash
+dome code install
+dome code installations list
+dome code repos attach acme/support-agent --agent support-agent
+```
+
+The install command prints a one-time browser link. Complete it as the GitHub user who can install the app. Refresh an installation after adding or removing repositories on GitHub:
+
+```bash
+dome code installations sync acme
+```
+
+An attached repository can serve more than one workspace. Attach it separately where its findings should appear, and name the agents the code runs as with `--agent` when you want a Probe launched from a finding to target them.
+
+## Control what Dome reads
+
+Set include and exclude path globs, or disable a check for one workspace attachment. These settings affect the next scan and do not alter the repository on GitHub.
+
+```bash
+dome code repos configure acme/support-agent \
+  --include 'src/**' \
+  --exclude 'tests/**' \
+  --disable-check cost_controls
+```
+
+Use `--include=` or `--exclude=` to clear a list. A path without `/` matches at any depth; `*` stays in one directory and `**` crosses directories. Dome skips tests unless an included path explicitly names them.
+
+## Scan and review findings
+
+Pushes start quick scans of changed code. You can also request one immediately:
+
+```bash
+dome code repos scan acme/support-agent
+dome code repos scans acme/support-agent
+dome code findings
+```
+
+Quick scans read changed files. In-depth scans read agent code and nearby imports to assess open findings; their cadence depends on your plan. The scans list shows what triggered each scan, whether it read changes or the full repository, and why a scheduled scan is waiting or was skipped.
+
+Code findings are reviewed by the Dome Assistant before they appear. Read and act on a finding with the normal Suggestions workflow, or dismiss it when the behavior is intentional. Treat a finding as evidence to investigate, not an automatic configuration change.
+
+## Next steps
+
+- [Probes](/govern/probes) to verify a finding against a governed agent.
+- [Dome Assistant](/dome-assistant) to review and apply suggested fixes.
+- [Audit events](/operate/audit) to investigate the governed calls made by an affected agent.

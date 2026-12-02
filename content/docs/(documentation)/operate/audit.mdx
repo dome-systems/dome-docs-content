@@ -39,6 +39,10 @@ All workspace roles can query events, get an event by ID, and list or get activi
 | All workspace roles | `audit.view` | Query events, get by ID, list and get activity chains |
 | Org `owner` or `admin` | Org `audit.view` | Query events across every tenant and workspace in the org |
 
+### Plan retention
+
+Customer audit reads are limited to the audit-retention window of the organization’s plan. The same boundary applies to event queries, live streams, activity chains, and one-shot or scheduled audit exports. An older event returns not found rather than bypassing that boundary. Query and chain responses expose the effective `retention_window`; use it to constrain saved searches and export jobs.
+
 ## Browse the event catalog
 
 List every audit event type Dome emits, then show field detail for one type. The same catalog powers the dashboard Event Catalog tab.

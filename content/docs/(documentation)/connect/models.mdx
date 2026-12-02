@@ -29,7 +29,7 @@ The provider determines how Dome translates requests and where Dome places the u
 Provider IDs fall into three groups.
 
 - **Native providers.** Dome translates between the gateway request and the provider's native wire format: `openai`, `anthropic`, `google`, `azure_openai`, and `bedrock`.
-- **Hosted OpenAI-compatible providers.** Dome sends requests through the provider's OpenAI-compatible API (for example `mistral`, `groq`, `together`, `moonshot`, `openrouter`, `databricks`).
+- **Hosted OpenAI-compatible providers.** Dome sends requests through the provider's OpenAI-compatible API (for example `mistral`, `groq`, `together`, `moonshot`, `zai`, `meta`, `xiaomi`, `minimax`, `tencent`, `bytedance`, `baseten`, `wafer`, `alibaba`, `openrouter`, and `databricks`).
 - **Bring your own endpoint.** Use `openai_compatible` for an OpenAI-shaped endpoint such as vLLM or Ollama. Use `custom` when Dome should forward provider-specific requests without translating them.
 
 Dome supplies a base URL for hosted providers that have a default. For Google, Azure OpenAI, Bedrock, Databricks, `openai_compatible`, and `custom`, you must provide an endpoint or the provider-specific details needed to locate the model. The full provider ID list is on the [Models](/reference/resources/models#providers) reference.

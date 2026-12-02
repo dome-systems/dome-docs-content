@@ -18,11 +18,11 @@ Provider IDs fall into three groups. You cannot change the provider after adding
 
 - **Hosted OpenAI-compatible providers.** Dome sends requests through the provider's OpenAI-compatible API.
 
-  `mistral`, `groq`, `together`, `fireworks`, `deepseek`, `xai`, `perplexity`, `cohere`, `openrouter`, `cerebras`, `nvidia`, `deepinfra`, `sambanova`, `ai21`, `moonshot`, and `databricks`.
+  `mistral`, `groq`, `together`, `fireworks`, `deepseek`, `xai`, `perplexity`, `cohere`, `openrouter`, `cerebras`, `nvidia`, `deepinfra`, `sambanova`, `ai21`, `moonshot`, `zai`, `meta`, `xiaomi`, `minimax`, `tencent`, `bytedance`, `baseten`, `wafer`, `alibaba`, and `databricks`.
 
 - **Bring your own endpoint.** Use `openai_compatible` for an OpenAI-shaped endpoint such as vLLM or Ollama. Use `custom` when Dome should forward provider-specific requests without translating them.
 
-Dome supplies a base URL for hosted providers that have a default. For Google, Azure OpenAI, Bedrock, Databricks, `openai_compatible`, and `custom`, you must provide an endpoint or the provider-specific details needed to locate the model. These details can include an Azure deployment, a Google project and location, or a Bedrock region.
+Dome supplies a base URL for hosted providers that have a default. For Google, Azure OpenAI, Bedrock, Alibaba, Databricks, `openai_compatible`, and `custom`, you must provide an endpoint or the provider-specific details needed to locate the model. These details can include an Azure deployment, a Google project and location, a Bedrock region, or an Alibaba region and workspace.
 
 Hosted OpenAI-compatible providers share the OpenAI chat and embeddings wire shape. Native and bring-your-own adapters differ:
 

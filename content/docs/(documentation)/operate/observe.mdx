@@ -109,9 +109,9 @@ Stream audit events in real time with server-sent events (SSE). The stream deliv
     GET /v1/audit/events/stream?event_classes=EVENT_CLASS_GOVERNING&results=RESULT_DENIED&agent_id=<uuid>
     ```
 
-    Server-sent events. Returns a stream of `AuditEventV1` envelopes as they occur. Accepts the same filter set as `QueryEvents` except time-range and pagination fields.
+    Server-sent events. Returns `StreamEventFrames`: normally an event frame containing an `AuditEventV1` envelope, and a completeness frame only when Dome skipped an unreadable row. Accepts the same filter set as `QueryEvents` except time-range and pagination fields. Consumers must handle a completeness frame rather than assuming that every frame is an event.
 
-    <Callout icon="code">Reference: [`StreamEvents`](/docs/api/tag/audit/stream-events)</Callout>
+    <Callout icon="code">Reference: [`StreamEventFrames`](/docs/api/tag/audit/stream-event-frames)</Callout>
   </Tab>
   <Tab value="Agent">
     ```text title="Query recent audit events"
@@ -166,7 +166,7 @@ Narrow the stream further by combining multiple type filters.
     GET /v1/audit/events/stream?event_types=tool.call
     ```
 
-    <Callout icon="code">Reference: [`StreamEvents`](/docs/api/tag/audit/stream-events)</Callout>
+    <Callout icon="code">Reference: [`StreamEventFrames`](/docs/api/tag/audit/stream-event-frames)</Callout>
   </Tab>
   <Tab value="Agent">
     ```text title="Query filtered audit events"

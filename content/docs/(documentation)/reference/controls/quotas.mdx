@@ -69,7 +69,7 @@ Quota reads combine the durable usage baseline with recent gateway usage. The re
 | Calls | Billable usage, clamped to the quota limit |
 | Provider USD | Unclamped estimate of the upstream provider bill |
 
-A zero limit means unlimited and is not clamped. Write-offs are tied to the capped subject and window, so deleting and recreating a quota cannot reset prior usage or make excluded excess billable. When several caps cover the same call, billing excludes the excess once rather than once per quota.
+A zero limit is reached immediately and blocks every covered call or run. Write-offs are tied to the capped subject and window, so deleting and recreating a quota cannot reset prior usage or make excluded excess billable. When several caps cover the same call, billing excludes the excess once rather than once per quota.
 
 ## Model Quotas
 
