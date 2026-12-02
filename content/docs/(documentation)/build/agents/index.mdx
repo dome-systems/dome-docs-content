@@ -71,7 +71,7 @@ A hierarchy can be at most 10 levels deep, and a parent and child must belong to
 
 ## Token lifetime
 
-Each agent carries its own access-token lifetime. Set it while registering or updating the agent with `--token-ttl` (CLI) or `token_ttl` (MCP and API), as a duration such as `15m`. The default is `10m`, and the accepted range is `1m` to `24h`.
+External agents carry their own access-token lifetime. Set it while registering or updating an external agent with `--token-ttl` (CLI) or `token_ttl` (MCP and API), as a duration such as `15m`. The default is `10m`, and the accepted range is `1m` to `24h`. Managed agents always use a 10-minute token and reject a non-zero `token_ttl`.
 
 Shorten the lifetime for ephemeral jobs. Lengthen it only when refresh overhead justifies the larger exposure window. Clearing the value returns the agent to the `10m` default.
 

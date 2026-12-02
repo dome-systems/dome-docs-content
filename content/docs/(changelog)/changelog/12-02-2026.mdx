@@ -1,0 +1,23 @@
+---
+title: December 2, 2026
+description: 'Managed-agent controls, escalation security, audit streaming, and model catalog updates released December 2, 2026.'
+date: '2026-12-02'
+---
+
+## Managed agents and controls
+
+- Configure preview local tools for a managed agent on external compute. Allow and deny rules govern `bash`, `read_file`, `write_file`, and `edit_file` at the Gateway before the sandbox runs them. Local tools are currently enabled in development and staging only.
+- Run a webhook-fired managed agent as the verified end user named by `X-Dome-Act-As`. Required Act-As agents refuse Run now and schedules because neither supplies an end user.
+- Managed-agent tokens now always last 10 minutes. A managed-agent create or update that sets a non-zero `token_ttl` is refused.
+- Fan out a preview managed-agent run over bounded input rows on customer-controlled compute. Each run remains independently governed and audited.
+
+## Escalations and audit
+
+- Require Act-As on an external judgment resolver. The webhook decision link then also requires a verified `X-Dome-Act-As` assertion from the triggering agent's provider.
+- Update streaming API clients from the removed `StreamEvents` RPC to `StreamEventFrames`. Consumers now receive either an event frame or a completeness frame when Dome skipped unreadable evidence.
+- Audit reads now honor your plan's audit-retention window. Older events are unavailable through customer read, stream, chain, and export surfaces.
+
+## Models and catalog
+
+- Choose hosted providers including Z.ai, Meta, Xiaomi, MiniMax, Tencent, ByteDance, Baseten, Wafer, and Alibaba from the model picker. The Z.ai catalog includes GLM-5.3 FlashX.
+- Gemini 2.5 Pro and Gemini 2.5 Flash are no longer in the Google picker. Update saved selections to a supported model.

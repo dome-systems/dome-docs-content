@@ -288,6 +288,51 @@ dome managed-agents update nightly-triage \
 
 The platform defaults are a 5-minute turn timeout, 50 turns, and a 1-hour run duration. Use a [per-run quota](/govern/quotas#limit-one-managed-agents-run) to limit token use or estimated provider spend. Run limits do not set a token or cost budget. On update, set a numeric limit to `0`, or use `--on-turn-timeout default`, to return that setting to the platform default.
 
+### Run as the webhook caller
+
+A webhook-triggered run can carry the verified identity of the person who caused it. Configure the managed agent's Act-As method and allow-list when you create it, then have the webhook sender include `X-Dome-Act-As`. Dome verifies the assertion before it queues the run; the run's model and tool calls, quota checks, and audit events are attributed to that end user.
+
+```bash
+dome managed-agents create \
+  --name approval-reviewer \
+  --system-prompt "Review the submitted change." \
+  --model openai-prod \
+  --gateway production \
+  --actas-method oidc \
+  --actas-provider "{{VERIFICATION_PROVIDER_ID}}" \
+  --actas-required
+```
+
+`--actas-required` makes webhooks the only valid start path: **Run now** and schedules have no end user and are refused. A webhook without a valid header is also refused. Send a fresh assertion when retrying a webhook, because a previously accepted assertion can expire before the retry is processed. Inspect a run to see its end user and verification method. See [Delegated agents](/build/agents/delegated) for the verification methods and provider setup.
+
+### Use local tools in an external sandbox
+
+Local tools let a managed-agent run execute `bash`, `read_file`, `write_file`, and `edit_file` inside its own external-compute sandbox. Each call is authorized by the gateway before the sandbox executes it. They are unavailable on built-in Dome compute and require `rules.deploy` because their rules compile into the agent's Cedar policy.
+
+```bash
+dome managed-agents create \
+  --name repo-triage \
+  --system-prompt "Inspect the checkout and summarize open work." \
+  --model openai-prod \
+  --gateway production \
+  --compute e2b-production \
+  --allow-local-tool 'bash(git *)' \
+  --allow-local-tool 'read_file(/tmp/work/*)' \
+  --deny-local-tool 'bash(rm *)'
+```
+
+A rule is either a tool name or `tool(pattern)`. `*` matches any sequence of characters and `\*` matches a literal star. A call without a matching allow rule is refused; deny rules win over allows. File patterns match the requested path, while a `bash` pattern must allow every simple command in the shell call. Give a bare `bash` rule only when you intentionally allow shell forms Dome cannot safely check piece by piece.
+
+The sandbox offers a stable set of common commands but does not install packages. A rule for another program can be saved, but the run may not find that program. When a shell command is refused because Dome cannot safely split it, the tool result tells the agent how to rewrite it as plain calls.
+
+On update, `--allow-local-tool` or `--deny-local-tool` replaces that list; use `--clear-local-tools` to remove both lists. The corresponding MCP arguments are `local_tools_allow`, `local_tools_deny`, and `clear_local_tools`.
+
+### Fan out a managed run
+
+Fan-out is a preview capability for managed agents on customer-controlled compute. It creates a bounded group of ordinary runs from one input: use a count for a prompt with no variables, or provide rows of values for variables in the input prompt. Each row becomes one independently governed run; prompt values are stored on the run and are not added to its audit event.
+
+Keep fan-out inputs small and review the resulting run group before enabling a schedule or webhook. The platform validates variable names and row shape before queuing work, and the organization’s fan-out limits bound both variables and runs. Fan-out never substitutes values into the system prompt.
+
 ## Get managed agent
 
 Inspect one managed agent's prompt, model, gateway, status, and attached triggers.
