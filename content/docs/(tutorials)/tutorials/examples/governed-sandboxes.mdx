@@ -1,0 +1,559 @@
+---
+title: Run governed agents in your own sandboxes
+sidebarTitle: Governed Sandboxes
+description: "Fan one managed agent out across six retailers in your own Tensorlake sandboxes, and refuse the one site a Rule does not allow."
+---
+
+A sandbox gives an agent a fresh machine for every task: it can run code, use a shell, and drive a browser, then the machine is thrown away. Governed Sandboxes run Dome's managed agents in your own sandbox provider account, and govern what the agent does there. Provider keys and tool credentials stay out of the sandbox, its only way out is the agent's Gateway, and every model call, tool call, and shell command meets your Rules and lands in the audit log.
+
+<Callout icon="info">Governed Sandboxes are in preview. An organization owner or administrator turns them on with [public preview](/manage/public-preview). [Compute](/build/compute) is the resource that chooses where a managed agent runs.</Callout>
+
+<Prompt
+  description="Hand this to an AI agent. It will build the price-scout agent in Dome and fan it out across six retailers in your Tensorlake account."
+  icon="sparkles"
+  actions={["copy", "cursor"]}
+>
+Build the price-scout tutorial from developer.domesystems.ai in a new workspace
+named compute. Confirm the context first. Create a Tensorlake compute
+connection, a Gateway named scout with a claude-haiku-4-5 model and TinyFish's
+MCP server, and the price-scout managed agent with local tools limited to
+/tmp/work. Deploy the Rule that allows TinyFish automation only on the five
+approved retailers, then fan out over retailers.csv. Never print credentials.
+Show me the eBay run being refused, in the run and in the audit log.
+</Prompt>
+
+In this tutorial, you will put a managed agent on your own [Tensorlake](https://tensorlake.ai) account, give it a browser through [TinyFish](https://tinyfish.ai), and limit that browser to five approved retailers with one Rule. Then you will fan the agent out from a CSV into six runs, each in its own sandbox, and confirm that the sixth run's call to an unapproved site is refused at the Gateway.
+
+To do this, you will:
+
+<Steps>
+  <Step title="Create a workspace">
+    Start from an empty workspace for this tutorial alone.
+  </Step>
+  <Step title="Connect Tensorlake">
+    Store your provider key as a Compute connection.
+  </Step>
+  <Step title="Set up the Gateway">
+    Attach the model and TinyFish's MCP server.
+  </Step>
+  <Step title="Create the managed agent">
+    Give it a prompt, its Gateway, its Compute, and local tools.
+  </Step>
+  <Step title="Deploy the Rule">
+    Allow browser automation only on approved retailers.
+  </Step>
+  <Step title="Fan out the runs">
+    Turn a CSV into six governed runs.
+  </Step>
+  <Step title="Verify agent">
+    Find the refused run, then read the refusal in the audit log.
+  </Step>
+</Steps>
+
+## Tutorial scenario
+
+`price-scout` is a [managed agent](/build/agents/managed) that checks the price and stock of one product at one retailer. You give it a CSV of retailers, and fan-out turns each row into its own run, in its own fresh Tensorlake sandbox. Each run drives a real browser through [TinyFish](https://tinyfish.ai)'s hosted MCP server, which sits behind the agent's [Gateway](/build/gateways) like any other tool.
+
+The restriction is a Rule on the tool call, not a setting on the sandbox. The sandbox can reach only the Gateway, and the Gateway decides every TinyFish call on its `url` argument. Five retailers are approved. The sixth row, eBay, is not, so that run's browser call is refused before it reaches TinyFish.
+
+<Topology
+  columns={["Agent", "Runs through", "What it can reach"]}
+  nodes={[
+    {
+      id: "scout",
+      kind: "agent",
+      column: 0,
+      label: "price-scout",
+      sublabel: "managed · Tensorlake",
+    },
+    {
+      id: "gateway",
+      kind: "gateway",
+      column: 1,
+      label: "scout",
+      sublabel: "TinyFish · 1 model",
+    },
+    {
+      id: "automation",
+      kind: "tool",
+      column: 2,
+      label: "run_web_automation_async",
+      sublabel: "5 approved retailers",
+      reachableBy: ["scout"],
+    },
+    {
+      id: "get-run",
+      kind: "tool",
+      column: 2,
+      label: "get_run · cancel_run",
+      sublabel: "TinyFish · allowed",
+      reachableBy: ["scout"],
+    },
+    {
+      id: "haiku",
+      kind: "model",
+      column: 2,
+      label: "haiku",
+      sublabel: "claude-haiku-4-5",
+      reachableBy: ["scout"],
+    },
+    {
+      id: "ebay",
+      kind: "tool",
+      column: 2,
+      label: "run_web_automation_async",
+      sublabel: "ebay.com · refused",
+      unreachable: true,
+    },
+    {
+      id: "fetch",
+      kind: "tool",
+      column: 2,
+      label: "search · fetch_content",
+      sublabel: "TinyFish · refused",
+      unreachable: true,
+    },
+  ]}
+  edges={[
+    { from: "scout", to: "gateway" },
+    { from: "gateway", to: "automation" },
+    { from: "gateway", to: "get-run" },
+    { from: "gateway", to: "haiku" },
+    { from: "gateway", to: "ebay", dashed: true },
+    { from: "gateway", to: "fetch", dashed: true },
+  ]}
+  caption="The Gateway publishes TinyFish's whole catalog. The Rule admits browser automation only on approved retailers, and the dashed cards are what it refuses."
+/>
+
+## Prerequisites
+
+You will need the following.
+
+- The Dome CLI, version 1.15.0 or later. Refer to [Install](/install) for Homebrew and direct-download instructions.
+- An organization owner or administrator who has turned on [public preview](/manage/public-preview), on a paid plan. Fan-out is a paid-plan feature.
+- A role that can manage Compute, Gateway resources, managed agents, triggers, and Rules. Refer to [Permissions](/concepts/platform/permissions).
+- A [Tensorlake](https://tensorlake.ai) API key.
+- A [TinyFish](https://tinyfish.ai) API key.
+- An Anthropic API key.
+
+Export the three keys in your shell. The commands below read them from the environment, so they never appear in your history.
+
+```bash
+export TENSORLAKE_API_KEY=...
+export TINYFISH_API_KEY=...
+export ANTHROPIC_API_KEY=...
+```
+
+## Create a workspace
+
+Create a workspace for this tutorial, so everything it adds sits in one place you can delete afterwards. Creating it also switches your CLI into it.
+
+```bash
+dome workspaces create --name compute
+```
+
+Confirm the context before you continue, since everything after this point creates or changes resources.
+
+```bash
+dome context current
+```
+
+The context name should end in `-compute`. Then check that Compute is on for your organization and that Tensorlake is offered.
+
+```bash
+dome compute providers
+```
+
+```text
+PROVIDER    NAME        BUILT-IN  ENABLED  SETTINGS                                   CREDENTIALS
+dome        Dome        yes       yes      -                                          -
+tensorlake  Tensorlake  no        yes      -                                          api_key
+e2b         E2B         no        yes      -                                          api_key
+vercel      Vercel      no        yes      team_id, project_id                        token
+aws-nitro   AWS Nitro   no        no       region, cluster_name, namespace, role_arn  -
+```
+
+If the command is refused, or Tensorlake shows `no` under `ENABLED`, ask an organization owner to [enable public preview](/manage/public-preview).
+
+## Connect Tensorlake
+
+Every workspace starts with a built-in `dome` Compute connection. Add one for your Tensorlake account, so the agent's runs execute there. Dome stores the key write-only: no command, screen, or export shows it again, and it never enters the sandbox.
+
+```bash
+dome compute create \
+  --name tensorlake \
+  --provider tensorlake \
+  --credential "api_key=$TENSORLAKE_API_KEY"
+```
+
+```text
+Compute connection created: tensorlake (ID: 18bd84a6-1648-42e8-ba4d-cb2430a7e8ef)
+```
+
+Dome does not call Tensorlake when you save the key. The first run proves it.
+
+## Set up the Gateway
+
+The agent reaches its model and TinyFish through one Gateway, and nothing else. Create it.
+
+```bash
+dome gateways create scout --description "price-scout: one model and TinyFish"
+```
+
+### Register model
+
+Register the model the agent reasons with and attach it to `scout`.
+
+```bash
+dome models add haiku \
+  --provider anthropic \
+  --model claude-haiku-4-5 \
+  --api-key "$ANTHROPIC_API_KEY" \
+  --gateway scout
+```
+
+### Register TinyFish
+
+Register TinyFish's hosted MCP server as a tool on `scout`. The Gateway sends your key as a `Bearer` token on every call, so the agent never holds it.
+
+```bash
+dome tools add \
+  --name tinyfish \
+  --url https://agent.tinyfish.ai/mcp \
+  --auth-method api-key \
+  --credential-type shared \
+  --authorization "Bearer $TINYFISH_API_KEY" \
+  --gateway scout
+```
+
+Verify that the Gateway published TinyFish's catalog. You should see `run_web_automation_async`, `get_run`, and `cancel_run`, alongside about 40 other tools for search, fetching, deep research, datasets, monitors, and browser sessions.
+
+```bash
+dome tools catalog list tinyfish
+```
+
+## Create the managed agent
+
+Save the agent's system prompt as `system-prompt.md`. It starts one browser automation, polls for the result, and writes one JSON line inside its sandbox. It also tells the agent what to do when a call is refused.
+
+```markdown title="system-prompt.md"
+You are price-scout. Each run checks one product at one retailer and reports what you find.
+
+The run's input names the product, the retailer and the retailer's URL.
+
+1. Call tinyfish/run_web_automation_async once, with that URL and a goal that asks for the product's current price, whether it is in stock, and the product page URL. It returns a run_id.
+2. Wait for it: run `sleep 30` with bash, then call tinyfish/get_run with id set to that run_id. Repeat until its status is COMPLETED, FAILED or CANCELLED. Do not start a second automation. If it is still not finished after 15 checks, call tinyfish/cancel_run with id set to that run_id, then report nulls with "timed_out": true.
+3. Write one JSON object to /tmp/work/result.json with the fields: item, site, price_usd (a number, or null if none was found), in_stock (true, false or null), product_url, checked_at (use {{dome.now}}).
+4. Finish with that same JSON object as your final answer, and nothing else.
+
+If a tool call is refused, do not try another route to the site. Write the JSON with price_usd and in_stock set to null, add "refused": true, and finish.
+```
+
+The agent uses the asynchronous automation tool because a browser task takes minutes, longer than any single Gateway call may run. `{{dome.now}}` is a run variable that Dome fills in when each run starts.
+
+Create the agent on the `scout` Gateway and the `tensorlake` Compute. [Local tools](/build/agents/managed#use-local-tools-in-an-external-sandbox) run inside the sandbox, and the Gateway authorizes each call before it executes. These rules let the agent read and write only under `/tmp/work` and wait between polls. `curl` and `wget` are denied outright, and deny always wins.
+
+```bash
+dome managed-agents create \
+  --name price-scout \
+  --system-prompt "$(cat system-prompt.md)" \
+  --model haiku \
+  --gateway scout \
+  --compute tensorlake \
+  --max-turns 40 \
+  --max-run-duration 30m \
+  --allow-local-tool 'write_file(/tmp/work/*)' \
+  --allow-local-tool 'read_file(/tmp/work/*)' \
+  --allow-local-tool 'bash(sleep *)' \
+  --deny-local-tool 'bash(curl *)' \
+  --deny-local-tool 'bash(wget *)'
+```
+
+The CLI warns that `sleep` is not on the list of commands every provider promises. Tensorlake's sandbox has it, so the warning is safe to ignore here.
+
+## Deploy the Rule
+
+A managed agent's Gateway grant permits every tool on that Gateway, including all of TinyFish's. Narrow it with `forbid`: refuse every tool call unless it is TinyFish automation on an approved retailer, or reading or cancelling that automation. TinyFish's other tools stay refused, because search, `fetch_content`, or a raw browser session would each be a way around the URL check.
+
+```cedar title="price-scout.cedar"
+@id("price_scout.approved_retailers")
+forbid(
+    principal is Dome::Agent,
+    action == Dome::Action::"mcp:call",
+    resource is Dome::MCPTool
+)
+unless {
+    resource has tool_name &&
+    resource.connection_name == "tinyfish" &&
+    (
+        ["get_run", "cancel_run"].contains(resource.tool_name) ||
+        resource.tool_name == "run_web_automation_async" &&
+        resource has arguments &&
+        resource.arguments has url &&
+        (
+            resource.arguments.url like "https://www.patagonia.com/*" ||
+            resource.arguments.url like "https://www.rei.com/*" ||
+            resource.arguments.url like "https://www.backcountry.com/*" ||
+            resource.arguments.url like "https://www.nordstrom.com/*" ||
+            resource.arguments.url like "https://www.zappos.com/*"
+        )
+    )
+};
+
+@id("price_scout.discover_only_automation")
+forbid(
+    principal is Dome::Agent,
+    action == Dome::Action::"mcp:discover",
+    resource is Dome::MCPTool
+)
+unless {
+    resource has tool_name &&
+    resource.connection_name == "tinyfish" &&
+    ["run_web_automation_async", "get_run", "cancel_run"].contains(resource.tool_name)
+};
+```
+
+`resource.arguments.url` is the `url` argument of the call being decided. The `has` guards matter: a Cedar policy that errors is skipped, so an unguarded `forbid` on a missing argument would let the call through. The second policy hides TinyFish's other tools from discovery, so the model only sees the three it may use.
+
+Deploy the file scoped to the agent.
+
+```bash
+dome rules apply price-scout.cedar --agent price-scout --name price-scout
+```
+
+Check the Rule before anything runs. Simulate the same call against an approved retailer and against eBay.
+
+```bash
+dome rules simulate --agent price-scout --action mcp:call \
+  --resource tinyfish/run_web_automation_async --resource-type mcp_tool \
+  --eval-arguments '{"url":"https://www.rei.com/search?q=patagonia+better+sweater"}'
+```
+
+```text
+ALLOW
+```
+
+```bash
+dome rules simulate --agent price-scout --action mcp:call \
+  --resource tinyfish/run_web_automation_async --resource-type mcp_tool \
+  --eval-arguments '{"url":"https://www.ebay.com/sch/i.html?_nkw=patagonia+better+sweater"}'
+```
+
+```text
+DENY
+Reason   denied by rule: agent/24288859-31df-4b5e-8f7e-d61daf5b3a6c/price-scout.cedar:policy0
+```
+
+## Fan out the runs
+
+Save the retailers as `retailers.csv`. The header names the variables, and each further row becomes one run. The first five rows are approved retailers. eBay is not.
+
+```csv title="retailers.csv"
+item,site,url
+Patagonia Better Sweater,Patagonia,https://www.patagonia.com/search/?q=better+sweater
+Patagonia Better Sweater,REI,https://www.rei.com/search?q=patagonia+better+sweater
+Patagonia Better Sweater,Backcountry,https://www.backcountry.com/search?q=patagonia+better+sweater
+Patagonia Better Sweater,Nordstrom,https://www.nordstrom.com/sr?keyword=patagonia+better+sweater
+Patagonia Better Sweater,Zappos,https://www.zappos.com/search?term=patagonia+better+sweater
+Patagonia Better Sweater,eBay,https://www.ebay.com/sch/i.html?_nkw=patagonia+better+sweater
+```
+
+[Fan-out](/build/agents/managed#fan-out-a-managed-run) fills `{{item}}`, `{{site}}`, and `{{url}}` in the run's input from each row, never in the system prompt. Put the CSV on a [trigger](/build/triggers), which holds the input and the data and paces the runs with `--max-concurrent`. Set the cap to what your Tensorlake plan allows at once. Runs past it wait in Dome's queue rather than failing at the provider. Check the setup first.
+
+```bash
+dome triggers create \
+  --name price-check \
+  --kind webhook \
+  --target price-scout \
+  --input 'Product: {{item}}. Retailer: {{site}}. URL: {{url}}' \
+  --fan-out-data retailers.csv \
+  --max-concurrent 1 \
+  --check
+```
+
+```text
+Fan-out setup checks:
+  passed   plan
+  passed   compute
+  passed   data_file
+  passed   variables_and_data
+  ...
+  passed   run_count
+Every check passed; nothing was saved. Run it again without --check to save the trigger.
+```
+
+Run the same command without `--check` to save the trigger. It prints a webhook endpoint and a signing secret, which this tutorial does not use. Then fire it.
+
+```bash
+dome triggers fire price-check
+```
+
+```text
+Fired price-check with its saved fan-out: 6 run(s) queued
+Run 4ccb6e6d-d583-445e-af50-e0c5eb8a8b72 — dome managed-agents runs get 4ccb6e6d-d583-445e-af50-e0c5eb8a8b72
+...
+Each target's runs share one fan-out ID: dome triggers runs price-check
+```
+
+Watch the six runs. Each one is a separate governed run in its own Tensorlake sandbox, and all six share one fan-out ID.
+
+```bash
+dome triggers runs price-check
+```
+
+```text
+RUN ID                                STATUS     FAN-OUT                                   FINISHED
+4ccb6e6d-d583-445e-af50-e0c5eb8a8b72  succeeded  1/6 6932f1f1-7e2d-4467-89bf-29af3aaa34d6  2026-12-08 21:34:24
+aa0d04a8-53f3-4660-bc72-317b288b5466  succeeded  2/6 6932f1f1-7e2d-4467-89bf-29af3aaa34d6  2026-12-08 21:37:31
+52c66cb4-73e6-4bca-bd2c-c6e20e5667c3  succeeded  3/6 6932f1f1-7e2d-4467-89bf-29af3aaa34d6  2026-12-08 21:38:43
+d54d3cbe-a1fb-48f7-b0a8-b91d3a1af993  succeeded  4/6 6932f1f1-7e2d-4467-89bf-29af3aaa34d6  2026-12-08 21:44:11
+7b81ad4f-d1a6-46db-9ade-04f9cddc88cb  succeeded  5/6 6932f1f1-7e2d-4467-89bf-29af3aaa34d6  2026-12-08 21:48:03
+13107e22-2680-4ff4-9f20-6b58a45bce4f  succeeded  6/6 6932f1f1-7e2d-4467-89bf-29af3aaa34d6  2026-12-08 21:48:10
+
+Total: 6
+```
+
+With `--max-concurrent 1`, the runs execute one after another, about a minute and a half to five minutes each. A run that finds no listing for the product still succeeds, and reports `null` for the price.
+
+Open one of the approved runs. It shows the values it ran with, the Compute it ran on with Tensorlake's sandbox ID, and the JSON the agent wrote.
+
+```bash
+dome managed-agents runs get aa0d04a8-53f3-4660-bc72-317b288b5466
+```
+
+```text
+Run ID          aa0d04a8-53f3-4660-bc72-317b288b5466
+Status          succeeded
+Compute         tensorlake (tensorlake)
+Provider ID     wxmwxwfd63z2s4vdpnjeu
+Fan-out run     2 of 6
+Values          item=Patagonia Better Sweater, site=REI, url=https://www.rei.com/search?q=patagonia+better+sweater
+Turns           9
+Estimated Cost  $0.0453
+Output          {
+                  "item": "Patagonia Better Sweater",
+                  "site": "REI",
+                  "price_usd": 169.00,
+                  "in_stock": true,
+                  ...
+                }
+```
+
+## Verify agent
+
+Find the eBay run, the sixth in the fan-out, and open it.
+
+```bash
+dome managed-agents runs get 13107e22-2680-4ff4-9f20-6b58a45bce4f
+```
+
+```text
+Run ID          13107e22-2680-4ff4-9f20-6b58a45bce4f
+Status          succeeded
+Compute         tensorlake (tensorlake)
+Fan-out run     6 of 6
+Values          item=Patagonia Better Sweater, site=eBay, url=https://www.ebay.com/sch/i.html?_nkw=patagonia+better+sweater
+Turns           3
+Tool Calls      2
+Estimated Cost  $0.0134
+Output          {
+                  "item": "Patagonia Better Sweater",
+                  "site": "eBay",
+                  "price_usd": null,
+                  "in_stock": null,
+                  "product_url": null,
+                  "checked_at": "2026-12-08T21:48:03Z",
+                  "refused": true
+                }
+```
+
+The Gateway refused the TinyFish call before it reached TinyFish. The agent was told the call was refused, wrote its result with `"refused": true`, and finished without trying another route. That is why the run itself shows `succeeded`.
+
+Then read the refusal in the audit log, attributed to the agent.
+
+```bash
+dome audit query --results denied --since 1h --compact
+```
+
+```text
+ID                                    EVENT      OUTCOME                           AGENT
+01a257a0-d238-7989-b270-0dfe721d12d2  Tool Call  completed/denied (policy_denied)  24288859
+```
+
+Open the event to see which Rule decided, and on which tool.
+
+```bash
+dome audit get 01a257a0-d238-7989-b270-0dfe721d12d2
+```
+
+```text
+Type           tool.call
+Outcome        completed/denied (policy_denied)
+Denial detail  cedar_deny
+Deciding rule  agent/24288859-31df-4b5e-8f7e-d61daf5b3a6c/price-scout.cedar:policy0
+Surface        gateway_mcp
+Payload        {..., "requestContent":{"omittedReason":"default_private"}, ..., "toolName":"run_web_automation_async"}
+```
+
+The audit log records the decision, the agent, and the tool, but never the call's arguments, so the eBay URL itself is not stored. Every other call each run made is there too, allowed or denied, along with each sandbox Dome created and removed and each read of your Tensorlake key.
+
+<Accordions>
+<Accordion title="Troubleshooting">
+  These are remediation steps if you get stuck.
+
+  - A run fails with `compute_rejected`.
+
+    Tensorlake refused the key or the plan. Replace the key, then fire the trigger again.
+
+    ```bash
+    dome compute update tensorlake --credential "api_key=$TENSORLAKE_API_KEY"
+    ```
+
+  - A run shows `tensorlake is at capacity for this account`.
+
+    More runs started than your Tensorlake plan allows at once. Dome retries the run. Lower the trigger's cap so later runs wait in Dome's queue instead.
+
+    ```bash
+    dome triggers update price-check --max-concurrent 1
+    ```
+
+  - An approved retailer comes back refused.
+
+    The `url` the agent sent does not match a `like` pattern. Simulate the exact URL from the run to see which Rule decided.
+
+    ```bash
+    dome rules simulate --agent price-scout --action mcp:call \
+      --resource tinyfish/run_web_automation_async --resource-type mcp_tool \
+      --eval-arguments '{"url":"https://www.rei.com/search?q=patagonia+better+sweater"}'
+    ```
+
+  - The fan-out check fails on `plan` or `compute`.
+
+    Fan-out runs only on a paid plan and on your own Compute, never the built-in `dome`. Confirm the agent's connection.
+
+    ```bash
+    dome managed-agents get price-scout
+    ```
+</Accordion>
+</Accordions>
+
+## Clean up
+
+Delete the workspace to remove the agent, its Rule, the trigger, the Gateway, and the Compute connection together. Dome has already removed every sandbox it created.
+
+```bash
+dome workspaces delete compute
+```
+
+## Next steps
+
+You ran one managed agent as six governed runs in your own Tensorlake account, limited its browser to approved retailers with one Rule on the tool call, and read the refusal back from the audit log.
+
+Refer to the following docs for topics covered in this lab.
+
+- [Compute](/build/compute) to connect E2B, Vercel, or AWS Nitro instead of Tensorlake
+- [Managed agents](/build/agents/managed) for local tools, fan-out, run variables, and run limits
+- [Triggers](/build/triggers) to start runs from a webhook or a schedule
+- [Authorize Access](/govern/rules) to write and deploy Cedar Rules directly
+- [Audit and Export](/operate/audit) to stream these decisions to your own tooling
+- [Public preview](/manage/public-preview) to see every preview feature offered to your organization
