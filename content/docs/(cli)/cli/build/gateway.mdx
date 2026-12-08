@@ -25,6 +25,7 @@ Resource-side mirrors live under [`dome tools gateways`](/docs/cli/connect/tools
 | [Remove model pool](#remove-model-pool) | `dome gateways model-pools remove <gateway> <pool>` |
 | [Add model](#add-model) | `dome gateways models add <gateway> <model>` |
 | [Remove model](#remove-model) | `dome gateways models remove <gateway> <model>` |
+| [Assign router](#assign-router) | `dome gateways routers add` |
 | [List access](#list-access) | `dome gateways access list <gateway>` |
 | [Grant access](#grant-access) | `dome gateways access grant <gateway> <agent>` |
 | [Revoke access](#revoke-access) | `dome gateways access revoke <gateway> <agent>` |
@@ -189,6 +190,18 @@ dome gateways models remove <gateway-name-or-id> <model-name-or-id>
 ```
 
 Alias: `rm`.
+
+## Routing
+
+### Assign router
+
+```bash
+dome gateways routers add
+```
+
+Assign a deployed router to a gateway. The router selects a model or pool only for requests received through that gateway; the selected destination must still be a gateway member and pass normal authorization. Use `--help` with your installed CLI for the required router and gateway identifiers.
+
+Refer to [Gateway routing](/build/gateways/routing) for deployment, migration from pool routing, and audit behavior.
 
 ## Access
 

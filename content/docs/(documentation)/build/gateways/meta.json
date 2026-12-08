@@ -1,6 +1,7 @@
 {
   "defaultOpen": true,
   "pages": [
+    "routing",
     "interactive-mcp-access"
   ]
 }

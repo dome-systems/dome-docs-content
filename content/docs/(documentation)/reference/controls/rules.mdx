@@ -40,6 +40,8 @@ Actions are string literals. There is no separate registration step. The gateway
 
 The LLM protocol endpoint catalog lives on the [LLM gateway](/concepts/gateways/llm-gateway#endpoints) concept.
 
+Intelligent router classifier calls use the `classifier:invoke` action. Configure the router separately; this action governs the classifier invocation made while the router evaluates a request. Refer to [Gateway routing](/build/gateways/routing) for the routing workflow.
+
 ## Constraint forms
 
 Inside the parentheses, a rule names three constraints in order: `principal`, `action`, `resource`.

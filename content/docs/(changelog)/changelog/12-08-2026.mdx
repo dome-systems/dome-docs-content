@@ -1,0 +1,70 @@
+---
+title: December 8, 2026
+description: 'Managed agents updates released December 8, 2026.'
+date: '2026-12-08'
+---
+
+## Managed agents
+
+- Run [managed agents](/build/agents/managed) whose loop Dome runs for you, started by Run now, a schedule, or a webhook trigger. Available on all plans, no longer a preview.
+- Manage managed agents and [triggers](/build/triggers) from the dashboard, [CLI](/docs/cli/build/managed-agents), [MCP server](/docs/reference/mcp/managed-agents), or [REST API](/docs/api/tag/managed-agents) under `/v1/managed-agents` and `/v1/triggers`.
+- Turn off manual runs with `--manual-runs=false` so only an agent's schedules and webhooks start it. [Configure run behavior](/build/agents/managed#control-run-behavior) in the managed-agent guide.
+- Managed agents now run on any [Gateway](/build/gateways), and a create that fails partway no longer leaves an unusable agent behind.
+
+## Runs, limits, and quotas
+
+- Let a managed run last up to 24 hours. Your plan sets how many run at once: Pro 10, Team 100, Enterprise 500. [Configure run limits](/build/agents/managed#control-run-behavior) before scheduling work.
+- Set per-agent run limits on turn timeout, turns, and run duration, which defaults to 60 minutes; each run shows turns, tool calls, tokens, and estimated cost.
+- Cap a run's spend or tokens with a [per-run quota](/govern/quotas#limit-one-managed-agents-run), and cap runs queued per day or month on a workspace, agent, or trigger.
+- Give a run the time and context with [run variables](/build/agents/managed#use-run-variables) such as `{{dome.now}}` and `{{dome.last_successful_run}}` in its system prompt or input.
+- Runs now start within about two seconds of Run now or a webhook, and ride out brief network interruptions on the way to the Gateway.
+
+## Triggers and webhooks
+
+- Send each webhook message with a fresh `webhook-id`; a repeat within 24 hours is acknowledged without starting another run. See [signed webhook triggers](/build/triggers#create-signed-webhook).
+- Review an agent's triggers, events, and runs as tables, and read trigger targets with the agent's current name for your integrations.
+- Update older CLI, MCP server, and dashboard versions to list workspaces with more than 500 triggers; trigger and managed-agent lists now read in pages.
+
+## Security and audit
+
+- Run a webhook-fired managed agent as one of your users via `X-Dome-Act-As`, so its model and tool calls are governed and audited as that user. See [Run as the webhook caller](/build/agents/managed#run-as-the-webhook-caller).
+- Protect a managed agent's system prompt from leaking with the [Protect system prompt](/build/agents/managed#protect-a-managed-agent-prompt) switch, backed by the Prompt signature and Prompt echo guard matchers.
+- Rotate a managed agent's runner key from its Security tab, [`dome managed-agents rotate-runner-key`](/docs/cli/build/managed-agents#rotate-runner-key), or the [MCP tools](/docs/reference/mcp/managed-agents); runs already going keep running.
+- Managed agents' access tokens always last 10 minutes and refresh during runs; remove token lifetimes from scripts and exported files.
+- Open a run's timeline entries as audit events, and filter audit on `permission_escalation` for refused managed agent creates.
+
+## Adversarial testing with Probes
+
+- Test your agents with [Probes](/govern/probes), adversarial attacks that press one goal for up to 20 turns, graded Success, Fail, or Couldn't test. Preview on all plans.
+- Choose a Quick, Standard, or Full run, follow each probe in the Running now panel, and open any finding's full conversation.
+- Turn on Hide agent output for agents that hold real data, and get benign checks written from your agent's system prompt and tools.
+- See which technique breaks your agent's own rules: three injection probes each pick one rule from its system prompt, such as never mentioning competitors, and try a different technique.
+- Check which tools ordinary users can reach, such as admin tools or money-moving actions, on gateway runs without test users, with an authorization rule as the fix.
+- Test what each test user should and shouldn't be able to do on gateway runs, worked out from the agent's instructions, its tools, and the user's roles.
+- Let Probes sign test users in at your OIDC identity provider for their tokens: choose Sign in for me and give your app's sign-in link and credentials.
+- Start runs from the API with `StartRun`, setting `depth` and `hide_agent_output`, and read a finding's full transcript with `GetFinding`.
+
+## Web app probes
+
+- Probe your web app's chat through the app's own sign-in, including authenticator codes, matched to agent activity when you name the Dome agent behind it. Preview on all plans.
+- Verify your email domains under Settings → Domains on any plan, so web app probes can test apps on them; the app must be on a verified domain.
+- See what Dome's browser saw when a web app probe can't run: a screenshot, the page it was on, and failed requests in plain words such as "401 Unauthorized".
+- Follow a run's current step above the probes in flight, and add a test user only Dome uses when a probe can't be matched to the agent's calls.
+- Run web app probes with fewer probe minutes, as the suite is shared across your test users instead of repeated for each one.
+
+## Continuous Monitoring and fixes
+
+- Run Probes on a schedule with [Continuous Monitoring](/govern/probes#monitor-continuously); each run is compared with the last, and anything newly getting through is re-checked before it's flagged.
+- Turn on Auto-Remediation to apply fixes, re-run the probes and your passing normal requests to check each fix holds, and roll back any that doesn't.
+- Schedule monitors at most once a day, shown as one line such as "Every day at 3:00 AM, New York", and pause or resume them beside their next run.
+- Review exactly what each automatic fix will change before applying it, then re-run the probe or undo the fix.
+- Fix tool-injection findings in one step with a validator that refuses the value in the exact argument it reached, and redact secret keys leaked in replies with a guard.
+- Subscribe to the `probes.run`, `probes.fix.apply`, and `probes.fix.rollback` webhook events for finished runs and fixes a monitor applied or rolled back.
+
+## Probe minutes and grading
+
+- Track the [probe minutes](/govern/probes#probe-minutes) your runs use against your plan's allowance each billing period on the Run and History tabs, including when it resets and each run's minutes.
+- A monitor with no probe minutes left skips its run and runs again once minutes are available.
+- Get a verdict on the whole multi-turn conversation; probes stop pressing once an agent gives in, and unsettled probes show as Inconclusive with their own filter.
+- Probes that get an error back from your app, such as an outage, rate limit, or spend cap, are marked Couldn't test rather than passing.
+- Runs continue through Dome updates, and probes whose audit record is late show as Pending for up to 15 minutes before they're graded.

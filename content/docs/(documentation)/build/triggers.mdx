@@ -4,16 +4,15 @@ sidebarTitle: Triggers
 description: Start managed agents manually, on a schedule, or from signed webhooks
 ---
 
-<PreviewBadge />
+Use triggers to decide when managed agents run. A trigger is a workspace resource that can start one or more managed agent runs on a schedule or from a signed webhook; an operator can also fire the trigger manually.
 
-Use triggers to decide when managed agents run. A trigger is a workspace resource that can start one or more managed agent runs manually, on a schedule, or from a signed webhook.
+Turning off an agent's **Manual runs** setting blocks only direct **Run now** actions. Schedules, signed webhooks, and manually fired triggers still start the agent. See [Control run behavior](/build/agents/managed#control-run-behavior).
 
 ## Requirements
 
 Before you begin:
 
-- Ask an organization owner or administrator to [enable public preview](/manage/public-preview) for the organization.
-- Create a [managed agent](/build/agents/managed) and run it manually before automating it.
+- Create a [managed agent](/build/agents/managed) and verify it before automating it. You can test with a manual run before disabling manual runs, or with a temporary trigger afterward.
 - Authenticate the Dome CLI and select a workspace.
 
 Trigger operations require the `managedagents.manage` permission. Firing a trigger also requires `managedagents.invoke`.

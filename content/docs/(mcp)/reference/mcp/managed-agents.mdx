@@ -20,6 +20,25 @@ Pass `compute` to `dome_managed_agents_create` or `dome_managed_agents_update` t
 
 Use [Triggers](/docs/reference/mcp/triggers) for reusable schedules and webhooks that can start one or more managed agents.
 
+## Control manual runs
+
+`dome_managed_agents_create` and `dome_managed_agents_update` accept `manual_runs_enabled`.
+
+| Argument | Create | Update | Description |
+| --- | --- | --- | --- |
+| `manual_runs_enabled` | Optional | Optional | Whether a person may start the agent through `dome_managed_agents_run` or the dashboard's **Run now**. It defaults to `true` on create; omit it on update to preserve the current setting. |
+
+Set it to `false` when schedules and signed webhooks should be the only start paths. It does not pause or change those triggers. While it is false, `dome_managed_agents_run` is refused; set it to `true` to allow manual runs again.
+
+```json title="Disable manual runs"
+{
+  "agent_id": "{{AGENT_ID}}",
+  "manual_runs_enabled": false
+}
+```
+
+Changing this setting requires `managedagents.manage`. Running an agent manually requires `managedagents.invoke` when manual runs are enabled.
+
 ## Configure local tools
 
 `dome_managed_agents_create` and `dome_managed_agents_update` accept local-tool rules for the agent's external sandbox.

@@ -4,8 +4,6 @@ sidebarTitle: Managed agents
 description: Create managed agents, start runs, and schedule governed work on Dome
 ---
 
-<PreviewBadge />
-
 Run managed agents in Dome without operating a worker. Configure their prompt, model, gateway, and triggers, then start runs manually, on a schedule, or through signed webhooks.
 
 ## Overview
@@ -35,7 +33,6 @@ The typical workflow is:
 
 Before you begin:
 
-- Ask an organization owner or administrator to [enable public preview](/manage/public-preview) for the organization.
 - Authenticate the Dome CLI and select a workspace.
 - Create a [gateway](/build/gateways) that admits the managed agent and contains its model and tools.
 - Select a model or pool available through that gateway.
@@ -71,7 +68,7 @@ Create a managed agent with a name, system prompt, model or pool, and gateway. D
       --compute e2b-production
     ```
 
-    Each managed agent runs through exactly one gateway. The gateway grant permits every tool the gateway exposes, so Dome rejects separate tool grants on the managed agent.
+    Each managed agent runs through exactly one workspace gateway. The gateway grant permits every tool the gateway exposes, so Dome rejects separate tool grants on the managed agent. Dome validates the complete managed-agent configuration before it creates the underlying agent, so a failed create does not reserve the name or leave an unusable agent behind.
 
     <Callout icon="terminal">Reference: [`dome managed-agents create`](/docs/cli/build/managed-agents#create-managed-agent)</Callout>
   </Tab>
@@ -149,6 +146,7 @@ agent:
   allowed_gateway_ids: [production]
 system_prompt: Triage issues filed since the last run.
 default_model: openai-prod
+manualRunsEnabled: false
 ```
 
 ```bash
@@ -268,13 +266,48 @@ Do not use `dome agents rotate-key` for a managed agent. Its runner key rotates 
 
 ### Control run behavior
 
-Manual runs are enabled by default. Turn them off when an agent should start only from its schedules and webhooks:
+Manual runs are enabled by default. Turn them off when an agent should start only from its schedules and signed webhooks. In the dashboard, open the managed agent's **Settings** tab, then its **Triggers** section, and switch off **Manual runs**.
 
-```bash
-dome managed-agents update nightly-triage --manual-runs=false
-```
+<Tabs items={["CLI", "MCP", "API"]}>
+  <Tab value="CLI">
+    ```bash
+    dome managed-agents update nightly-triage --manual-runs=false
+    ```
 
-This refuses **Run now** and `dome managed-agents run`, but does not pause a schedule or webhook. To stop every new run, [suspend the underlying agent](#suspend).
+    <Callout icon="terminal">Reference: [`dome managed-agents update`](/docs/cli/build/managed-agents#update-managed-agent)</Callout>
+  </Tab>
+
+  <Tab value="MCP">
+    Tool: `dome_managed_agents_update`
+
+    ```json
+    {
+      "agent_id": "{{AGENT_ID}}",
+      "manual_runs_enabled": false
+    }
+    ```
+
+    <Callout icon="cpu">Reference: [`dome_managed_agents_update`](/docs/reference/mcp/managed-agents#control-manual-runs)</Callout>
+  </Tab>
+
+  <Tab value="API">
+    ```http
+    PATCH /v1/managed-agents/{{AGENT_ID}}
+    Content-Type: application/json
+
+    {
+      "workspaceId": "{{WORKSPACE_ID}}",
+      "manualRunsEnabled": false
+    }
+    ```
+
+    <Callout icon="code">Reference: [`UpdateManagedAgent`](/docs/api/tag/managed-agents/update-managed-agent)</Callout>
+  </Tab>
+</Tabs>
+
+This refuses **Run now**, `dome managed-agents run`, `dome_managed_agents_run`, and `POST /v1/managed-agents/{agent_id}/runs`, but does not pause a schedule or webhook. Creating an agent without this setting leaves manual runs on; omitting it from an update preserves its current value. You can also turn it off at creation with `--manual-runs=false`, `manual_runs_enabled: false`, or `manualRunsEnabled: false`. Set it to `true` or use `--manual-runs` to re-enable manual runs.
+
+The setting changes agent configuration and requires `managedagents.manage`; starting an enabled manual run requires `managedagents.invoke`. If manual runs are off and the agent has no enabled schedule or webhook, nothing starts it. To stop every new run regardless of source, [suspend the underlying agent](#suspend).
 
 Bound each run with `--turn-timeout`, `--on-turn-timeout`, `--max-turns`, and `--max-run-duration`:
 
@@ -286,7 +319,7 @@ dome managed-agents update nightly-triage \
   --max-run-duration 1h
 ```
 
-The platform defaults are a 5-minute turn timeout, 50 turns, and a 1-hour run duration. Use a [per-run quota](/govern/quotas#limit-one-managed-agents-run) to limit token use or estimated provider spend. Run limits do not set a token or cost budget. On update, set a numeric limit to `0`, or use `--on-turn-timeout default`, to return that setting to the platform default.
+The platform defaults are a 5-minute turn timeout, 50 turns, and a 1-hour run duration. Set `--max-run-duration` as high as 24 hours. Use a [per-run quota](/govern/quotas#limit-one-managed-agents-run) to limit token use or estimated provider spend. Run limits do not set a token or cost budget. On update, set a numeric limit to `0`, or use `--on-turn-timeout default`, to return that setting to the platform default.
 
 ### Run as the webhook caller
 

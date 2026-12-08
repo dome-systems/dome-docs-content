@@ -55,6 +55,10 @@ Every new workspace starts with an active **Default** gateway that has no resour
 
 The default marker only pre-selects a gateway in dashboard dialogs that create tools, pools, and models. The marker adds no resources, grants no access, and overrides no rules.
 
+### Model routing
+
+Assign a [router](/build/gateways/routing) when a gateway should select a model or pool from deterministic rules, intelligent classifier rules, and a fallback. Routers choose the destination before normal gateway authorization and dispatch; they do not replace gateway membership, Cedar rules, guards, quotas, or pool failover.
+
 Free and Pro workspaces support one gateway, and the auto-created Default counts toward that limit. Team, Enterprise, and self-managed workspaces support additional gateways. Exceeding the plan cap returns HTTP `429` / `RESOURCE_EXHAUSTED`.
 
 You can move the marker when you [set the Default gateway](#set-default-gateway).

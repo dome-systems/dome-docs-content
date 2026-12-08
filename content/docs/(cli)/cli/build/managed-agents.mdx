@@ -42,6 +42,7 @@ Create a managed agent in the active workspace. Supply fields directly or load a
 | `--compute` | string | No | Compute connection name or ID for new sandbox runs. Omit for the built-in Dome connection. |
 | `--allow-local-tool` | string[] | No | Allow one local-tool rule; repeat for each rule. Requires `rules.deploy` and customer-controlled compute. |
 | `--deny-local-tool` | string[] | No | Deny one local-tool rule; repeat for each rule. Requires `rules.deploy` and customer-controlled compute. |
+| `--manual-runs` | bool | No | Allow (`--manual-runs`) or refuse (`--manual-runs=false`) runs started by `dome managed-agents run` or the dashboard's **Run now**. Schedules and webhooks still start runs. Defaults to `true`. |
 | `--file`, `-f` | string | Yes* | Path to a JSON or YAML `CreateManagedAgentRequest`. Use `-` for stdin. |
 
 *Provide fields directly or use `--file`. The gateway can be omitted only when exactly one workspace gateway admits every agent.
@@ -102,6 +103,7 @@ Update one or more managed-agent fields. Fields you omit retain their current va
 | `--model` | string | Replace the model or pool |
 | `--gateway` | string | Replace the one gateway the agent runs through |
 | `--compute` | string | Replace the compute connection for future runs |
+| `--manual-runs` | bool | Allow (`--manual-runs`) or refuse (`--manual-runs=false`) runs started by `run` or the dashboard's **Run now**. Schedules and webhooks still start runs. Omit the flag to preserve the setting. |
 | `--allow-local-tool` | string[] | Replace the full local-tool allow list; repeat for each rule |
 | `--deny-local-tool` | string[] | Replace the full local-tool deny list; repeat for each rule |
 | `--clear-local-tools` | bool | Remove both local-tool lists |
@@ -135,6 +137,8 @@ dome managed-agents run [name-or-id] --input "Review new issues."
 ```
 
 Queue an immediate run and return its run ID.
+
+This command is refused when the managed agent has manual runs turned off. Use a schedule or signed webhook trigger to start that agent, or re-enable manual runs with [`dome managed-agents update`](#update-managed-agent).
 
 | Flag | Type | Description |
 | --- | --- | --- |

@@ -6,6 +6,7 @@
     "agents",
     "managed-agents",
     "compute",
+    "routing",
     "triggers",
     "gateway",
     "---Connect---",
