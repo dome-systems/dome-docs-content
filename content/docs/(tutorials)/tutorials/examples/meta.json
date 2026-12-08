@@ -2,6 +2,7 @@
   "pages": [
     "index",
     "interactive-agent",
-    "noninteractive-agent"
+    "noninteractive-agent",
+    "governed-sandboxes"
   ]
 }
