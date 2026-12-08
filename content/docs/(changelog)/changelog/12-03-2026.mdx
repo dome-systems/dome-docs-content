@@ -1,0 +1,29 @@
+---
+title: December 3, 2026
+description: 'Audit streaming, model providers, and dashboard updates released December 3, 2026.'
+date: '2026-12-03'
+---
+
+## Audit and escalations
+
+- Stream audit evidence continuously to Splunk Cloud or Splunk Enterprise through the HTTP Event Collector, using `dome audit siem enable` or the `dome_audit_siem_*` MCP tools.
+- Read audit history as far back as your plan's audit retention, with a note when a read is cut short. Older events are kept, not deleted.
+- Require a valid act-as token on an external link resolver's decision link, recording the verified end user with each decision in audit. Preview on all plans.
+- Upgrade to Dome CLI or Python SDK 0.2.0 or later to keep following audit events live.
+
+## Models and managed agents
+
+- Connect nine more LLM providers: Z.ai, Meta (Muse), Xiaomi MiMo, MiniMax, Tencent Cloud (Hunyuan), ByteDance (BytePlus ModelArk), Baseten, Wafer, and Alibaba Cloud Model Studio (Qwen).
+- Choose from curated model lists with Dome's estimated rates, including Z.ai's GLM-5.3 FlashX; Baseten and Wafer take any model id. Audit and usage now name the vendor.
+- Managed agents' access tokens now always last 10 minutes and refresh automatically during runs; remove token lifetimes from scripts and exported files. Preview on all plans.
+- Manage a managed agent's Triggers as a table on its Settings tab, with a Firing agent column and row menus to fire, stop firing, or remove. Preview on all plans.
+
+## Dashboard tables and dialogs
+
+- Sort Audit › Overview's agents needing attention, denials, and recent changes as tables, and open a fuller page from a card or table's title.
+- Lists in Settings, Quotas, and Webhooks now show statuses, dates, and counts like other tables, and side-by-side tables always fit their card.
+- Long dialog forms now keep their title and buttons in view while their content scrolls, and every dialog stays clear of the window's edges.
+- Confirm actions in dialogs with one consistent look and full-width buttons; delete and removal dialogs name the agents affected and show a solid red delete button.
+- Cancel a plan, add workspaces, or schedule a workspace reduction in billing dialogs that keep their size, with errors shown just above the buttons.
+- Dialogs now open from the button you clicked, long button labels show in full on hover, and long dropdown lists hint at the next row.
+- Spot Allow and Deny by a circled check and circled cross wherever they show an icon, with ALLOW in Simulate now green; chevrons are clearer and spacing tidier.

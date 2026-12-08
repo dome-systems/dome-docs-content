@@ -1,0 +1,80 @@
+---
+title: Gateway routing
+sidebarTitle: Routing
+description: Configure deterministic and intelligent model routing on a gateway
+---
+
+Use a router when a gateway must choose a model or pool for each request. A router belongs to a workspace and can be assigned to one or more gateways. It chooses a destination before the gateway dispatches the model call; gateway membership, Cedar rules, guards, quotas, and audit remain in effect.
+
+## How routing works
+
+A router evaluates its stages in order:
+
+1. **Deterministic rules** select a destination from request facts.
+2. **Intelligent rules** ask a classifier questions, then choose from the classifier's answers.
+3. A **fallback** selects the destination when no earlier stage does.
+
+A router does not grant access to a model or pool. Add every possible destination to the gateway first, and keep the agent's gateway grant and any Cedar rules in place. Dome refuses a route that resolves to a destination the gateway cannot serve.
+
+## Configure a router
+
+Create or change a router, validate it against a representative request, then deploy a version. A deployment is immutable; roll back to a prior version when a new rule produces an unexpected result.
+
+```bash
+# Discover the available request fields and inspect expression syntax.
+dome routers fields
+dome routers parse --help
+
+# Deploy a reviewed router definition.
+dome routers deploy --file router.yaml
+
+# Test and, if needed, restore a prior version.
+dome routers test --help
+dome routers rollback --to 2
+```
+
+Use [`dome routers`](/docs/cli/build/routing) for the command reference, the [Router API](/docs/api/tag/routers) for programmatic configuration, or the [Router MCP tools](/docs/reference/mcp/routing) from an MCP client.
+
+### Assign a router to a gateway
+
+Assign the deployed router to the gateway that receives the traffic:
+
+```bash
+dome gateways routers add --help
+```
+
+The router applies only to model requests received through that gateway. Removing or replacing the assignment affects later requests; it does not alter a request that has already been dispatched.
+
+## Intelligent routing and classifiers
+
+An intelligent rule asks a classifier the questions in the router definition and routes from its answers. Manage classifiers separately from routers so one classifier can serve more than one routing rule.
+
+Classifier calls are governed as the `classifier:invoke` action. Use your normal Cedar policy workflow to decide which classifier calls are allowed, and review the result before deploying an intelligent rule. See the [Rules reference](/reference/controls/rules) for Cedar syntax and the [Classifier API](/docs/api/tag/classifiers) or [Classifier MCP tools](/docs/reference/mcp/routing) for management interfaces.
+
+## Migrate from pool routing
+
+Existing pool routing continues to work until the workspace has its own router. After you deploy a workspace router, Dome refuses pool-routing settings so that one routing policy—not two competing ones—selects a destination.
+
+Before deploying:
+
+- Record every existing pool's routing and fallback behavior.
+- Recreate that behavior as deterministic rules and a fallback in the router.
+- Test the router with representative requests.
+- Keep pool membership and per-pool failover settings in place; routers choose a model or pool, while a selected pool still orders and fails over among its members.
+
+## Inspect routing decisions
+
+Every model-call audit record identifies the router version, stage, and rule that selected its destination. The same decision is available as `context.routing` when you simulate a policy:
+
+```bash
+dome rules simulate --routing-...
+```
+
+Use [Audit events](/operate/audit) to investigate a live request and [rule simulation](/govern/rules/simulate) to test a policy before deploying it.
+
+## Next steps
+
+- [Gateways](/build/gateways) to configure the endpoint and its model or pool memberships.
+- [Pools](/connect/pools) to configure member selection and failover after a router selects a pool.
+- [CLI routing reference](/docs/cli/build/routing) for automation commands.
+- [MCP routing reference](/docs/reference/mcp/routing) for agent-driven configuration.

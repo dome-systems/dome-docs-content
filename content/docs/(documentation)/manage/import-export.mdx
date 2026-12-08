@@ -36,7 +36,8 @@ Select the source scope before export and the target scope before planning or im
 | --- | :---: | :---: | :---: |
 | Gateways, tool and model connections, model pools, and memberships | ✅ | ✅ | ✅ |
 | Agents, agent keys, rules, filters, validators, judges, and constitutions | ✅ | ✅ | ✅ |
-| Managed agents, compute, triggers, and escalations (preview) | ✅ | ✅ | ✅ |
+| Managed agents and triggers | ✅ | ✅ | ✅ |
+| Compute and escalations (preview) | ✅ | ✅ | ✅ |
 | Workspace quotas, verification providers, custom roles, API keys, and memberships | ✅ | ✅ | ✅ |
 | Webhooks, audit streams, scheduled jobs, and workspace settings | ✅ | ✅ | ✅ |
 | Tenant settings, roles, custom roles, API keys, verification providers, and quotas | ❌ | ✅ | ✅ |
@@ -46,7 +47,7 @@ Select the source scope before export and the target scope before planning or im
 
 Secrets are never exported. Resources that create credentials, such as API keys, produce new one-time outputs when imported. Shared connections that require a person to finish authorization are reported as a handoff.
 
-Managed agents, compute, their triggers, and escalations are preview resources. Export omits a preview family without source organization preview access. Importing it requires the target organization to opt into previews.
+Compute and escalations are preview resources. Export omits a preview family without source organization preview access. Importing it requires the target organization to opt into previews.
 
 ### Compute in exports
 
@@ -204,7 +205,7 @@ Cancel a job only before it begins applying. Once application begins, wait for t
 | Missing permissions | The target role cannot create or update one or more resources in the file. | Review the permissions reported during inspection, then ask an administrator to grant the required access. |
 | Unsupported file | The file contains unsupported configuration or exceeds a bundle limit. | Inspect again, remove the unsupported content, or split the configuration into smaller files. |
 | Scope mismatch | The file contains a resource outside the target's scope, such as a tenant resource in a workspace import. | Choose a target that contains the resource or export only resources that fit within the target boundary. |
-| Preview resource unavailable | The file includes a preview resource, such as a managed agent, trigger, or escalation, that the target organization cannot use. | Ask an organization owner or administrator to opt the target organization into previews, or remove that resource from the import. |
+| Preview resource unavailable | The file includes a preview resource, such as compute or an escalation, that the target organization cannot use. | Ask an organization owner or administrator to opt the target organization into previews, or remove that resource from the import. |
 | Cancellation does not complete | The job has already started applying. | Wait for the job result. Dome does not interrupt application after it begins. |
 | Handoff required | A shared connection needs a person to finish setup, such as granting OAuth consent. | Complete the handoff shown in the job result before relying on the connection. |
 

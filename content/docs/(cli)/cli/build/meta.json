@@ -4,6 +4,7 @@
     "managed-agents",
     "compute",
     "gateway",
+    "routing",
     "triggers"
   ]
 }

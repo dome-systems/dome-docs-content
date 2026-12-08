@@ -11,6 +11,7 @@ A managed agent is an agent whose execution worker Dome runs. An external agent 
 | `system_prompt` | Persistent instructions for each run |
 | `default_model` | model or pool the worker invokes |
 | gateway grant | Exactly one allowed gateway; it determines the models and tools the worker can reach |
+| `manual_runs_enabled` | Whether **Run now**, `dome managed-agents run`, and `dome_managed_agents_run` may start a run. Defaults to `true`; schedules and signed webhooks are unaffected. |
 | `local_tools` | Preview external-sandbox allow and deny rules for `bash`, `read_file`, `write_file`, and `edit_file`; absent keeps rules on update and an empty value clears them |
 
 Managed agents cannot carry separate tool grants. Dome holds the runner credential and never returns it.

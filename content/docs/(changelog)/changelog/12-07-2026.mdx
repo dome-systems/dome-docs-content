@@ -1,0 +1,32 @@
+---
+title: December 7, 2026
+description: 'Model routing and dashboard updates released December 7, 2026.'
+date: '2026-12-07'
+---
+
+## Model routing
+
+- Decide which model or pool serves each request with [routers](/build/gateways/routing) on your Gateways: deterministic rules first, then intelligent rules reading a classifier's answers to your questions, then a fallback.
+- See in [audit](/operate/audit) which router version, stage, and rule decided each call.
+- Version routers, roll them back, and test them against a sample request before relying on them.
+- Keep your existing pool routing, which carries over as a router. Once a workspace has its own router, pool routing settings are refused.
+- Manage routers with [`dome routers`](/docs/cli/build/routing) (`create`, `deploy --file`, `rollback --to N`, `test`, `fields`, `parse`) and classifiers with `dome classifiers`, or the [`dome_routers_*` and `dome_classifiers_*` MCP tools](/docs/reference/mcp/routing).
+- Assign a router to a Gateway with `dome gateways routers add`.
+- Govern classifier calls with the `classifier:invoke` action, read the routing decision in `context.routing`, and simulate it with `dome rules simulate --routing-*` or `dome_rules_simulate`.
+
+## Agents and activity
+
+- Register an agent in a dialog from Add agent on the Agents list, choosing External agent or Managed agent. Old links to the register pages open the same dialog.
+- Search an agent's effective rules on its Security tab in one table, grouped by scope and effect, with each rule's Allow, Deny, or Escalate status.
+- Review a model's or pool's Activity tab as a table with Time, Type, Result, Resource, Via, Tokens, Latency, Details, and Agent columns, filtered from the table's Filter.
+- Read each call's details in the same columns in the Recent activity cards on agent, model, pool, tool connection, and gateway Overview pages.
+
+## Dashboard look and feel
+
+- Move between tooltips that share one look and glide from one to the next. Hover cut-off text to see it in full, and dotted hints for exact numbers and costs.
+- Read pages in a steady 1104px column on wide screens instead of content stretching across the window.
+- Use the full width on Settings, gateway, trigger, escalation, caller verification, and create and edit form pages, and an agent's Settings and Security tabs, now without side section links.
+- Open a link to a section and land at that section, as before.
+- Work in a slightly lighter dark mode, with the page and its cards one step brighter. Dialogs and light mode are unchanged.
+- Tell in-place controls from links: folds, checkboxes, radios, switches, selects, toggles, and table sorting and grouping show the arrow cursor, and the hand marks what takes you somewhere.
+- Pressing a checkbox's, radio's, switch's, or select's text quickly no longer highlights it, and badges beside form titles are a little smaller.

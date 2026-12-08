@@ -1,0 +1,37 @@
+---
+title: Routing
+description: MCP tools for gateway routers and routing classifiers
+---
+
+Use the routing tools to configure how a gateway chooses a model or pool for each request. Refer to [Gateway routing](/build/gateways/routing) for evaluation order, pool migration, and audit behavior.
+
+## Routers
+
+The `dome_routers_*` tools create, deploy, inspect, test, parse, and roll back router versions. Use field discovery before authoring a deterministic rule, then test a candidate router before deployment.
+
+| Tool family | Use it to |
+| --- | --- |
+| `dome_routers_*` | Manage router definitions and versions. |
+| `dome_routers_fields` | Discover request fields that router rules may inspect. |
+| `dome_routers_parse` | Parse and validate a routing expression. |
+| `dome_routers_test` | Evaluate a router against a sample request. |
+
+Each router evaluates deterministic rules first, intelligent classifier rules second, and its fallback last. A router does not bypass gateway membership or Cedar authorization; every destination it can select must be available through the gateway.
+
+## Classifiers
+
+The `dome_classifiers_*` tools manage the classifiers used by intelligent routing rules. A classifier answers the questions in the router definition; the matching intelligent rule selects a destination from that answer.
+
+Classifier invocation is governed as the `classifier:invoke` action. Use the [Rules tools](/docs/reference/mcp/rules) to inspect or deploy the Cedar policy that controls those calls.
+
+## Gateway assignment and audit
+
+Use the gateway tools to assign a deployed router to the gateway that receives model requests. Inspect the resulting model-call audit record to see the router version, stage, and rule that selected the destination.
+
+For the API, use the [Router API](/docs/api/tag/routers) and [Classifier API](/docs/api/tag/classifiers). For shell automation, use [`dome routers`](/docs/cli/build/routing).
+
+## Next steps
+
+- [Gateway routing](/build/gateways/routing) for configuration and migration guidance.
+- [Gateways](/docs/reference/mcp/gateway) to manage gateway resource membership.
+- [Audit](/docs/reference/mcp/audit) to investigate model-call decisions.
