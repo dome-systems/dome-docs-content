@@ -10,7 +10,7 @@ import { quota } from '@/snippets/glossary';
 
 ## Overview
 
-The gateway meters token usage on completed calls, prices it at per-model rates, updates spend for the window, and enforces every applicable quota. Limit changes reach the gateway on the next config sync. Refer to [Quotas](/concepts/controls/quotas#when-a-quota-change-takes-effect) concept for how that differs from spend accrual.
+The gateway meters token usage on completed calls, prices it at per-model rates, updates spend for the window, and enforces every applicable quota. Limit changes reach the gateway on the next config sync. Refer to [Quotas](/docs/concepts/controls/quotas#when-a-quota-change-takes-effect) concept for how that differs from spend accrual.
 
 Workspace quotas each have a subject, a limit, a reset window, an optional name, and an enabled flag. Subject identity is fixed at create time. Create is insert-only for each subject identity and window pair. Disabled quotas remain listed but are not enforced. Organization and tenant contexts instead use shared usage allowances; see [Set an organization or tenant usage allowance](#set-an-organization-or-tenant-usage-allowance).
 
@@ -26,7 +26,7 @@ The typical workflow is:
 Before you begin:
 
 - Authenticate to Dome and select a workspace
-- Have the subject already configured (agent, model, pool, gateway, or a subject verified via [Delegated agents](/build/agents/delegated) as needed)
+- Have the subject already configured (agent, model, pool, gateway, or a subject verified via [Delegated agents](/docs/build/agents/delegated) as needed)
 - Use a plan that allows cost quotas for the workspace. Cost quotas are included on the **Pro** plan. Free workspaces ship with a create limit of zero.
 
 ### Permissions
@@ -40,7 +40,7 @@ Quota operations require platform permissions. Each operation restates its permi
 
 ## Set a Quota
 
-Create a cap for a workspace, agent, act-as subject, pool, model, gateway (`gateway`), tool, or tool connection. Subject identity cannot change after create. Pass `--disabled` / `disabled` to create a quota that is stored but not enforced until you enable it. Windows are `daily` (UTC midnight) or `monthly` (UTC month start, default `monthly`). Exhaustion behavior and event names are on the [Quotas](/reference/controls/quotas) reference.
+Create a cap for a workspace, agent, act-as subject, pool, model, gateway (`gateway`), tool, or tool connection. Subject identity cannot change after create. Pass `--disabled` / `disabled` to create a quota that is stored but not enforced until you enable it. Windows are `daily` (UTC midnight) or `monthly` (UTC month start, default `monthly`). Exhaustion behavior and event names are on the [Quotas](/docs/reference/controls/quotas) reference.
 
 <Callout icon="key">Requires `gateways.manage`.</Callout>
 
@@ -194,7 +194,7 @@ dome quotas set \
   --window monthly
 ```
 
-An exhausted quota returns `429` before Dome contacts the called agent. Pair an A2A quota with `agent:discover` and `agent:call` rules; quotas bound permitted traffic but do not grant access. See [Connect agents over A2A](/connect/a2a) for the complete control flow.
+An exhausted quota returns `429` before Dome contacts the called agent. Pair an A2A quota with `agent:discover` and `agent:call` rules; quotas bound permitted traffic but do not grant access. See [Connect agents over A2A](/docs/connect/a2a) for the complete control flow.
 
 ## Limit one managed agent's run
 
@@ -229,7 +229,7 @@ For organization and tenant allowances, `all` defaults to `dome_usd`, `llm` defa
 
 ### Set an Act-As Quota
 
-Create a quota for one verified end-user subject. The quota applies only when [Delegated agents](/build/agents/delegated) verification has confirmed that subject on the call.
+Create a quota for one verified end-user subject. The quota applies only when [Delegated agents](/docs/build/agents/delegated) verification has confirmed that subject on the call.
 
 ```bash
 dome quotas set \
@@ -443,8 +443,8 @@ Remove deletes the quota definition. Disable the quota instead when you need to 
 
 ## Next steps
 
-- [Quotas](/concepts/controls/quotas) concept for how spend caps work
-- [Quotas](/reference/controls/quotas) reference for subjects, windows, and event names
-- [Pools](/connect/pools) for routing strategies and failover
-- [Delegated agents](/build/agents/delegated) so Act-As quotas match live verified subjects
-- [Models](/connect/models) for the models and pools a quota can target
+- [Quotas](/docs/concepts/controls/quotas) concept for how spend caps work
+- [Quotas](/docs/reference/controls/quotas) reference for subjects, windows, and event names
+- [Pools](/docs/connect/pools) for routing strategies and failover
+- [Delegated agents](/docs/build/agents/delegated) so Act-As quotas match live verified subjects
+- [Models](/docs/connect/models) for the models and pools a quota can target

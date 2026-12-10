@@ -40,13 +40,13 @@ forbid(
 
 ### Escalations
 
-An `escalate` policy can route a matching authorization decision through an [escalation](/concepts/controls/escalations). A pending judgment stops the request. After a reviewer resolves it, the caller retries the request and the workflow’s terminal allow or deny outcome applies.
+An `escalate` policy can route a matching authorization decision through an [escalation](/docs/concepts/controls/escalations). A pending judgment stops the request. After a reviewer resolves it, the caller retries the request and the workflow’s terminal allow or deny outcome applies.
 
-Use an escalation for an individual request that requires review. Use `permit` and `forbid` rules when the decision should remain entirely deterministic. Configure the workflow and reviewers on [escalations](/govern/escalations).
+Use an escalation for an individual request that requires review. Use `permit` and `forbid` rules when the decision should remain entirely deterministic. Configure the workflow and reviewers on [escalations](/docs/govern/escalations).
 
 ## Effective policy
 
-The effective policy is the merged set of all active rule bundles across the [scope hierarchy](/concepts/platform/scopes). Assembly works as follows:
+The effective policy is the merged set of all active rule bundles across the [scope hierarchy](/docs/concepts/platform/scopes). Assembly works as follows:
 
 1. Fetch the active bundle at each scope: organization, tenant, workspace, agent.
 2. Merge Cedar files with scope-prefixed filenames (`org/rules.cedar`, `workspace/rules.cedar`) to prevent name collisions.
@@ -73,14 +73,14 @@ The authorization model is fail-closed at every level:
 - **Stale policy:** denied (hosted gateway only, per-workspace freshness window).
 - **No policy loaded:** denied.
 
-Cedar itself has no permissive or audit-only mode. Use [simulation](/govern/rules/simulate) to test rule changes before deploying.
+Cedar itself has no permissive or audit-only mode. Use [simulation](/docs/govern/rules/simulate) to test rule changes before deploying.
 
 ## Next steps
 
 With that Cedar evaluation model in mind, continue with:
 
-- [rules](/concepts/controls/rules) concept for bundles, scopes, and effective rules
-- [rules](/reference/controls/rules) reference for entity, action, and attribute catalogs
-- [Authorize access](/govern/rules) to write, validate, simulate, and apply rules
-- [Permissions](/concepts/platform/permissions) concept for platform RBAC (separate from Cedar)
-- [Scopes](/concepts/platform/scopes) concept for the hierarchy that feeds effective policy
+- [rules](/docs/concepts/controls/rules) concept for bundles, scopes, and effective rules
+- [rules](/docs/reference/controls/rules) reference for entity, action, and attribute catalogs
+- [Authorize access](/docs/govern/rules) to write, validate, simulate, and apply rules
+- [Permissions](/docs/concepts/platform/permissions) concept for platform RBAC (separate from Cedar)
+- [Scopes](/docs/concepts/platform/scopes) concept for the hierarchy that feeds effective policy

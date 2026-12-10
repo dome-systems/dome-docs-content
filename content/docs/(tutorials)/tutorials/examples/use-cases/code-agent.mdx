@@ -21,10 +21,10 @@ Governance treats every execution as a first-class, authorizable event. The gate
 
 | Threat | Dome Capability | How It Helps |
 |--------|----------------|--------------|
-| Arbitrary code execution | [Register](/build/agents/external#register-agent) with allowed tools, [Authorize](/govern/rules) | Allow only the code-execution tool, so no other tool is reachable |
-| Data exfiltration via output | [Guards](/govern/guards) | Classify output fields containing paths and credentials, redact before returning to the agent |
-| Resource exhaustion | [Register](/build/agents/external#register-agent) with allowed tools, [Pass identity for delegated agents](/develop#pass-identity-for-delegated-agents) | Enforce tool-level authorization so the agent cannot invoke resource-intensive tools |
-| Unauthorized system access | [Authorize](/govern/rules), [Stream Live Events](/operate/observe) | Forbid access to production and database tools, audit every tool call for anomaly detection |
+| Arbitrary code execution | [Register](/docs/build/agents/external#register-agent) with allowed tools, [Authorize](/docs/govern/rules) | Allow only the code-execution tool, so no other tool is reachable |
+| Data exfiltration via output | [Guards](/docs/govern/guards) | Classify output fields containing paths and credentials, redact before returning to the agent |
+| Resource exhaustion | [Register](/docs/build/agents/external#register-agent) with allowed tools, [Pass identity for delegated agents](/docs/develop#pass-identity-for-delegated-agents) | Enforce tool-level authorization so the agent cannot invoke resource-intensive tools |
+| Unauthorized system access | [Authorize](/docs/govern/rules), [Stream Live Events](/docs/operate/observe) | Forbid access to production and database tools, audit every tool call for anomaly detection |
 
 ## Implementation
 
@@ -52,7 +52,7 @@ Governance treats every execution as a first-class, authorizable event. The gate
       --gateway Default
     ```
 
-    `--gateway` makes the connection reachable through a [Gateway](/build/gateways); the agent also needs a [grant](/build/gateways#manage-agent-access) to that gateway.
+    `--gateway` makes the connection reachable through a [Gateway](/docs/build/gateways); the agent also needs a [grant](/docs/build/gateways#manage-agent-access) to that gateway.
   </Step>
   <Step title="Define Cedar authorization rules">
     Write rules that permit the agent to call only code-execution tools and forbid access to production infrastructure:
@@ -126,7 +126,7 @@ forbid(
 
 ## Next steps
 
-- [Authorize Access](/govern/rules) to write and deploy Cedar
-- [Tools](/connect/tools) to attach code-execution environments and catalogs
+- [Authorize Access](/docs/govern/rules) to write and deploy Cedar
+- [Tools](/docs/connect/tools) to attach code-execution environments and catalogs
 - [Multi-Adapter Tools Agent](/tutorials/examples/use-cases/tools-agent) for multiple tool adapters
-- [Develop](/develop) to authenticate and route runtime traffic
+- [Develop](/docs/develop) to authenticate and route runtime traffic

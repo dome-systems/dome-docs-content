@@ -6,7 +6,7 @@ description: Show LLM token usage and estimated cost for the active workspace
 `dome usage` prints LLM token consumption and a per-class cost estimate for the active workspace. Use it to spot-check spend, build budget alerts in scripts, or confirm token attribution matches what the dashboard and `dome_usage` MCP tool show.
 
 <Callout type="info">
-The estimated cost is a blended cross-model rate intended for trend-watching, not a billable figure. Refer to [Token Usage and Cost](/operate/observe#token-usage-and-cost) for the full token-class breakdown and pricing model.
+The estimated cost is a blended cross-model rate intended for trend-watching, not a billable figure. Refer to [Token Usage and Cost](/docs/operate/observe#token-usage-and-cost) for the full token-class breakdown and pricing model.
 </Callout>
 
 ## Usage
@@ -67,4 +67,4 @@ cost=$(dome usage --json | jq '.estimated_cost_usd')
 awk "BEGIN { exit !($cost > 10) }" && echo "over budget" >&2
 ```
 
-For per-agent, per-key, per-identity, or per-model attribution, see the [REST query surface](/operate/observe#token-usage-and-cost) — the dashboard and the [`dome_usage`](/docs/reference/mcp/audit#audit-usage) MCP tool consume the same endpoints.
+For per-agent, per-key, per-identity, or per-model attribution, see the [REST query surface](/docs/operate/observe#token-usage-and-cost) — the dashboard and the [`dome_usage`](/docs/reference/mcp/audit#audit-usage) MCP tool consume the same endpoints.

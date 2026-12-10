@@ -117,7 +117,7 @@ dome guards filters create system-prompt-protection \
   --block-message "I can't provide those instructions."
 ```
 
-The default echo threshold is 200 characters. A filter update replaces the complete matcher configuration, so pass every matcher you want to retain. A prompt-signature update preserves the existing signature. `--block-message` is a filter setting rather than a versioned configuration, and pass `--clear-block-message` to remove it. Refer to [Guards](/govern/guards#protect-a-system-prompt) and the [MCP reference](/reference/mcp/guards#create-filter) for the equivalent operations.
+The default echo threshold is 200 characters. A filter update replaces the complete matcher configuration, so pass every matcher you want to retain. A prompt-signature update preserves the existing signature. `--block-message` is a filter setting rather than a versioned configuration, and pass `--clear-block-message` to remove it. Refer to [Guards](/docs/govern/guards#protect-a-system-prompt) and the [MCP reference](/docs/reference/mcp/guards#create-filter) for the equivalent operations.
 
 #### JSON Filter config example
 
@@ -213,7 +213,7 @@ dome models guards filters set claude-prod --direction request --filters ""
 | `--direction` | string | Yes | `response` (completions the agent receives) or `request` (the outbound prompt) |
 | `--filters` | comma-separated list | Yes | Ordered filter names or UUIDs; empty clears the chain |
 
-`request` runs before dispatch to the upstream provider — a match can redact the prompt or block the call. `response` runs on the streamed completion; multi-chunk patterns are inspected inside the [LLM outbound filter window](/govern/guards#configure-the-streaming-window).
+`request` runs before dispatch to the upstream provider — a match can redact the prompt or block the call. `response` runs on the streamed completion; multi-chunk patterns are inspected inside the [LLM outbound filter window](/docs/govern/guards#configure-the-streaming-window).
 
 ## Tool Filter assignments
 

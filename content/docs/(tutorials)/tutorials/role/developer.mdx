@@ -63,14 +63,14 @@ To do this, you will:
 
 For this tutorial, you will need:
 
-- The [Dome CLI](/install) installed and authenticated (`dome auth login`, then `dome auth status`)
-- A tenant `admin` role (or an org `owner` / `admin` via cascade) to create the workspace, plus permission to deploy rules. Refer to [Permissions](/concepts/platform/permissions).
+- The [Dome CLI](/docs/install) installed and authenticated (`dome auth login`, then `dome auth status`)
+- A tenant `admin` role (or an org `owner` / `admin` via cascade) to create the workspace, plus permission to deploy rules. Refer to [Permissions](/docs/concepts/platform/permissions).
 
 > This tutorial runs entirely in a workspace. In a production workspace, attaching backends is typically an [operator](/tutorials/role/operator) action and deploying rules a [security](/tutorials/role/security) action. A developer still needs enough Connect and Govern context to integrate and debug.
 
 ## Create a workspace
 
-A [workspace](/concepts/platform/scopes) is a dedicated workspace with the same capabilities as production. Provision one for this role track:
+A [workspace](/docs/concepts/platform/scopes) is a dedicated workspace with the same capabilities as production. Provision one for this role track:
 
 ```bash
 dome workspaces create --name studio-role-developer
@@ -87,7 +87,7 @@ Confirm the workspace reads `studio-role-developer` before continuing.
 
 ## Register an agent
 
-An [agent](/concepts/agents/identity) is the workload identity every governed call is attributed to. Register one, then mint a credential the gateway will accept as `Authorization: Bearer`:
+An [agent](/docs/concepts/agents/identity) is the workload identity every governed call is attributed to. Register one, then mint a credential the gateway will accept as `Authorization: Bearer`:
 
 ```bash
 dome agents register --name role-dev-agent --if-not-exists
@@ -98,7 +98,7 @@ Save the `Token: dome_…` value once into a gitignored `.env`. Tokens are shown
 
 ## Attach tools and grant access
 
-A [tool](/connect/tools) is a backend the gateway calls on the agent's behalf. The agent never sees its URL. Register the public demo HR server and attach it to Default:
+A [tool](/docs/connect/tools) is a backend the gateway calls on the agent's behalf. The agent never sees its URL. Register the public demo HR server and attach it to Default:
 
 ```bash
 dome tools add \

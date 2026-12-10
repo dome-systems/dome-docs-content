@@ -56,8 +56,8 @@ To do this, you will:
 
 For this tutorial, you will need:
 
-- The [Dome CLI](/install) installed and authenticated
-- A tenant `admin` role (or an org `owner` / `admin` via cascade) to create the workspace and manage workspace members. Refer to [Permissions](/concepts/platform/permissions).
+- The [Dome CLI](/docs/install) installed and authenticated
+- A tenant `admin` role (or an org `owner` / `admin` via cascade) to create the workspace and manage workspace members. Refer to [Permissions](/docs/concepts/platform/permissions).
 
 > This tutorial stays in the Manage lane. For backends and gateways refer to [Operator](/tutorials/role/operator). For Cedar and day-to-day audit investigation refer to [Security](/tutorials/role/security).
 
@@ -79,7 +79,7 @@ List who is already on the workspace:
 dome workspaces members list
 ```
 
-Each member holds one workspace role: `admin`, `operator`, `security`, or `viewer` (refer to [Permissions](/concepts/platform/permissions) concept). Assign a role only when you have a real teammate email that already exists in your org:
+Each member holds one workspace role: `admin`, `operator`, `security`, or `viewer` (refer to [Permissions](/docs/concepts/platform/permissions) concept). Assign a role only when you have a real teammate email that already exists in your org:
 
 ```bash
 dome workspaces members set --user teammate@example.com --role operator
@@ -128,4 +128,4 @@ You learned how to inspect membership, check gateway health, and export an audit
 
 - [Operator](/tutorials/role/operator) to attach backends and expose gateways
 - [Security](/tutorials/role/security) for rules, filters, and evidence packages
-- [Permissions](/concepts/platform/permissions) concept for the full role-to-capability map
+- [Permissions](/docs/concepts/platform/permissions) concept for the full role-to-capability map

@@ -35,17 +35,17 @@ then [try it in Studio](https://developer.domesystems.ai/panel/patterns/chat?tem
 Templates support both consuming a reviewed release and publishing one for
 others to use:
 
-- [Deploy agent with template](/develop/templates/run) — sign in, inspect and
+- [Deploy agent with template](/docs/develop/templates/run) — sign in, inspect and
   pull an immutable release, generate Terraform, then provision it with the
   Templates CLI.
-- [Publish template](/develop/templates/publish) — author a template release,
+- [Publish template](/docs/develop/templates/publish) — author a template release,
   manage namespace publishers, and deprecate a bad version.
 
 ## Install and prerequisites
 
 Use `npx @domesystems/templates` with Node.js 20 or later. `auth`, `view`,
 `pull`, and `generate` do not require the Dome CLI. Install the [Dome
-CLI](/install) before using `templates up`. Install Docker Compose only when
+CLI](/docs/install) before using `templates up`. Install Docker Compose only when
 you use `templates up` to start an external agent runtime locally.
 
 ```bash title="Confirm the Templates CLI is available"
@@ -57,9 +57,9 @@ npx @domesystems/templates --help
 Use these guides when you need the exact commands or want to browse available
 releases:
 
-- [Deploy agent with template](/develop/templates/run#command-reference) for
+- [Deploy agent with template](/docs/develop/templates/run#command-reference) for
   the consumer CLI command reference
-- [Publish template](/develop/templates/publish#command-reference) for
+- [Publish template](/docs/develop/templates/publish#command-reference) for
   publisher and lifecycle commands
 - [Dome CLI reference](/docs/cli) for the CLI used by `templates up`
 - [Templates Library](https://developer.domesystems.ai/templates) to browse official

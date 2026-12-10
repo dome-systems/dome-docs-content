@@ -6,13 +6,13 @@ description: Pull, configure, and deploy a published Dome agent template.
 Deploy a governed agent from a published Templates Registry release. The
 Templates CLI lets you inspect an immutable release, generate local Terraform,
 provision Dome, and—when applicable—run its external agent runtime. To create
-or maintain a release, see [Publish template](/develop/templates/publish).
+or maintain a release, see [Publish template](/docs/develop/templates/publish).
 
 ## Before you begin
 
 The examples use `npx`, so a global Templates CLI installation is not required.
 `auth`, `view`, `pull`, and `generate` need Node.js 20 or later and network
-access. Install the [Dome CLI](/install) before using `up`; install Docker with
+access. Install the [Dome CLI](/docs/install) before using `up`; install Docker with
 the Compose plugin only when `up` will start an external agent runtime.
 
 ```bash title="Confirm the CLI is available"

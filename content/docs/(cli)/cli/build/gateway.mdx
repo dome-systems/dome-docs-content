@@ -3,7 +3,7 @@ title: dome gateways
 description: Manage gateways, their members, and agent access grants
 ---
 
-`dome gateways` manages workspace-scoped groupings of callable resources — MCP tool connections, LLM pools, and direct LLM model connections — plus the agent access grants that govern each grouping. Refer to [Gateways](/build/gateways) for the concept model.
+`dome gateways` manages workspace-scoped groupings of callable resources — MCP tool connections, LLM pools, and direct LLM model connections — plus the agent access grants that govern each grouping. Refer to [Gateways](/docs/build/gateways) for the concept model.
 
 Resource-side mirrors live under [`dome tools gateways`](/docs/cli/connect/tools#gateway-membership) and [`dome models pool gateways`](/docs/cli/connect/models#gateway-membership) (each with `list`, `add`, `remove`). Attach at create time with `--gateway` on `dome tools add`, `dome models add`, and `dome models pool create`.
 
@@ -44,7 +44,7 @@ dome gateways list
 
 List gateways in the active workspace: name, default marker, ID, state, and canonical endpoint path (`/gateways/<id>`). Alias: `ls`.
 
-The endpoint column shows one path per gateway — the single URL every client points at. The Dome SDK and Anthropic clients use it as-is; MCP clients append `/mcp`; OpenAI-compatible clients append `/v1`. Refer to [Endpoint shape](/build/gateways#build-the-runtime-endpoint).
+The endpoint column shows one path per gateway — the single URL every client points at. The Dome SDK and Anthropic clients use it as-is; MCP clients append `/mcp`; OpenAI-compatible clients append `/v1`. Refer to [Endpoint shape](/docs/build/gateways#build-the-runtime-endpoint).
 
 ### Get gateway
 
@@ -201,7 +201,7 @@ dome gateways routers add
 
 Assign a deployed router to a gateway. The router selects a model or pool only for requests received through that gateway; the selected destination must still be a gateway member and pass normal authorization. Use `--help` with your installed CLI for the required router and gateway identifiers.
 
-Refer to [Gateway routing](/build/gateways/routing) for deployment, migration from pool routing, and audit behavior.
+Refer to [Gateway routing](/docs/build/gateways/routing) for deployment, migration from pool routing, and audit behavior.
 
 ## Access
 

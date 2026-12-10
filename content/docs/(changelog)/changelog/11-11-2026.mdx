@@ -6,7 +6,7 @@ date: '2026-11-11'
 
 ## Per-user tools and OAuth sign-in
 
-- Let people see a [per-user connection's published tools](/connect/tools) before connecting their own account. Calling one shows the standard MCP sign-in prompt instead of failing as unauthorized.
+- Let people see a [per-user connection's published tools](/docs/connect/tools) before connecting their own account. Calling one shows the standard MCP sign-in prompt instead of failing as unauthorized.
 - Choose which of a per-user tool's tools people are offered, with [`dome tools catalog publish`](/docs/cli/connect/tools) in CLI v1.8.0. New tools wait as Not published unless auto-publish is on.
 - Per-user tools whose sign-in stops working now give the agent a reconnect link instead of an error, and short-lived tokens no longer cause failures around each refresh.
 - Per-user connections now open a separate upstream session for each person with their own credential, and Dome sign-in no longer stops on the approval page.
@@ -18,7 +18,7 @@ date: '2026-11-11'
 
 ## Managed agents, act-as, and escalations
 
-- Cap managed-agent runs queued per day or month on a workspace, managed agent, or trigger, from [run quotas](/govern/quotas) or `dome quotas set --dimension run`. Preview on all plans.
+- Cap managed-agent runs queued per day or month on a workspace, managed agent, or trigger, from [run quotas](/docs/govern/quotas) or `dome quotas set --dimension run`. Preview on all plans.
 - See why a run was refused: Run now names the quota and reset time, webhooks answer 429 with Retry-After, and skipped schedules show Run quota reached. Preview on all plans.
 - Run managed agents for up to 24 hours with `--max-run-duration 24h`. Your plan sets concurrent runs (Pro 10, Team 100, Enterprise 500); extra runs wait. Preview on all plans.
 - New agents now start with act-as off and refuse the `X-Dome-Act-As` header until you choose None, OIDC, or HMAC on the Security tab. Existing agents are unchanged.
@@ -28,7 +28,7 @@ date: '2026-11-11'
 
 ## Gateways, models, and MCP
 
-- [MCP clients](/manage/mcp) now see the read-only and destructive hints upstream MCP servers publish on tools reached through a Gateway.
+- [MCP clients](/docs/manage/mcp) now see the read-only and destructive hints upstream MCP servers publish on tools reached through a Gateway.
 - MCP clients no longer treat `dome_agents_list`, `dome_agents_get`, or `dome_rules_get_active` on the Dome MCP server as destructive.
 - The tool picker no longer lists MCP servers deprecated in the MCP Registry. Existing connections to them keep working.
 - Choose Claude Fable 5.2 from Anthropic and Gemini 4 Carbon from Google in the model picker, with list prices in Dome's rate book.

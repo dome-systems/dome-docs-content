@@ -7,7 +7,7 @@ import { platformApiKey } from '@/snippets/glossary';
 
 <p>{platformApiKey}</p>
 
-Refer to [Access](/manage/access) for platform API keys and permissions. Refer to [Environments](/manage/environments) for tenants. Refer to [Settings](/manage/settings) for workspace configuration.
+Refer to [Access](/docs/manage/access) for platform API keys and permissions. Refer to [Environments](/docs/manage/environments) for tenants. Refer to [Settings](/docs/manage/settings) for workspace configuration.
 
 These tools require an active context. `dome_status_get`, `dome_config_get`, and `dome_platform_keys_available_permissions` are visible to any role; the API key tools require `apikeys.manage` at the active scope; and the tenant tools require the org-level `tenants.manage` permission.
 
@@ -189,7 +189,7 @@ Create a new tenant under your active organization. The caller becomes the initi
 }
 ```
 
-Unknown `join_policy` values return `InvalidArgument`. See [Join policies](/manage/environments#join-policies).
+Unknown `join_policy` values return `InvalidArgument`. See [Join policies](/docs/manage/environments#join-policies).
 
 If no active org context is set, the tool returns `No active org context. Use dome_context_use first.`
 
@@ -246,6 +246,6 @@ Read or change whether members can sign in to the hosted Dome MCP server for an 
 
 Members, keys, and workspace defaults have how-tos under Manage:
 
-- [Manage Access](/manage/access)
-- [Configure Platform](/manage/settings)
-- [Permissions](/concepts/platform/permissions) concept
+- [Manage Access](/docs/manage/access)
+- [Configure Platform](/docs/manage/settings)
+- [Permissions](/docs/concepts/platform/permissions) concept

@@ -7,7 +7,7 @@ import { modelConnection } from '@/snippets/glossary';
 
 <p>{modelConnection}</p>
 
-Refer to [Models](/connect/models) for how to connect providers, use public OAuth clients, recover dynamically registered OAuth clients, and publish governed endpoints. Group models into [Pools](/docs/reference/mcp/pools) for routing and failover. Cap spend with [Quotas](/docs/reference/mcp/quotas). Connection, OAuth, pool, and quota tools require workspace context. Rate-card tools are organization-scoped (or authenticated-only for Dome's book and suggestions).
+Refer to [Models](/docs/connect/models) for how to connect providers, use public OAuth clients, recover dynamically registered OAuth clients, and publish governed endpoints. Group models into [Pools](/docs/reference/mcp/pools) for routing and failover. Cap spend with [Quotas](/docs/reference/mcp/quotas). Connection, OAuth, pool, and quota tools require workspace context. Rate-card tools are organization-scoped (or authenticated-only for Dome's book and suggestions).
 
 ## Models
 
@@ -67,7 +67,7 @@ Add an LLM model connection.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `name` | string | Yes | Connection name (unique within workspace) |
-| `provider` | string | Yes | `openai`, `anthropic`, `google`, `bedrock`, `azure_openai`, `mistral`, `groq`, `together`, `fireworks`, `deepseek`, `xai`, `perplexity`, `cohere`, `openrouter`, `cerebras`, `nvidia`, `deepinfra`, `sambanova`, `ai21`, `moonshot`, `zai`, `meta`, `xiaomi`, `minimax`, `tencent`, `bytedance`, `baseten`, `wafer`, `alibaba`, `databricks`, `openai_compatible`, `custom`. Refer to [Supported providers](/reference/resources/models#providers) reference. |
+| `provider` | string | Yes | `openai`, `anthropic`, `google`, `bedrock`, `azure_openai`, `mistral`, `groq`, `together`, `fireworks`, `deepseek`, `xai`, `perplexity`, `cohere`, `openrouter`, `cerebras`, `nvidia`, `deepinfra`, `sambanova`, `ai21`, `moonshot`, `zai`, `meta`, `xiaomi`, `minimax`, `tencent`, `bytedance`, `baseten`, `wafer`, `alibaba`, `databricks`, `openai_compatible`, `custom`. Refer to [Supported providers](/docs/reference/resources/models#providers) reference. |
 | `provider_config` | object | No | Provider-specific config. Common keys: `model`, `endpoint` (omit `endpoint` for hosted providers to use the registry's default base URL) |
 | `auth_method` | string | No | `none`, `api-key`, `oauth` (default: `api-key`) |
 | `credential_type` | string | No | `none`, `shared`, `per-user` (default: `shared`) |
@@ -75,11 +75,11 @@ Add an LLM model connection.
 | `oauth` | object | No | OAuth client configuration when `auth_method=oauth` |
 | `secret_values` | object | No | Advanced: per-connection credential bundle for custom secret-source headers |
 | `attributes` | object | No | Cedar attributes used by authorization rules |
-| `gateways` | array | No | [Gateway](/build/gateways) names to attach the model to directly at create time. Without it the model is unreachable until attached (`dome_gateways_model_add`). |
+| `gateways` | array | No | [Gateway](/docs/build/gateways) names to attach the model to directly at create time. Without it the model is unreachable until attached (`dome_gateways_model_add`). |
 
 <Callout icon="key">Requires `gateways.manage`.</Callout>
 
-For OAuth connections, the `oauth` object uses the same fields as [Tools OAuth](/reference/mcp/tools#dome_tools_add). Set `token_endpoint_auth_method` to `none` for a public client that sends its client ID without a client secret.
+For OAuth connections, the `oauth` object uses the same fields as [Tools OAuth](/docs/reference/mcp/tools#dome_tools_add). Set `token_endpoint_auth_method` to `none` for a public client that sends its client ID without a client secret.
 
 ```json title="Add an Anthropic model"
 {
@@ -383,5 +383,5 @@ Remove the organization's rate for a model match by **closing** its open era. Re
 
 - [Pools](/docs/reference/mcp/pools) to route and fail over across model connections
 - [Quotas](/docs/reference/mcp/quotas) to cap USD spend
-- [Models](/connect/models) how-to for the full workflow
+- [Models](/docs/connect/models) how-to for the full workflow
 - [`dome models rates`](/docs/cli/connect/models#model-rates) CLI for the same rate-card surface

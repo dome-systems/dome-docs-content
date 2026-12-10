@@ -9,7 +9,7 @@ import { resource } from '@/snippets/glossary';
 
 ## High-level overview
 
-A resource is a workspace record for something callable. Dome stores how to reach it, how to authenticate outbound, and how it participates in gateways and rules. The agent never holds the upstream credential. Membership on a [Gateway](/concepts/gateways) makes the resource addressable. [Rules](/concepts/controls/rules) decide whether a specific call is allowed.
+A resource is a workspace record for something callable. Dome stores how to reach it, how to authenticate outbound, and how it participates in gateways and rules. The agent never holds the upstream credential. Membership on a [Gateway](/docs/concepts/gateways) makes the resource addressable. [Rules](/docs/concepts/controls/rules) decide whether a specific call is allowed.
 
 Dome supports three resource types:
 
@@ -29,7 +29,7 @@ Resources are the callable side of Connect. Gateways package which ones an agent
 
 ### Reachability vs authorization
 
-A resource can exist without being callable. Until it is a member of a gateway an agent may use, it stays **Unreachable**. Membership and access grants package reachability. Rules, guards, and quotas still decide what happens after the call is admitted. Refer to [Gateways](/concepts/gateways) concept.
+A resource can exist without being callable. Until it is a member of a gateway an agent may use, it stays **Unreachable**. Membership and access grants package reachability. Rules, guards, and quotas still decide what happens after the call is admitted. Refer to [Gateways](/docs/concepts/gateways) concept.
 
 ### Tools vs models
 
@@ -37,15 +37,15 @@ Tools act on the world through MCP (and related protocols). Models produce compl
 
 ### Direct models vs pools
 
-Agents can name a model connection directly or name a pool. Prefer a pool when the client should stay stable while you swap providers, weight traffic, or fail over. Prefer a direct connection when one endpoint should always serve that name. Details are on the [Models](/concepts/resources/models) concept and [Pools](/concepts/resources/model-pools) concept.
+Agents can name a model connection directly or name a pool. Prefer a pool when the client should stay stable while you swap providers, weight traffic, or fail over. Prefer a direct connection when one endpoint should always serve that name. Details are on the [Models](/docs/concepts/resources/models) concept and [Pools](/docs/concepts/resources/model-pools) concept.
 
 ## Next steps
 
 With that resources model in mind, continue with:
 
-- [Architecture](/concepts/architecture#resources) concept for where resources sit among components
-- [Tools](/concepts/resources/tools) concept for MCP connections, credentials, and catalogs
-- [Models](/concepts/resources/models) concept for provider connections and attributes
-- [Pools](/concepts/resources/model-pools) concept for routing, failover, and resolution
-- [Gateways](/concepts/gateways) concept for membership and reachability
-- [Tools](/connect/tools), [Models](/connect/models), and [Pools](/connect/pools) to configure them
+- [Architecture](/docs/concepts/architecture#resources) concept for where resources sit among components
+- [Tools](/docs/concepts/resources/tools) concept for MCP connections, credentials, and catalogs
+- [Models](/docs/concepts/resources/models) concept for provider connections and attributes
+- [Pools](/docs/concepts/resources/model-pools) concept for routing, failover, and resolution
+- [Gateways](/docs/concepts/gateways) concept for membership and reachability
+- [Tools](/docs/connect/tools), [Models](/docs/connect/models), and [Pools](/docs/connect/pools) to configure them

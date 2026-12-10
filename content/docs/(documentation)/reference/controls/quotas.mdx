@@ -6,7 +6,7 @@ description: 'quota subjects, windows, model quota options, and related audit ev
 
 This page lists subject types and exhaustion behavior, reset windows, model quota options, and audit event names.
 
-For how spend caps work, see the [Quotas](/concepts/controls/quotas) concept. To create and manage quotas, see [Set Usage Limits](/govern/quotas).
+For how spend caps work, see the [Quotas](/docs/concepts/controls/quotas) concept. To create and manage quotas, see [Set Usage Limits](/docs/govern/quotas).
 
 ## Subjects
 
@@ -34,7 +34,7 @@ Run quotas are different from gateway-enforced traffic quotas. They use `dimensi
 
 At an organization or tenant context, quotas are **usage allowances**, rather than a budget for one resource. An allowance caps all governed traffic, LLM traffic, or tool traffic at that scope for a daily or monthly window. It applies to the scope itself; it does not take an agent, model, pool, or gateway subject.
 
-Use allowances when a shared organization- or tenant-level traffic budget is the policy you need. Refer to [Set usage limits](/govern/quotas#set-an-organization-or-tenant-usage-allowance) for the CLI workflow.
+Use allowances when a shared organization- or tenant-level traffic budget is the policy you need. Refer to [Set usage limits](/docs/govern/quotas#set-an-organization-or-tenant-usage-allowance) for the CLI workflow.
 
 ## Windows
 
@@ -56,7 +56,7 @@ Run quotas cap queued work rather than model usage. Set one for a workspace, man
 
 An admitted run counts when it is queued, including one later withdrawn before it starts. A scheduled occurrence refused for a full quota is recorded as cancelled with `quota_exceeded`; a signed webhook receives HTTP `429`; and a manual run or trigger fire reports the refusal and reset time.
 
-Refer to [Set usage limits](/govern/quotas#limit-managed-agent-runs) for the CLI, MCP, and API workflow.
+Refer to [Set usage limits](/docs/govern/quotas#limit-managed-agent-runs) for the CLI, MCP, and API workflow.
 
 ## Reported usage and write-offs
 
@@ -81,7 +81,7 @@ A model quota can be global, limited to one pool, or per-caller:
 | Within one pool | Only dispatches from that pool |
 | Per-caller | Separate counter for each agent and verified end user |
 
-Exhausted within-pool model quotas spill to another eligible pool member when one remains. Direct exhausted model calls do not spill. Refer to [Quotas](/concepts/controls/quotas#exhaustion-reject-or-spill-inside-a-pool) concept.
+Exhausted within-pool model quotas spill to another eligible pool member when one remains. Direct exhausted model calls do not spill. Refer to [Quotas](/docs/concepts/controls/quotas#exhaustion-reject-or-spill-inside-a-pool) concept.
 
 ## Observability
 
@@ -97,8 +97,8 @@ Exhausted within-pool model quotas spill to another eligible pool member when on
 
 Create quotas from the how-to. Routing and Act-As subjects show up in pools and delegated agents:
 
-- [Quotas](/concepts/controls/quotas) concept for cumulative scopes, spillover, and passthrough
-- [Set Usage Limits](/govern/quotas) to create, update, list, and remove quotas
-- [Pools](/connect/pools) for routing strategies and failover
-- [Delegated agents](/build/agents/delegated) for Act-As subjects
-- [Event catalog](/reference/events/catalog) reference for the broader audit catalog
+- [Quotas](/docs/concepts/controls/quotas) concept for cumulative scopes, spillover, and passthrough
+- [Set Usage Limits](/docs/govern/quotas) to create, update, list, and remove quotas
+- [Pools](/docs/connect/pools) for routing strategies and failover
+- [Delegated agents](/docs/build/agents/delegated) for Act-As subjects
+- [Event catalog](/docs/reference/events/catalog) reference for the broader audit catalog

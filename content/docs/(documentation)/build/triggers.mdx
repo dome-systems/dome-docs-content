@@ -6,13 +6,13 @@ description: Start managed agents manually, on a schedule, or from signed webhoo
 
 Use triggers to decide when managed agents run. A trigger is a workspace resource that can start one or more managed agent runs on a schedule or from a signed webhook; an operator can also fire the trigger manually.
 
-Turning off an agent's **Manual runs** setting blocks only direct **Run now** actions. Schedules, signed webhooks, and manually fired triggers still start the agent. See [Control run behavior](/build/agents/managed#control-run-behavior).
+Turning off an agent's **Manual runs** setting blocks only direct **Run now** actions. Schedules, signed webhooks, and manually fired triggers still start the agent. See [Control run behavior](/docs/build/agents/managed#control-run-behavior).
 
 ## Requirements
 
 Before you begin:
 
-- Create a [managed agent](/build/agents/managed) and verify it before automating it. You can test with a manual run before disabling manual runs, or with a temporary trigger afterward.
+- Create a [managed agent](/docs/build/agents/managed) and verify it before automating it. You can test with a manual run before disabling manual runs, or with a temporary trigger afterward.
 - Authenticate the Dome CLI and select a workspace.
 
 Trigger operations require the `managedagents.manage` permission. Firing a trigger also requires `managedagents.invoke`.
@@ -92,7 +92,7 @@ Use `--catch-up once|all|skip` to control occurrences missed while the scheduler
 
 `--max-concurrent` limits concurrent runs across every target on the trigger. Runs over that limit remain pending until a slot is available.
 
-Use a [run quota](/govern/quotas#limit-managed-agent-runs) when you also need a fixed daily or monthly limit on how many runs the trigger queues. A run quota refuses a run before it enters the queue; it does not replace `--max-concurrent`.
+Use a [run quota](/docs/govern/quotas#limit-managed-agent-runs) when you also need a fixed daily or monthly limit on how many runs the trigger queues. A run quota refuses a run before it enters the queue; it does not replace `--max-concurrent`.
 
 ### Fan out trigger runs
 
@@ -391,5 +391,5 @@ A changed schedule, paused trigger, removed target, or suspended agent can cance
 
 ## Next steps
 
-- [Configure managed agents](/build/agents/managed) to change the worker that a trigger starts.
-- [Inspect audit events](/operate/audit) to investigate managed agent activity.
+- [Configure managed agents](/docs/build/agents/managed) to change the worker that a trigger starts.
+- [Inspect audit events](/docs/operate/audit) to investigate managed agent activity.

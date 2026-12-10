@@ -22,13 +22,13 @@ Both layers fail closed and record audit events. Apply each layer independently.
 
 ## How roles cascade
 
-RBAC roles are assigned at workspace, tenant, or organization scope. Higher-scope roles cascade their equivalent workspace permissions into every workspace below them. Refer to [Scopes](/concepts/platform/scopes) concept for the hierarchy.
+RBAC roles are assigned at workspace, tenant, or organization scope. Higher-scope roles cascade their equivalent workspace permissions into every workspace below them. Refer to [Scopes](/docs/concepts/platform/scopes) concept for the hierarchy.
 
 Workspace roles cover day-to-day work in one workspace (`admin`, `operator`, `security`, `developer`, `viewer`, plus reserved `impersonator`). Tenant roles add tenant-wide operations and can cascade a workspace role into every workspace in the tenant. Organization roles are the broadest standing grants and cascade into every tenant and workspace in the org.
 
-Use tenant or org roles when someone needs the same access everywhere below that scope. Use a workspace role when access should stay local. Exact permission IDs and role matrices are on the [Permissions](/reference/permissions) reference.
+Use tenant or org roles when someone needs the same access everywhere below that scope. Use a workspace role when access should stay local. Exact permission IDs and role matrices are on the [Permissions](/docs/reference/permissions) reference.
 
-Org `owner` and `admin` hold org-scoped `tenants.manage`, which also gates org-membership management (`ListOrgMembers`, `AssignOrgRole`, `RemoveOrgMember`), and org-scoped `audit.view`, which widens [audit reads across the organization](/operate/audit#query-events-across-an-organization). Only an owner may grant or remove the `owner` role. Removing the last owner returns `FailedPrecondition`.
+Org `owner` and `admin` hold org-scoped `tenants.manage`, which also gates org-membership management (`ListOrgMembers`, `AssignOrgRole`, `RemoveOrgMember`), and org-scoped `audit.view`, which widens [audit reads across the organization](/docs/operate/audit#query-events-across-an-organization). Only an owner may grant or remove the `owner` role. Removing the last owner returns `FailedPrecondition`.
 
 Organization billing and model-rate administration use separate permissions. `billing.manage` covers the organization's plan, seats, invoices, and payment methods. `modelrates.manage` covers the organization's upstream provider contract rates. Owners and admins hold both by default, but an org-scoped API key can be limited to one.
 
@@ -46,7 +46,7 @@ If the org has no verified domains yet, all workspace invitees default to `membe
 
 ## Agent authorization is separate
 
-Agent requests are authorized with Cedar on each governed call. Platform RBAC never substitutes for a Cedar `permit`. Refer to [Authorization Model](/concepts/architecture/authorization-model) concept for entities, permit/forbid semantics, and effective policy. Write and deploy rules on [Authorize Access](/govern/rules).
+Agent requests are authorized with Cedar on each governed call. Platform RBAC never substitutes for a Cedar `permit`. Refer to [Authorization Model](/docs/concepts/architecture/authorization-model) concept for entities, permit/forbid semantics, and effective policy. Write and deploy rules on [Authorize Access](/docs/govern/rules).
 
 ## How RBAC maps to surface visibility
 
@@ -62,8 +62,8 @@ After selecting a workspace context, only tools matching your role's permissions
 
 With that platform RBAC model in mind, continue with:
 
-- [Permissions](/reference/permissions) reference for role and permission catalogs
-- [Manage Access](/manage/access) to assign members and create platform keys
-- [Scopes](/concepts/platform/scopes) concept for the hierarchy
-- [Authorization Model](/concepts/architecture/authorization-model) concept for Cedar
-- [Authorize Access](/govern/rules) to write and deploy rules
+- [Permissions](/docs/reference/permissions) reference for role and permission catalogs
+- [Manage Access](/docs/manage/access) to assign members and create platform keys
+- [Scopes](/docs/concepts/platform/scopes) concept for the hierarchy
+- [Authorization Model](/docs/concepts/architecture/authorization-model) concept for Cedar
+- [Authorize Access](/docs/govern/rules) to write and deploy rules

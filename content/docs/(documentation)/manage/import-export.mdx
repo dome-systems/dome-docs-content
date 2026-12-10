@@ -26,7 +26,7 @@ The sections below explain scope boundaries, required permissions, export select
 Import / Export is available in every organization. Actions remain governed by the permissions listed below. Make sure you are working in the intended source or target scope.
 </Callout>
 
-This page describes configuration portability. To deliver audit records to a SIEM or object store, use [Export data](/manage/export) instead.
+This page describes configuration portability. To deliver audit records to a SIEM or object store, use [Export data](/docs/manage/export) instead.
 
 ## Choose the source and target scope
 
@@ -51,7 +51,7 @@ Compute and escalations are preview resources. Export omits a preview family wit
 
 ### Compute in exports
 
-Non-built-in [compute](/build/compute) exports as a `dome_compute` resource. Its provider settings are included, but provider credentials become sensitive variables with no exported value. Supply those variables during import.
+Non-built-in [compute](/docs/build/compute) exports as a `dome_compute` resource. Its provider settings are included, but provider credentials become sensitive variables with no exported value. Supply those variables during import.
 
 An exported managed agent keeps an external compute assignment. A managed agent on built-in Dome compute omits its compute assignment because that is the target workspace default. Include both compute and the managed agents that use it when you want to preserve the relationship.
 
@@ -225,9 +225,9 @@ Cancel a job only before it begins applying. Once application begins, wait for t
 - [Export CLI reference](/docs/cli/manage/export) to create reviewed configuration files
 - [MCP reference](/docs/reference/mcp/import-export) for agent-driven workflows
 - [API reference](/docs/api) for REST operations
-- [Audit event catalog](/reference/events/catalog#import-and-export-configuration) for export and import job activity
-- [Escalations](/govern/escalations) to configure the workflow exported as `dome_escalation`
-- [Webhooks](/operate/webhooks#route-external-escalation-decisions) when an imported workflow uses an external resolver
-- [Manage Access](/manage/access) to grant portability permissions
-- [Prepare Environments](/manage/environments) to organize promotion targets
-- [Settings](/manage/settings) to configure workspace defaults
+- [Audit event catalog](/docs/reference/events/catalog#import-and-export-configuration) for export and import job activity
+- [Escalations](/docs/govern/escalations) to configure the workflow exported as `dome_escalation`
+- [Webhooks](/docs/operate/webhooks#route-external-escalation-decisions) when an imported workflow uses an external resolver
+- [Manage Access](/docs/manage/access) to grant portability permissions
+- [Prepare Environments](/docs/manage/environments) to organize promotion targets
+- [Settings](/docs/manage/settings) to configure workspace defaults

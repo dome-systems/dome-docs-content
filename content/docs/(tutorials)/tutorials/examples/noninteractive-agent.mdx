@@ -52,9 +52,9 @@ To do this, you will:
 
 ## Tutorial scenario
 
-This tutorial uses [github-activity-report](https://github.com/dome-systems/examples/tree/main/github-activity-report), an agent that lists a developer's recent issues and pull requests, then asks a model to summarize them. You do not give it a GitHub token or a model key. The agent reaches both through a [Gateway](/build/gateways), so what it can do is decided by what you register in Dome. Even though GitHub publishes its whole catalog on the connection, including tools that merge pull requests and open issues, this agent can only access the `list_issues`, `search_pull_requests` calls due to the Dome rules you set.
+This tutorial uses [github-activity-report](https://github.com/dome-systems/examples/tree/main/github-activity-report), an agent that lists a developer's recent issues and pull requests, then asks a model to summarize them. You do not give it a GitHub token or a model key. The agent reaches both through a [Gateway](/docs/build/gateways), so what it can do is decided by what you register in Dome. Even though GitHub publishes its whole catalog on the connection, including tools that merge pull requests and open issues, this agent can only access the `list_issues`, `search_pull_requests` calls due to the Dome rules you set.
 
-The agent acts only as itself, which Dome calls **standing identity** and is the usual choice for work that is not a person's. Refer to [Identity patterns](/concepts/identity-patterns) for the full comparison.
+The agent acts only as itself, which Dome calls **standing identity** and is the usual choice for work that is not a person's. Refer to [Identity patterns](/docs/concepts/identity-patterns) for the full comparison.
 
 <Topology
   columns={["agents", "Admitted to", "What it exposes"]}
@@ -138,15 +138,15 @@ The agent acts only as itself, which Dome calls **standing identity** and is the
 
 You will need the following.
 
-- The Dome CLI. Refer to [Install](/install) for Homebrew and direct-download instructions.
-- A role that can manage gateway resources, agents, and rules. Refer to [Permissions](/concepts/platform/permissions) concept.
+- The Dome CLI. Refer to [Install](/docs/install) for Homebrew and direct-download instructions.
+- A role that can manage gateway resources, agents, and rules. Refer to [Permissions](/docs/concepts/platform/permissions) concept.
 - Python 3.12+, Node.js 22+, or Go 1.23+. Any one of the three is enough.
 - A [fine-grained GitHub token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token) with read access to Contents, Issues, Pull requests, and Metadata on the repositories you want reported.
 - An Anthropic API key.
 
 ## Create a workspace
 
-Create a standard [workspace](/concepts/platform/scopes) for this tutorial rather than reusing one you already work in. This tutorial registers an agent and creates the connections it reads through. Delete the workspace only when you no longer need those resources.
+Create a standard [workspace](/docs/concepts/platform/scopes) for this tutorial rather than reusing one you already work in. This tutorial registers an agent and creates the connections it reads through. Delete the workspace only when you no longer need those resources.
 
 ```bash
 dome workspaces create --name studio-activity-report
@@ -220,7 +220,7 @@ Everything the report touches has to exist in the workspace first: the GitHub se
 
 ### Register tool connection
 
-The report reads GitHub through its hosted MCP server, and the gateway is what calls it. Register that server as a tool on the [Default gateway](/build/gateways), passing the token you set aside.
+The report reads GitHub through its hosted MCP server, and the gateway is what calls it. Register that server as a tool on the [Default gateway](/docs/build/gateways), passing the token you set aside.
 
 ```bash
 dome tools add \
@@ -460,7 +460,7 @@ You fixed a scheduled agent's entire permitted surface before its first run, con
 Refer to the following docs for topics covered in this lab.
 
 - [Agents](/docs/cli/build/agents) to register identities and mint keys
-- [Identity patterns](/concepts/identity-patterns) to see where standing identity is and is not appropriate
-- [Authorize Access](/govern/rules) to write and deploy Cedar rules directly
-- [Audit and Export](/operate/audit) to stream these decisions to your own tooling
+- [Identity patterns](/docs/concepts/identity-patterns) to see where standing identity is and is not appropriate
+- [Authorize Access](/docs/govern/rules) to write and deploy Cedar rules directly
+- [Audit and Export](/docs/operate/audit) to stream these decisions to your own tooling
 - [Interactive app](/tutorials/examples/interactive-agent) for the same workflow with a person in the loop

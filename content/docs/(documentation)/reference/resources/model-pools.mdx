@@ -6,7 +6,7 @@ description: 'Routing strategies, failover limits, pool resolution order, and ma
 
 This page lists routing strategies, failover limits, resolution order, and the `match_when` predicate dialect.
 
-Refer to [Pools](/concepts/resources/model-pools) concept for how routing works. Configure on [Pools](/connect/pools).
+Refer to [Pools](/docs/concepts/resources/model-pools) concept for how routing works. Configure on [Pools](/docs/connect/pools).
 
 ## Routing strategies
 
@@ -29,7 +29,7 @@ Refer to [Pools](/concepts/resources/model-pools) concept for how routing works.
 | `0` | Try only the primary |
 | `N` | Try the primary and up to `N` additional members |
 
-Authorization and streaming failover rules are on [Pools](/connect/pools#failover).
+Authorization and streaming failover rules are on [Pools](/docs/connect/pools#failover).
 
 ## Automatic pool selection
 
@@ -96,7 +96,7 @@ matches. Automatic pool selection does not replace authorization.
 
 Create pools and attach them to gateways:
 
-- [Pools](/concepts/resources/model-pools) concept for members, routing, and reachability
-- [Pools](/connect/pools) to create pools, manage members, and attach gateways
-- [Models](/reference/resources/models) reference for provider and credential catalogs
-- [LLM gateway](/concepts/gateways/llm-gateway) concept for dispatch on the wire
+- [Pools](/docs/concepts/resources/model-pools) concept for members, routing, and reachability
+- [Pools](/docs/connect/pools) to create pools, manage members, and attach gateways
+- [Models](/docs/reference/resources/models) reference for provider and credential catalogs
+- [LLM gateway](/docs/concepts/gateways/llm-gateway) concept for dispatch on the wire

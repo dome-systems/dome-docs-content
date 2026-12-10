@@ -3,7 +3,7 @@ title: dome suggestions
 description: List, inspect, and dismiss Assistant-reviewed workspace Suggestions
 ---
 
-`dome suggestions` works with the Assistant-reviewed findings you can act on in the current workspace. The Dome Assistant must be enabled before it can review findings and surface Suggestions. Refer to [Dome Assistant](/dome-assistant) for how Suggestions work in the Dashboard and to [Suggestions MCP tools](/reference/mcp/suggestions) for the corresponding MCP operations.
+`dome suggestions` works with the Assistant-reviewed findings you can act on in the current workspace. The Dome Assistant must be enabled before it can review findings and surface Suggestions. Refer to [Dome Assistant](/docs/dome-assistant) for how Suggestions work in the Dashboard and to [Suggestions MCP tools](/docs/reference/mcp/suggestions) for the corresponding MCP operations.
 
 The command group provides these operations:
 
@@ -34,7 +34,7 @@ Pass the returned page token to read the next page:
 dome suggestions list --limit 100 --page-token {{NEXT_PAGE_TOKEN}}
 ```
 
-If the first page is empty and the Dome Assistant is disabled, the CLI explains that no findings were reviewed or shown. Confirm the state with `GET /v1/suggestions/summary` in the [Suggestions API](/api/tag/suggestions), or enable the Assistant in the Dashboard.
+If the first page is empty and the Dome Assistant is disabled, the CLI explains that no findings were reviewed or shown. Confirm the state with `GET /v1/suggestions/summary` in the [Suggestions API](/docs/api/tag/suggestions), or enable the Assistant in the Dashboard.
 
 ## Get a Suggestion
 
@@ -71,6 +71,6 @@ dome suggestions dismiss {{SUGGESTION_ID}} \
 
 ## Next steps
 
-- Review the product behavior in [Dome Assistant](/dome-assistant)
-- Call the same operations through [Suggestions MCP tools](/reference/mcp/suggestions)
-- Integrate directly with the [Suggestions API](/api/tag/suggestions)
+- Review the product behavior in [Dome Assistant](/docs/dome-assistant)
+- Call the same operations through [Suggestions MCP tools](/docs/reference/mcp/suggestions)
+- Integrate directly with the [Suggestions API](/docs/api/tag/suggestions)

@@ -31,25 +31,25 @@ The **limit** you set (subject, amount, window, enabled) is workspace config. Do
 
 Subjects carve different slices of the same traffic. A single model call can touch several quotas at once: the workspace total, the calling agent, a verified Act-As user, the gateway in the URL, the pool that routed the call, and the model that served it.
 
-Dome allows the call only when every applicable enabled quota still has remaining budget. An agent quota with room left cannot override an exhausted workspace quota. Subject types and what each rejects are on the [Quotas](/reference/controls/quotas#subjects) reference.
+Dome allows the call only when every applicable enabled quota still has remaining budget. An agent quota with room left cannot override an exhausted workspace quota. Subject types and what each rejects are on the [Quotas](/docs/reference/controls/quotas#subjects) reference.
 
 ### Windows reset spend, not the Quota
 
 A window is the calendar period the counter covers. `daily` resets at UTC midnight. `monthly` resets at the start of each UTC calendar month. The default on create is `monthly`.
 
-You can keep both a daily and a monthly quota on the same subject. They are separate budgets. When the window rolls over, spend for that window starts at zero again. The quota itself stays until you update or remove it. Details are on the [Quotas](/reference/controls/quotas#windows) reference.
+You can keep both a daily and a monthly quota on the same subject. They are separate budgets. When the window rolls over, spend for that window starts at zero again. The quota itself stays until you update or remove it. Details are on the [Quotas](/docs/reference/controls/quotas#windows) reference.
 
 ### Organization and tenant allowances
 
 An organization or tenant can also have a usage allowance: a daily or monthly cap on all governed traffic, LLM traffic, or tool traffic at that scope. Unlike a workspace quota, it does not name a resource subject. It is a shared ceiling for the organization or tenant context.
 
-Use a workspace quota to constrain a particular workspace, agent, route, model, or tool. Use an allowance when the limit must apply across the organization or tenant. The [Quotas](/govern/quotas#set-an-organization-or-tenant-usage-allowance) how-to shows how to create one.
+Use a workspace quota to constrain a particular workspace, agent, route, model, or tool. Use an allowance when the limit must apply across the organization or tenant. The [Quotas](/docs/govern/quotas#set-an-organization-or-tenant-usage-allowance) how-to shows how to create one.
 
 ### Exhaustion: reject or spill inside a pool
 
 Most quotas reject affected calls with HTTP `429` when the budget is gone. Model quotas inside a pool can behave differently. The resolver skips the exhausted member. If another eligible pool member remains, the caller never sees the exhaustion. If every member is unavailable or exhausted, the gateway returns HTTP `429` with `subject_type: all_members`.
 
-Direct calls to an exhausted model (no pool spillover path) return HTTP `429` with `subject_type: model`. Quota enforcement is a barrier applied before the pool's routing strategy runs, so spillover composes with `priority_weighted`, `round_robin`, and `least_loaded` alike. Refer to [Pools](/concepts/resources/model-pools) concept and [model Quotas](/reference/controls/quotas#model-quotas) reference.
+Direct calls to an exhausted model (no pool spillover path) return HTTP `429` with `subject_type: model`. Quota enforcement is a barrier applied before the pool's routing strategy runs, so spillover composes with `priority_weighted`, `round_robin`, and `least_loaded` alike. Refer to [Pools](/docs/concepts/resources/model-pools) concept and [model Quotas](/docs/reference/controls/quotas#model-quotas) reference.
 
 ### What counts toward a Gateway Quota
 
@@ -67,14 +67,14 @@ The usage shown for those units is the billable amount and never exceeds the con
 
 ### What you see in audit
 
-Completed model calls emit `model.call` with `stage=completed` and token counts. Exhaustion is the refused operation itself with `result=denied` and `denial.reason=quota_exceeded`. Create, update, and delete emit their own lifecycle events. Event names are on the [Quotas](/reference/controls/quotas#observability) reference.
+Completed model calls emit `model.call` with `stage=completed` and token counts. Exhaustion is the refused operation itself with `result=denied` and `denial.reason=quota_exceeded`. Create, update, and delete emit their own lifecycle events. Event names are on the [Quotas](/docs/reference/controls/quotas#observability) reference.
 
 ## Next steps
 
 With the quotas spend-cap model in mind, continue with:
 
-- [Architecture](/concepts/architecture#quotas) concept for where quotas sit in the request path
-- [Rules](/concepts/controls/rules) concept for allow and deny before spend metering
-- [Guards](/concepts/controls/guards) concept for content inspection after authorization
-- [Quotas](/reference/controls/quotas) reference for subjects, windows, and event names
-- [Set Usage Limits](/govern/quotas) to create, update, list, and remove quotas
+- [Architecture](/docs/concepts/architecture#quotas) concept for where quotas sit in the request path
+- [Rules](/docs/concepts/controls/rules) concept for allow and deny before spend metering
+- [Guards](/docs/concepts/controls/guards) concept for content inspection after authorization
+- [Quotas](/docs/reference/controls/quotas) reference for subjects, windows, and event names
+- [Set Usage Limits](/docs/govern/quotas) to create, update, list, and remove quotas

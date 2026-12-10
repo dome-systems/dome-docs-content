@@ -59,7 +59,7 @@ This tutorial uses [demo-chess](https://github.com/dome-systems/examples/tree/ma
 1. a coach that answers questions about the position on the board. Dome authorizes and records what it does as the player who asked for it, which is **delegated identity**.
 1. an opponent that plays black at one of three strengths. Dome authorizes and records what it does as the agent itself, which is **standing identity**.
 
-Refer to [Identity patterns](/concepts/identity-patterns) for the full comparison. You do not give either agent a model key, and neither one calls the engine directly. Both reach every tool and model through a [Gateway](/build/gateways), so what each can do is decided by what you register in Dome.
+Refer to [Identity patterns](/docs/concepts/identity-patterns) for the full comparison. You do not give either agent a model key, and neither one calls the engine directly. Both reach every tool and model through a [Gateway](/docs/build/gateways), so what each can do is decided by what you register in Dome.
 
 The chess engine both agents call is served by the app itself, at `/mcp`, and Dome calls back into it. So this one project is both the host the agents run in and a tool they reach through the gateway.
 
@@ -146,8 +146,8 @@ Both agents reach that engine, and all four model pools resolve to the same `cla
 
 For this tutorial, you will need:
 
-- The Dome CLI. Refer to [Install](/install) for Homebrew and direct-download instructions.
-- A role that can manage gateway resources, agents, and rules. Refer to [Permissions](/concepts/platform/permissions) concept.
+- The Dome CLI. Refer to [Install](/docs/install) for Homebrew and direct-download instructions.
+- A role that can manage gateway resources, agents, and rules. Refer to [Permissions](/docs/concepts/platform/permissions) concept.
 - Node.js 22 or later.
 - An Anthropic API key.
 - `cloudflared`, or any equivalent that gives your local dev server a public HTTPS URL, so the gateway can reach the app's engine.
@@ -158,7 +158,7 @@ This tutorial signs player assertions with a shared HMAC secret, which keeps the
 
 ## Create a workspace
 
-Create a standard [workspace](/concepts/platform/scopes) for this tutorial rather than reusing one you already work in. This tutorial registers two agents and creates shared gateway resources. Delete the workspace only when you no longer need those resources.
+Create a standard [workspace](/docs/concepts/platform/scopes) for this tutorial rather than reusing one you already work in. This tutorial registers two agents and creates shared gateway resources. Delete the workspace only when you no longer need those resources.
 
 ```bash
 dome workspaces create --name studio-chess
@@ -239,7 +239,7 @@ Everything the two agents reach has to exist in the workspace first: the engine 
 
 ### Register tool connection
 
-The app publishes Stockfish at `/mcp`, and the gateway calls it there. Register that address as a tool connection on the [Default gateway](/build/gateways).
+The app publishes Stockfish at `/mcp`, and the gateway calls it there. Register that address as a tool connection on the [Default gateway](/docs/build/gateways).
 
 ```bash
 dome tools add \
@@ -585,6 +585,6 @@ You learned how to declare two agents for one application, give one of them dele
 Refer to the following docs for topics covered in this lab:
 
 - [Agents](/docs/cli/build/agents) to register identities, require act-as, and mint keys
-- [Identity patterns](/concepts/identity-patterns) to choose between standing and delegated identity
-- [Set Usage Limits](/govern/quotas) to cap spend per agent or per person
+- [Identity patterns](/docs/concepts/identity-patterns) to choose between standing and delegated identity
+- [Set Usage Limits](/docs/govern/quotas) to cap spend per agent or per person
 - [Scheduled agent](/tutorials/examples/noninteractive-agent) for the same workflow without a person in the loop

@@ -4,11 +4,11 @@ sidebarTitle: Event contracts
 description: Envelope fields, enum forms, correlation, filter operators, and the webhook wire format
 ---
 
-This page is the wire contract shared by every audit event: the envelope fields, how enums render on each surface, how events correlate, and what a webhook body looks like. For the list of event types and what each records, refer to the [Event catalog](/reference/events/catalog).
+This page is the wire contract shared by every audit event: the envelope fields, how enums render on each surface, how events correlate, and what a webhook body looks like. For the list of event types and what each records, refer to the [Event catalog](/docs/reference/events/catalog).
 
 Typed `payload` and `data` field schemas are defined per event type, not here; the product API and dashboard catalog carry them.
 
-For how the one trail works, see the [Audit events](/concepts/audit) concept. To query and reconstruct events, see [Audit events](/operate/audit).
+For how the one trail works, see the [Audit events](/docs/concepts/audit) concept. To query and reconstruct events, see [Audit events](/docs/operate/audit).
 
 | Contract | Schema | Surfaces |
 |----------|--------|----------|
@@ -224,10 +224,10 @@ Webhooks deliver a signed public projection of selected events for automation.
 
 Webhook event types are audit event types. The strings match Audit schema-v4 operation names byte for byte, so one product fact carries one name on both surfaces, and there is no separate webhook catalog to learn. Two things differ:
 
-- **Coverage.** The delivered set is a subset of the audit catalog. Types that exist only on the trail, including `model.call`, are never delivered, and `eventing.test` is the one webhook type with no audit twin. The [Event catalog](/reference/events/catalog) marks delivery per type.
+- **Coverage.** The delivered set is a subset of the audit catalog. Types that exist only on the trail, including `model.call`, are never delivered, and `eventing.test` is the one webhook type with no audit twin. The [Event catalog](/docs/reference/events/catalog) marks delivery per type.
 - **Body.** A webhook carries a slim envelope plus a public `data` projection. PII, credentials, raw tool payloads, and forensic fields are omitted.
 
-Operating limits and retry status handling are on [Webhooks](/concepts/audit/webhooks#operating-limits).
+Operating limits and retry status handling are on [Webhooks](/docs/concepts/audit/webhooks#operating-limits).
 
 ### Envelope
 
@@ -289,7 +289,7 @@ The lowercase `webhook-*` headers are the [Standard Webhooks](https://www.standa
 
 ### Bundles
 
-Subscriptions accept any combination of the types the [Event catalog](/reference/events/catalog) marks as delivered. Bundles are presets over that list. A bundle selects event types, so it cannot mean "any denial"; add `result=denied` when that is the question.
+Subscriptions accept any combination of the types the [Event catalog](/docs/reference/events/catalog) marks as delivered. Bundles are presets over that list. A bundle selects event types, so it cannot mean "any denial"; add `result=denied` when that is the question.
 
 | Bundle | Types |
 |--------|-------|
@@ -300,8 +300,8 @@ Subscriptions accept any combination of the types the [Event catalog](/reference
 
 ## Next steps
 
-- [Event catalog](/reference/events/catalog) for every event type, its class, and webhook delivery
-- [Audit events](/concepts/audit) concept for how the one trail works
-- [Webhooks](/concepts/audit/webhooks) concept for the signed delivery model, limits, and retries
-- [Audit events](/operate/audit) to query events and follow activity chains
-- [Export Data](/manage/export) for forwarders and ingest
+- [Event catalog](/docs/reference/events/catalog) for every event type, its class, and webhook delivery
+- [Audit events](/docs/concepts/audit) concept for how the one trail works
+- [Webhooks](/docs/concepts/audit/webhooks) concept for the signed delivery model, limits, and retries
+- [Audit events](/docs/operate/audit) to query events and follow activity chains
+- [Export Data](/docs/manage/export) for forwarders and ingest

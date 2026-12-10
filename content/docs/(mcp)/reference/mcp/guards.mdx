@@ -7,7 +7,7 @@ import { guard } from '@/snippets/glossary';
 
 <p>{guard}</p>
 
-Refer to [Guards](/govern/guards) for filters, validators, and assignment. Editing a filter or validator deploys a new active version; assigned connections pick it up on the next gateway sync. All tools require workspace context.
+Refer to [Guards](/docs/govern/guards) for filters, validators, and assignment. Editing a filter or validator deploys a new active version; assigned connections pick it up on the next gateway sync. All tools require workspace context.
 
 ## Filters
 
@@ -69,7 +69,7 @@ The prompt-signature matcher blocks a response carrying Dome's minted signature,
 }
 ```
 
-Updating matcher configuration replaces the complete configuration, so include every matcher to retain. A prompt-signature update preserves the existing signature. `block_message` is not versioned, and an empty value clears it. Refer to [Guards](/govern/guards#protect-a-system-prompt) and [`dome guards`](/cli/govern/guards#create-filter) for the other interfaces.
+Updating matcher configuration replaces the complete configuration, so include every matcher to retain. A prompt-signature update preserves the existing signature. `block_message` is not versioned, and an empty value clears it. Refer to [Guards](/docs/govern/guards#protect-a-system-prompt) and [`dome guards`](/docs/cli/govern/guards#create-filter) for the other interfaces.
 
 #### JSON Filter config
 
@@ -300,6 +300,6 @@ Replace the guards bound to one direction of an agent or gateway.
 
 Create and assign filters and validators from Govern. Catalogs cover windows, path syntax, and validator conditions:
 
-- [Configure Guards](/govern/guards)
-- [Guards](/concepts/controls/guards) concept
-- [Guards](/reference/controls/guards) reference
+- [Configure Guards](/docs/govern/guards)
+- [Guards](/docs/concepts/controls/guards) concept
+- [Guards](/docs/reference/controls/guards) reference

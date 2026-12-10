@@ -6,7 +6,7 @@ description: "Give each user different tool access and answers from the same age
 
 A shared agent has a shared problem. If the HR application can read every employee record, then everyone who talks to it can, whatever their own access happens to be. Copying your permission model into the agent's prompt is not a fix. The model can be talked out of it.
 
-With [standing identity](/concepts/identity-patterns), the agent acts as itself — every caller gets the same Cedar answer from the agent's grants. With [delegated identity](/concepts/identity-patterns), each call carries a verified person, and Cedar authorizes on that person instead.
+With [standing identity](/docs/concepts/identity-patterns), the agent acts as itself — every caller gets the same Cedar answer from the agent's grants. With [delegated identity](/docs/concepts/identity-patterns), each call carries a verified person, and Cedar authorizes on that person instead.
 
 <Prompt
   description="Hand this to an AI agent. It sets up act-as for Eva, Alice, and Carol on the HR application, then shows different answers from the same UI."
@@ -81,7 +81,7 @@ Earlier tutorials used **`hr-assistant`** standing. This one registers a second 
 
 You register a **second** agent rather than flipping `hr-assistant` to require act-as. Those settings would break earlier tutorials that call with no person attached. `delegated-hr` is the application agent that borrows each end user's identity.
 
-[Act-as](/concepts/agents/identity#act-as-identity) carries that person on each call. The boundary is enforced at the gateway, not in the model's prompt.
+[Act-as](/docs/concepts/agents/identity#act-as-identity) carries that person on each call. The boundary is enforced at the gateway, not in the model's prompt.
 
 That only works if **your backend** talks to Dome. Keep the token and signing secret on the server; the browser only says who is using the app. A frontend that called Dome directly could forge or omit act-as.
 
@@ -121,7 +121,7 @@ If you already cloned it for [Build a governed app](/tutorials/get-started/build
 
 ## Register a delegated agent
 
-Register **`delegated-hr`** rather than reusing **`hr-assistant`**. Standing vs delegated is chosen [per agent](/concepts/identity-patterns). `hr-assistant` stays the standing editor/curl agent from earlier tutorials. `delegated-hr` is the purpose-built application agent: it authenticates as itself, but every governed call must present a verified end user, and Cedar authorizes on that person.
+Register **`delegated-hr`** rather than reusing **`hr-assistant`**. Standing vs delegated is chosen [per agent](/docs/concepts/identity-patterns). `hr-assistant` stays the standing editor/curl agent from earlier tutorials. `delegated-hr` is the purpose-built application agent: it authenticates as itself, but every governed call must present a verified end user, and Cedar authorizes on that person.
 
 This tutorial uses **HMAC** — a shared secret your backend uses to sign act-as. That is fine for a workspace. In production, use **OIDC** instead: register with `--actas-method oidc` and forward a JWT from your identity provider so Dome verifies the person against the IdP, not a secret your service holds.
 
@@ -600,5 +600,5 @@ Rotate the act-as secret anywhere you copied it. It signs identity assertions, s
 
 You learned how to require verified end-user identity, authorize from the person, and attribute decisions to both agent and user. Continue with:
 
-- [Delegated agents](/build/agents/delegated) to configure verification providers and Act-As
-- [Simulate Rules](/govern/rules/simulate) to probe Act-As decisions before deploy
+- [Delegated agents](/docs/build/agents/delegated) to configure verification providers and Act-As
+- [Simulate Rules](/docs/govern/rules/simulate) to probe Act-As decisions before deploy

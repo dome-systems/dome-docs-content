@@ -3,7 +3,7 @@ title: Suggestions
 description: List, inspect, and dismiss Assistant-reviewed workspace Suggestions
 ---
 
-Suggestions are findings from Dome's workspace checks that the Dome Assistant has reviewed and that the caller can act on. The Assistant must be enabled in the workspace before findings are reviewed or shown. Refer to [Dome Assistant](/dome-assistant) for Dashboard behavior and [`dome suggestions`](/cli/govern/suggestions) for the CLI.
+Suggestions are findings from Dome's workspace checks that the Dome Assistant has reviewed and that the caller can act on. The Assistant must be enabled in the workspace before findings are reviewed or shown. Refer to [Dome Assistant](/docs/dome-assistant) for Dashboard behavior and [`dome suggestions`](/docs/cli/govern/suggestions) for the CLI.
 
 All tools require workspace context and `rules.view`. Dome filters each list to Suggestions whose fixes the caller may make. Getting or dismissing one also requires the permission needed for its fix.
 
@@ -40,6 +40,6 @@ Without `everyone`, the dismissal applies only to the signed-in person and lasts
 
 ## Related references
 
-- [Dome Assistant](/dome-assistant) for Assistant settings, conversations, and Dashboard Suggestions
-- [`dome suggestions`](/cli/govern/suggestions) for command-line usage
-- [Suggestions API](/api/tag/suggestions) for REST operations, including `GET /v1/suggestions/summary`
+- [Dome Assistant](/docs/dome-assistant) for Assistant settings, conversations, and Dashboard Suggestions
+- [`dome suggestions`](/docs/cli/govern/suggestions) for command-line usage
+- [Suggestions API](/docs/api/tag/suggestions) for REST operations, including `GET /v1/suggestions/summary`

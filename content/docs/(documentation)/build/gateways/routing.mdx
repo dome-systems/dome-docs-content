@@ -49,7 +49,7 @@ The router applies only to model requests received through that gateway. Removin
 
 An intelligent rule asks a classifier the questions in the router definition and routes from its answers. Manage classifiers separately from routers so one classifier can serve more than one routing rule.
 
-Classifier calls are governed as the `classifier:invoke` action. Use your normal Cedar policy workflow to decide which classifier calls are allowed, and review the result before deploying an intelligent rule. See the [Rules reference](/reference/controls/rules) for Cedar syntax and the [Classifier API](/docs/api/tag/classifiers) or [Classifier MCP tools](/docs/reference/mcp/routing) for management interfaces.
+Classifier calls are governed as the `classifier:invoke` action. Use your normal Cedar policy workflow to decide which classifier calls are allowed, and review the result before deploying an intelligent rule. See the [Rules reference](/docs/reference/controls/rules) for Cedar syntax and the [Classifier API](/docs/api/tag/classifiers) or [Classifier MCP tools](/docs/reference/mcp/routing) for management interfaces.
 
 ## Migrate from pool routing
 
@@ -70,11 +70,11 @@ Every model-call audit record identifies the router version, stage, and rule tha
 dome rules simulate --routing-...
 ```
 
-Use [Audit events](/operate/audit) to investigate a live request and [rule simulation](/govern/rules/simulate) to test a policy before deploying it.
+Use [Audit events](/docs/operate/audit) to investigate a live request and [rule simulation](/docs/govern/rules/simulate) to test a policy before deploying it.
 
 ## Next steps
 
-- [Gateways](/build/gateways) to configure the endpoint and its model or pool memberships.
-- [Pools](/connect/pools) to configure member selection and failover after a router selects a pool.
+- [Gateways](/docs/build/gateways) to configure the endpoint and its model or pool memberships.
+- [Pools](/docs/connect/pools) to configure member selection and failover after a router selects a pool.
 - [CLI routing reference](/docs/cli/build/routing) for automation commands.
 - [MCP routing reference](/docs/reference/mcp/routing) for agent-driven configuration.

@@ -32,7 +32,7 @@ permit(
 );
 ```
 
-That rule lets every agent in scope list available tools. It does not let them call a tool. Constraint forms, actions, and attributes are on the [Rules](/reference/controls/rules) reference.
+That rule lets every agent in scope list available tools. It does not let them call a tool. Constraint forms, actions, and attributes are on the [Rules](/docs/reference/controls/rules) reference.
 
 ### Bundles, not lone Rules
 
@@ -57,13 +57,13 @@ Scope decides which rules take part in a decision, not which rule wins. Dome eva
 
 The **effective rules** for an agent are the merged set of every active bundle that covers that agent, including generated bundles. The assembled set includes flat Cedar files for the evaluator, a content hash for change detection, and the list of contributing bundles.
 
-The gateway caches effective rules and polls for content-hash changes (default sync interval: 10 seconds). Rule changes propagate without restarting the gateway. There is a brief delay between apply and enforcement. Assembly steps, freshness windows, and fail-closed behavior when rules are missing or stale are on the [Authorization Model](/concepts/architecture/authorization-model#effective-policy) concept.
+The gateway caches effective rules and polls for content-hash changes (default sync interval: 10 seconds). Rule changes propagate without restarting the gateway. There is a brief delay between apply and enforcement. Assembly steps, freshness windows, and fail-closed behavior when rules are missing or stale are on the [Authorization Model](/docs/concepts/architecture/authorization-model#effective-policy) concept.
 
 ## Next steps
 
 With that rules authorization model in mind, continue with:
 
-- [Authorize Access](/govern/rules)
-- [Authorization Model](/concepts/architecture/authorization-model) concept
-- [Rules](/reference/controls/rules) reference
-- [Gateways](/concepts/gateways) concept — reachability before rules run
+- [Authorize Access](/docs/govern/rules)
+- [Authorization Model](/docs/concepts/architecture/authorization-model) concept
+- [Rules](/docs/reference/controls/rules) reference
+- [Gateways](/docs/concepts/gateways) concept — reachability before rules run

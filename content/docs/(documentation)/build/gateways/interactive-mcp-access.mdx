@@ -8,14 +8,14 @@ Interactive access lets people sign in with their own Dome account instead of ho
 
 ## Overview
 
-Interactive access is a setting on one [Gateway](/build/gateways). Enabling it creates one interactive agent, named `gateway-interactive-<gateway-id>`, that every allow-listed person shares as the identity their MCP client rides.
+Interactive access is a setting on one [Gateway](/docs/build/gateways). Enabling it creates one interactive agent, named `gateway-interactive-<gateway-id>`, that every allow-listed person shares as the identity their MCP client rides.
 
 The interactive agent behaves like a regular agent everywhere else. Cedar rules still authorize its calls and quotas still cap its spend. Enabling interactive access grants it access to its own gateway automatically, so the only step left is a [rule](#authorize-the-interactive-agent) permitting what it may call.
 
-Each signed-in call also carries the person's verified identity into Cedar as `principal.act_as`, the same attribute rules read for [delegated agents](/build/agents/delegated). A rule can scope by `principal.act_as.email` when different people need different access, not just one blanket permit for the interactive agent.
+Each signed-in call also carries the person's verified identity into Cedar as `principal.act_as`, the same attribute rules read for [delegated agents](/docs/build/agents/delegated). A rule can scope by `principal.act_as.email` when different people need different access, not just one blanket permit for the interactive agent.
 
 <Callout type="info">
-Interactive access is a separate identity path from [delegated agents](/build/agents/delegated#verification-methods) with `oidc` or `hmac`. Your application never sends `X-Dome-Act-As` for an interactive client; the OAuth token supplies the identity directly.
+Interactive access is a separate identity path from [delegated agents](/docs/build/agents/delegated#verification-methods) with `oidc` or `hmac`. Your application never sends `X-Dome-Act-As` for an interactive client; the OAuth token supplies the identity directly.
 </Callout>
 
 ## Requirements
@@ -23,7 +23,7 @@ Interactive access is a separate identity path from [delegated agents](/build/ag
 Before you begin:
 
 - Authenticate to Dome and select a workspace
-- Create or select a [Gateway](/build/gateways) with the resources people should reach
+- Create or select a [Gateway](/docs/build/gateways) with the resources people should reach
 - Collect the email addresses or IdP subjects to allow-list
 - Every person you allow-list needs their own effective `agents.view` access to the workspace; an email on the list is not enough by itself
 
@@ -96,7 +96,7 @@ dome rules apply interactive-access.cedar \
   --name interactive-access
 ```
 
-Scope the allowlist to individual tools or pools the same way you would for a registered agent. Refer to [Authorize Access](/govern/rules) for allow, deny, and per-person rules keyed on `principal.act_as.email`.
+Scope the allowlist to individual tools or pools the same way you would for a registered agent. Refer to [Authorize Access](/docs/govern/rules) for allow, deny, and per-person rules keyed on `principal.act_as.email`.
 
 ## Connect an MCP client
 
@@ -168,6 +168,6 @@ Disabling preserves the interactive agent and allow-lists. Existing access token
 
 ## Next steps
 
-- [Gateways](/build/gateways) for membership, agent-key access, and runtime endpoints
-- [delegated agents](/build/agents/delegated) for `principal.act_as` and claim-aware rules
-- [Authorize Access](/govern/rules) to scope what the interactive agent, or one signed-in person, may call
+- [Gateways](/docs/build/gateways) for membership, agent-key access, and runtime endpoints
+- [delegated agents](/docs/build/agents/delegated) for `principal.act_as` and claim-aware rules
+- [Authorize Access](/docs/govern/rules) to scope what the interactive agent, or one signed-in person, may call

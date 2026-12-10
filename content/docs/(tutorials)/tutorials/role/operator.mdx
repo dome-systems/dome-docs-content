@@ -60,8 +60,8 @@ To do this, you will:
 
 For this tutorial, you will need:
 
-- The [Dome CLI](/install) installed and authenticated
-- A tenant `admin` role (or an org `owner` / `admin` via cascade) to create the workspace, plus permission to attach tools. Refer to [Permissions](/concepts/platform/permissions).
+- The [Dome CLI](/docs/install) installed and authenticated
+- A tenant `admin` role (or an org `owner` / `admin` via cascade) to create the workspace, plus permission to attach tools. Refer to [Permissions](/docs/concepts/platform/permissions).
 
 > This tutorial runs entirely in a workspace. The tutorial agent and tiny Cedar rule exist only so you can prove backends and grants work — not to replace the [Developer](/tutorials/role/developer) or [Security](/tutorials/role/security) tutorials.
 
@@ -77,7 +77,7 @@ Confirm the workspace reads `studio-role-operator`.
 
 ## Attach a tool to Default
 
-A tool is unreachable until it belongs to a [Gateway](/build/gateways). Register the public demo HR server on Default:
+A tool is unreachable until it belongs to a [Gateway](/docs/build/gateways). Register the public demo HR server on Default:
 
 ```bash
 dome tools add \
@@ -219,4 +219,4 @@ You learned how to attach tools to a gateway, grant access at the edge, and prov
 
 - [Developer](/tutorials/role/developer) to register real agent workloads and verify allow/deny
 - [Security](/tutorials/role/security) to tighten rules, filters, and evidence export
-- [Stream Live Events](/operate/observe) for day-to-day triage
+- [Stream Live Events](/docs/operate/observe) for day-to-day triage

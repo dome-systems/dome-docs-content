@@ -10,9 +10,9 @@ import { access } from '@/snippets/glossary';
 
 ## Overview
 
-Dome separates platform administration from runtime agent access. A workspace role or platform API key governs CLI commands, API endpoints, and MCP management tools. [Rules](/govern/rules) govern what a registered agent may do at the gateway. Refer to [Permissions](/concepts/platform/permissions) concept for the two-layer model.
+Dome separates platform administration from runtime agent access. A workspace role or platform API key governs CLI commands, API endpoints, and MCP management tools. [Rules](/docs/govern/rules) govern what a registered agent may do at the gateway. Refer to [Permissions](/docs/concepts/platform/permissions) concept for the two-layer model.
 
-Memberships attach people to a scope with one role. Platform API keys attach automation to a `workspace`, `tenant`, or `org` scope with an explicit permission list. Agent API keys authenticate agent runtimes and use a separate lifecycle. Refer to [create an agent API key](/build/agents/external#create-key) for agent credentials.
+Memberships attach people to a scope with one role. Platform API keys attach automation to a `workspace`, `tenant`, or `org` scope with an explicit permission list. Agent API keys authenticate agent runtimes and use a separate lifecycle. Refer to [create an agent API key](/docs/build/agents/external#create-key) for agent credentials.
 
 The typical workflow is:
 
@@ -60,7 +60,7 @@ Use `dome roles list`, `dome roles get <name>`, and `dome roles update <name>` t
 
 Platform API keys authenticate automation against the Dome API. Scope a key to `workspace`, `tenant`, or `org`. Set expiration for temporary automation and revoke unused keys immediately.
 
-Agent credentials use a separate lifecycle. For agent authentication, [create an agent API key](/build/agents/external#create-key).
+Agent credentials use a separate lifecycle. For agent authentication, [create an agent API key](/docs/build/agents/external#create-key).
 
 You create, list, and revoke keys when you [manage platform API keys](#manage-platform-api-keys).
 
@@ -80,7 +80,7 @@ For exhaustive flags, tool parameters, and endpoint contracts, refer to the [CLI
 | Org `owner` or `admin` | Org `tenants.manage` | List, assign, and remove organization members |
 | `admin`, `operator` (at the target scope) | `apikeys.manage` | Create, list, and revoke platform API keys |
 
-To let a person or automation move configuration, grant `export.manage` at the source scope and `import.manage` at the target scope. The role or API key also needs the permissions required by the resources it exports or imports. Refer to [Import and export configuration](/manage/import-export#permissions) for the complete requirements.
+To let a person or automation move configuration, grant `export.manage` at the source scope and `import.manage` at the target scope. The role or API key also needs the permissions required by the resources it exports or imports. Refer to [Import and export configuration](/docs/manage/import-export#permissions) for the complete requirements.
 
 ## Manage workspace members
 
@@ -190,7 +190,7 @@ Rules:
   </Tab>
 </Tabs>
 
-Org `owner` and `admin` also hold org-scoped `audit.view` for [org-wide audit queries](/operate/audit#query-events-across-an-organization). Role matrices are on the [Permissions](/reference/permissions#organization-roles) reference.
+Org `owner` and `admin` also hold org-scoped `audit.view` for [org-wide audit queries](/docs/operate/audit#query-events-across-an-organization). Role matrices are on the [Permissions](/docs/reference/permissions#organization-roles) reference.
 
 ## Manage platform API keys
 
@@ -243,11 +243,11 @@ Create a platform API key named "ci-deploy" with permissions rules.deploy and ag
 
 Scope keys to `workspace`, `tenant`, or `org`. Set expiration for temporary automation and revoke unused keys immediately.
 
-For agent authentication, [create an agent API key](/build/agents/external#create-key).
+For agent authentication, [create an agent API key](/docs/build/agents/external#create-key).
 
 ## Next steps
 
-- [Configure Platform](/manage/settings)
-- [Import and export configuration](/manage/import-export) to grant portability access for people and automation
-- [Permissions](/concepts/platform/permissions) concept
-- [create an agent API key](/build/agents/external#create-key)
+- [Configure Platform](/docs/manage/settings)
+- [Import and export configuration](/docs/manage/import-export) to grant portability access for people and automation
+- [Permissions](/docs/concepts/platform/permissions) concept
+- [create an agent API key](/docs/build/agents/external#create-key)

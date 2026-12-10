@@ -13,14 +13,14 @@ Every gateway has a complete `/gateways/<id>` URL plus protocol-specific MCP, Op
 
 ## High-level overview
 
-A gateway is a workspace entity that packages membership and grants behind one URL for both protocols. The same gateway URL serves tool traffic at `/gateways/<id>/mcp` and model traffic at `/gateways/<id>/v1/...`. The [Tools gateway](/concepts/gateways/tools-gateway) and [LLM gateway](/concepts/gateways/llm-gateway) are ingresses on the [data plane](/concepts/architecture/dataplane) that require that gateway prefix — they are protocol paths, not kinds of gateway.
+A gateway is a workspace entity that packages membership and grants behind one URL for both protocols. The same gateway URL serves tool traffic at `/gateways/<id>/mcp` and model traffic at `/gateways/<id>/v1/...`. The [Tools gateway](/docs/concepts/gateways/tools-gateway) and [LLM gateway](/docs/concepts/gateways/llm-gateway) are ingresses on the [data plane](/docs/concepts/architecture/dataplane) that require that gateway prefix — they are protocol paths, not kinds of gateway.
 
 Each gateway carries two relationships:
 
 - **Membership** lists which tools, tool sources, pools, and model connections belong to this gateway
 - **Access grant** lists which agents may call this gateway
 
-A resource in no gateway is valid but **Unreachable**. An agent without a grant is rejected at the edge before rules run. Membership and grants package *reachability*. [Rules](/concepts/controls/rules), [Guards](/concepts/controls/guards), and [Quotas](/concepts/controls/quotas) still decide what happens after admission.
+A resource in no gateway is valid but **Unreachable**. An agent without a grant is rejected at the edge before rules run. Membership and grants package *reachability*. [Rules](/docs/concepts/controls/rules), [Guards](/docs/concepts/controls/guards), and [Quotas](/docs/concepts/controls/quotas) still decide what happens after admission.
 
 Standing up and calling through a gateway looks like this:
 
@@ -72,10 +72,10 @@ Every workspace gets one auto-provisioned **Default gateway**. It is real, edita
 
 With that gateway reachability model in mind, continue with:
 
-- [Gateways](/build/gateways) to create gateways, manage membership and grants, and build client URLs
-- [Architecture](/concepts/architecture#gateways) concept for where gateways sit among components
-- [data plane](/concepts/architecture/dataplane) concept for the runtime that serves gateway URLs
-- [Tools gateway](/concepts/gateways/tools-gateway) concept for the MCP ingress under a gateway
-- [LLM gateway](/concepts/gateways/llm-gateway) concept for the model ingress under a gateway
-- [Agents](/concepts/agents) concept for identity before reachability
-- [Rules](/concepts/controls/rules) concept for what an agent may do after admission
+- [Gateways](/docs/build/gateways) to create gateways, manage membership and grants, and build client URLs
+- [Architecture](/docs/concepts/architecture#gateways) concept for where gateways sit among components
+- [data plane](/docs/concepts/architecture/dataplane) concept for the runtime that serves gateway URLs
+- [Tools gateway](/docs/concepts/gateways/tools-gateway) concept for the MCP ingress under a gateway
+- [LLM gateway](/docs/concepts/gateways/llm-gateway) concept for the model ingress under a gateway
+- [Agents](/docs/concepts/agents) concept for identity before reachability
+- [Rules](/docs/concepts/controls/rules) concept for what an agent may do after admission

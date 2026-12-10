@@ -3,7 +3,7 @@ title: Dome Assistant
 description: Use Dome's built-in Assistant to investigate your workspace, make permission-bound changes, and review Suggestions
 ---
 
-The Dome Assistant is the in-product assistant for understanding and operating a workspace. It can use the context you allow, explain what it finds, propose changes, and surface Suggestions from Dome's workspace checks. It is different from [setting up an external AI assistant](/setup-ai-assistant), which connects another AI client to Dome.
+The Dome Assistant is the in-product assistant for understanding and operating a workspace. It can use the context you allow, explain what it finds, propose changes, and surface Suggestions from Dome's workspace checks. It is different from [setting up an external AI assistant](/docs/setup-ai-assistant), which connects another AI client to Dome.
 
 ## Enable and configure the Assistant
 
@@ -67,9 +67,9 @@ The available surfaces are:
 | Surface | What it supports | Reference |
 |---------|------------------|-----------|
 | Dashboard | Review a finding and apply its proposed fix | This page |
-| CLI | List, inspect, and dismiss Suggestions | [`dome suggestions`](/cli/govern/suggestions) |
-| MCP | List, inspect, and dismiss Suggestions | [Suggestions MCP tools](/reference/mcp/suggestions) |
-| API | List, get, summarize, and dismiss Suggestions | [Suggestions API](/api/tag/suggestions) |
+| CLI | List, inspect, and dismiss Suggestions | [`dome suggestions`](/docs/cli/govern/suggestions) |
+| MCP | List, inspect, and dismiss Suggestions | [Suggestions MCP tools](/docs/reference/mcp/suggestions) |
+| API | List, get, summarize, and dismiss Suggestions | [Suggestions API](/docs/api/tag/suggestions) |
 
 All Suggestions requests require a signed-in platform user with `rules.view`. Dome filters every response to findings whose fixes the caller is allowed to make. Getting or dismissing one also requires the permission required for its fix.
 
@@ -100,10 +100,10 @@ Content-Type: application/json
 }
 ```
 
-<Callout icon="code">Reference: [Suggestions API](/api/tag/suggestions)</Callout>
+<Callout icon="code">Reference: [Suggestions API](/docs/api/tag/suggestions)</Callout>
 
 ## Next steps
 
-- Connect an external AI client in [Setup an AI assistant](/setup-ai-assistant)
-- Build governed changes with [Guards](/govern/guards)
-- Use [Suggestions CLI commands](/cli/govern/suggestions) or [Suggestions MCP tools](/reference/mcp/suggestions) in automated workflows
+- Connect an external AI client in [Setup an AI assistant](/docs/setup-ai-assistant)
+- Build governed changes with [Guards](/docs/govern/guards)
+- Use [Suggestions CLI commands](/docs/cli/govern/suggestions) or [Suggestions MCP tools](/docs/reference/mcp/suggestions) in automated workflows

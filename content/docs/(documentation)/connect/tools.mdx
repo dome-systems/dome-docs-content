@@ -11,14 +11,14 @@ import { tool } from '@/snippets/glossary';
 
 ## Overview
 
-Tools are one of the resource types Dome makes available to agents, alongside [models](/connect/models). When you add a tool, Dome stores its server endpoint, credentials, and egress headers. Dome records the operations the server exposes once the gateway connects to it.
+Tools are one of the resource types Dome makes available to agents, alongside [models](/docs/connect/models). When you add a tool, Dome stores its server endpoint, credentials, and egress headers. Dome records the operations the server exposes once the gateway connects to it.
 
 The typical workflow is:
 
 1. [Add a tool](#add-tool) for the upstream MCP server.
 2. If the server requires credentials, configure [upstream authentication](#upstream-authentication).
 3. [Attach the tool to a gateway](#attach-to-a-gateway) to make it available through a Dome endpoint.
-4. Allow the gateway on the [external agent](/build/agents/external#allowed-resources).
+4. Allow the gateway on the [external agent](/docs/build/agents/external#allowed-resources).
 5. [Verify discovery](#verify-discovery) to confirm which operations the agent can use.
 
 ### Upstream authentication
@@ -87,7 +87,7 @@ Before you begin:
 - Authenticate to Dome and select a workspace
 - Have the upstream MCP endpoint (URL for Streamable HTTP, or a local command for stdio)
 - Have upstream credentials when the server requires them
-- Have a [Gateway](/build/gateways) ready when you want the tool reachable
+- Have a [Gateway](/docs/build/gateways) ready when you want the tool reachable
 
 ### Permissions
 
@@ -358,9 +358,9 @@ When the upstream publishes RFC 8414 metadata, the gateway discovers its OAuth e
 
 #### Per-user credentials
 
-You can set credential type to `per-user` when upstream authorization must follow the end user. Each request must include a verified act-as identity. Configure runtime act-as authentication in [Develop](/develop).
+You can set credential type to `per-user` when upstream authorization must follow the end user. Each request must include a verified act-as identity. Configure runtime act-as authentication in [Develop](/docs/develop).
 
-When an end user has no credential yet, Dome returns `401` with a short-lived `provision_url`. The user opens that URL to enter an API key or complete OAuth consent, and the call succeeds on retry. Discovery flags the tool as needing credentials until provisioning finishes. Refer to [Errors and denials](/develop#errors-and-denials) for how a runtime should surface the prompt and retry.
+When an end user has no credential yet, Dome returns `401` with a short-lived `provision_url`. The user opens that URL to enter an API key or complete OAuth consent, and the call succeeds on retry. Discovery flags the tool as needing credentials until provisioning finishes. Refer to [Errors and denials](/docs/develop#errors-and-denials) for how a runtime should surface the prompt and retry.
 
 For per-user tools, [sync the catalog](#sync-catalog) after the admin attaches a per-user credential, so observed operations appear before agent traffic.
 
@@ -741,7 +741,7 @@ Restore a discovered operation to make it available again when rules permit. Res
 
 Attach a tool to a gateway to expose its operations through the gateway's MCP endpoint. Attaching the entire tool also exposes operations discovered later. Membership makes the tool reachable but does not authorize an agent to call it. The agent must allow the gateway, and rules must permit the call.
 
-You can attach a tool when you [add it](#add-tool) or later from either the tool or gateway. Refer to [Gateways](/build/gateways) for membership and grants.
+You can attach a tool when you [add it](#add-tool) or later from either the tool or gateway. Refer to [Gateways](/docs/build/gateways) for membership and grants.
 
 <Callout icon="key">Requires `gateways.manage`.</Callout>
 
@@ -835,7 +835,7 @@ dome tools update {{TOOL_NAME}} --oauth-reregister
 
 Dome registers a new client, or uses the authorization server's client-metadata document when supported. Existing users must complete OAuth consent again afterwards. The operation is rejected for manually registered clients because Dome cannot recreate a client owned by the operator.
 
-The same repair is available through [`dome_tools_update`](/reference/mcp/tools#dome_tools_update) and the [Tools API](/api/tag/tools). Use [Models OAuth](/connect/models#manage-oauth) for model connections.
+The same repair is available through [`dome_tools_update`](/docs/reference/mcp/tools#dome_tools_update) and the [Tools API](/docs/api/tag/tools). Use [Models OAuth](/docs/connect/models#manage-oauth) for model connections.
 
 ### Connect OAuth
 
@@ -993,7 +993,7 @@ Remove outbound headers by name from a tool.
 
 ## Next steps
 
-- [Tools](/concepts/resources/tools) concept for how connections and catalogs work and [Tools](/reference/resources/tools) reference for auth methods and catalog statuses
-- [Register external agents](/build/agents/external) and allow the resources they need
-- Manage gateway membership and grants in [Gateways](/build/gateways)
-- Authenticate and route runtime traffic in [Develop](/develop#authenticate)
+- [Tools](/docs/concepts/resources/tools) concept for how connections and catalogs work and [Tools](/docs/reference/resources/tools) reference for auth methods and catalog statuses
+- [Register external agents](/docs/build/agents/external) and allow the resources they need
+- Manage gateway membership and grants in [Gateways](/docs/build/gateways)
+- Authenticate and route runtime traffic in [Develop](/docs/develop#authenticate)

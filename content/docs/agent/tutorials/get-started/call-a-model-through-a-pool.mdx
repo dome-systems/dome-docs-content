@@ -192,7 +192,7 @@ Explain that Dome rewrites pool-name literals to pool UUIDs on deploy, so the us
 
 ### 6. Point at the LLM ingress
 
-Point curl at the Default gateway's [LLM ingress](/concepts/gateways/llm-gateway). Model traffic shares the same `/gateways/<id>` gateway prefix as the tools ingress from the first tutorial, and uses `/v1/chat/completions` instead of `/mcp`:
+Point curl at the Default gateway's [LLM ingress](/docs/concepts/gateways/llm-gateway). Model traffic shares the same `/gateways/<id>` gateway prefix as the tools ingress from the first tutorial, and uses `/v1/chat/completions` instead of `/mcp`:
 
 ```
 https://<gateway-host>/gateways/<DEFAULT_GATEWAY_ID>/v1/chat/completions

@@ -6,7 +6,7 @@ date: '2026-11-19'
 
 ## Escalations and guards
 
-- Send an escalation's judgment to an [External resolver](/govern/escalations), a webhook destination that receives a link to approve or deny the action until its deadline. Preview on all plans.
+- Send an escalation's judgment to an [External resolver](/docs/govern/escalations), a webhook destination that receives a link to approve or deny the action until its deadline. Preview on all plans.
 - Find the decision link in `action_url` on that destination's `escalation.judgment.create` deliveries, and `external` as the `resolver_kind` on `escalation.judgment.resolve`. Preview on all plans.
 - See a judgment's Destination and Operator Fallback with [`dome escalations judgments get`](/docs/cli/govern/escalations), and resolve one allowing operator fallback with the [`dome_escalations_judgments_resolve` MCP tool](/docs/reference/mcp/escalations). Preview on all plans.
 - Build escalation workflows on a visual canvas with an inline inspector, delete steps from the keyboard, and get clearer workflow JSON, validation feedback, and judgment wording. Preview on all plans.
@@ -14,7 +14,7 @@ date: '2026-11-19'
 
 ## Models and managed runs
 
-- Choose Gemini 4 Hydrogen, GPT-6.2 Astra, and GPT-6.2 Sol in the [model picker](/connect/models). Dome's rate book includes the GPT-6.2 models' list prices.
+- Choose Gemini 4 Hydrogen, GPT-6.2 Astra, and GPT-6.2 Sol in the [model picker](/docs/connect/models). Dome's rate book includes the GPT-6.2 models' list prices.
 - Start from `nvidia/nemotron-3-ultra-550b-a55b` in the NVIDIA model prefill, which replaces the model NVIDIA retired.
 - Managed agent runs now ride out brief network or load-balancer interruptions to the Gateway, while a spent allowance or quota fails at once. Preview on all plans.
 - Give a managed run the time with run variables such as `{{dome.now}}` or `{{dome.last_successful_run}}`; runs no longer start with a "Run context (from Dome)" block. Preview on all plans.
@@ -31,7 +31,7 @@ date: '2026-11-19'
 
 ## Dashboard look and fixes
 
-- Open [Dome Assistant](/dome-assistant) as a keyboard-accessible side rail or expand it into a full workspace, with saved conversations, suggestions, and each step shown as it runs.
+- Open [Dome Assistant](/docs/dome-assistant) as a keyboard-accessible side rail or expand it into a full workspace, with saved conversations, suggestions, and each step shown as it runs.
 - See one loading indicator, three rising dots, everywhere, plus stronger status badge colors, brighter links, and consistent cards and empty screens across the dashboard.
 - Read cut-short text in the dashboard's tooltip, confirm copies with a "Copied" tooltip, and step number fields with the arrow keys, by ten with Shift.
 - On a phone-sized window, the opened sidebar has a solid background again, and narrow windows keep each webhook subscription's actions menu.

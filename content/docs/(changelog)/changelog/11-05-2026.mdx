@@ -6,7 +6,7 @@ date: '2026-11-05'
 
 ## Model connections and integrations
 
-- See what depends on a [model connection or pool](/connect/models), including managed agents, granted agents, gateways, and pools, with [`dome models usage` or `dome models pool usage`](/docs/cli/connect/models) in CLI v1.7.0.
+- See what depends on a [model connection or pool](/docs/connect/models), including managed agents, granted agents, gateways, and pools, with [`dome models usage` or `dome models pool usage`](/docs/cli/connect/models) in CLI v1.7.0.
 - Move dependent agents to another model connection or pool as part of a delete with `--reassign-to` on `dome models rm` or `dome models pool rm`, or delete without moving them.
 - Rename a model connection or pool and the managed agents that run on it now stay pointed at the new name.
 - See each integration's last observed connection status, such as Connected, Invalid credentials, or Unreachable, on its page, the catalog, and the audit overview and Export menu.
@@ -15,7 +15,7 @@ date: '2026-11-05'
 
 ## Verification providers and sign-in
 
-- Require your Google Workspace domain as the `hd` claim on [Google verification providers](/connect/callers). Existing ones without `hd` stop verifying and show Inactive: needs hd until you add it.
+- Require your Google Workspace domain as the `hd` claim on [Google verification providers](/docs/connect/callers). Existing ones without `hd` stop verifying and show Inactive: needs hd until you add it.
 - Point an agent's act-as settings at a verification provider that requires `hd` instead of Google's issuer. Add the claim with `--oidc-required-claim hd=<your domain>`.
 - Deleting an act-as verification provider now works however many agents use it. Pinned agents and defaulting workspaces, tenants, and organizations move to their next default.
 - Stay signed in on your first browser or computer when you sign in on another; each device keeps its own session.
@@ -32,5 +32,5 @@ date: '2026-11-05'
 
 ## Triggers
 
-- Read [trigger lists](/build/triggers) in pages so they stay fast in workspaces with many triggers; `dome triggers list` still prints every trigger. Preview on all plans.
+- Read [trigger lists](/docs/build/triggers) in pages so they stay fast in workspaces with many triggers; `dome triggers list` still prints every trigger. Preview on all plans.
 - Update older Dome CLI, MCP server, and dashboard versions, which are refused once a workspace holds more than 500 triggers. Preview on all plans.
