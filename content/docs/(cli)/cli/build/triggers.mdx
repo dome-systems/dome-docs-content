@@ -133,7 +133,7 @@ Queue one run for every enabled target that can run now.
 
 Fan-out creates a bounded group of independently governed runs. Use `--fan-out-data` with an input that contains `{{variables}}`; the CSV header names exactly those variables and each subsequent row supplies one run. Use `--fan-out N` for an input with no variables. CSV data is limited to 1 MiB.
 
-Fan-out requires a paid plan and customer-controlled compute for every target. `--check` returns the plan, compute, input, and limit checks without changing or queuing anything. A fire with no fan-out flag uses the trigger's saved setting. On create and update, no fan-out flag leaves fan-out off or unchanged respectively; `--no-fan-out` explicitly disables it.
+Fan-out is available in preview on every plan and requires customer-controlled compute for every target. `--check` returns the plan, compute, input, and limit checks without changing or queuing anything. A fire with no fan-out flag uses the trigger's saved setting. On create and update, no fan-out flag leaves fan-out off or unchanged respectively; `--no-fan-out` explicitly disables it.
 
 A fan-out fire creates all runs for a target or none. A webhook body replaces the saved input, so saved CSV data applies only to empty webhook deliveries. Schedule fan-out may be unavailable until enabled for the workspace.
 

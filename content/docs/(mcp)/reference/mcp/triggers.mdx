@@ -27,7 +27,7 @@ Refer to [Managed agents](/build/agents/managed) for retry, concurrency, and cat
 | `fan_out.count` | integer | Number of runs per target for an input with no variables. Minimum `2`. |
 | `validate_only` | boolean | Return every setup check without creating, updating, or firing a trigger. |
 
-Fan-out requires a paid plan and customer-controlled compute for every target. The server validates the plan, compute connection, data shape, and configured limits before it changes or queues anything. A trigger fire queues the full fan-out group for each target or none.
+Fan-out is available in preview on every plan and requires customer-controlled compute for every target. The server validates the plan, compute connection, data shape, and configured limits before it changes or queues anything. A trigger fire queues the full fan-out group for each target or none.
 
 When `fan_out` is omitted from `dome_triggers_fire`, the trigger's saved setting applies. Pass `{ "enabled": false }` to fire one run per target for that call. Omit `fan_out` on update to preserve the saved setting; pass `{ "enabled": false }` to turn it off. A webhook body replaces the configured input, so saved CSV data applies only to empty webhook deliveries.
 

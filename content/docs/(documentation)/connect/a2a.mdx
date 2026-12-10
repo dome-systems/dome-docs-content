@@ -1,0 +1,164 @@
+---
+title: Connect agents over A2A
+sidebarTitle: Agent-to-agent (A2A)
+description: Route A2A calls through a Dome Gateway and govern the called agent, caller identity, quotas, and audit trail
+status: review
+audience: developer
+---
+
+Use Agent2Agent (A2A) when one agent needs to call another agent. Dome proxies A2A 0.3 and 1.0 requests through a Gateway, so the called agent stays behind its own endpoint while Dome evaluates rules, guards, quotas, and audit for every call.
+
+The called agent receives a Dome caller token, not the calling agent's credential. That token carries the calling agent, the end user when present, and the preceding agent chain. See [Verify and forward A2A caller tokens](/develop/a2a-caller-tokens) for the handler-side contract.
+
+## What Dome governs
+
+| Concern | How A2A handles it |
+| --- | --- |
+| Callable agents | An agent is callable only after it has an A2A invocation with its Agent Card URL. |
+| Discovery and calls | Rules decide `agent:discover` and `agent:call` on `Dome::Agent`. A caller cannot use a card it is not allowed to discover or call. |
+| Identity | Dome carries the verified end user and agent chain across every hop. The called agent never receives the caller's API key. |
+| Quotas | `agent_call` quotas can limit calls at the workspace, caller, called-agent, or end-user boundary. |
+| Audit | `agent.call` and the downstream model and tool events share an activity chain. |
+
+<Callout icon="info">A2A proxies JSON-RPC and HTTP+JSON calls for A2A 0.3 and 1.0. gRPC and push notifications are not proxied. Long-running work should be polled because a streaming connection is limited to 300 seconds.</Callout>
+
+## Before you begin
+
+- Register both the calling and called agents in the same Dome workspace.
+- Configure a Gateway that the calling agent can use.
+- Ensure the called agent exposes a reachable HTTPS Agent Card URL. The Gateway applies its normal outbound-destination guard when it reads the card and calls the agent.
+- Give the caller a rule that permits the target's `agent:discover` and `agent:call` actions.
+
+## Make an agent callable
+
+Save the called agent's Agent Card URL as its A2A invocation. An agent has at most one invocation per protocol. Updating the setting replaces the A2A URL; clearing it stops new calls through Dome.
+
+<Tabs items={["CLI", "MCP", "API"]}>
+  <Tab value="CLI">
+    ```bash
+    dome agents register \
+      --name expense-specialist \
+      --invocation a2a=https://specialist.example.com/.well-known/agent-card.json
+
+    # Or add it to an existing agent.
+    dome agents update expense-specialist \
+      --invocation a2a=https://specialist.example.com/.well-known/agent-card.json
+
+    # Remove every saved invocation.
+    dome agents update expense-specialist --clear-invocations
+    ```
+  </Tab>
+  <Tab value="MCP">
+    Use `dome_agents_register` or `dome_agents_update` with an `invocations` value for the `a2a` protocol. On update, send `"invocations": []` to remove the saved list.
+
+    ```json
+    {
+      "agent_id": "expense-specialist",
+      "invocations": [
+        {
+          "protocol": "a2a",
+          "url": "https://specialist.example.com/.well-known/agent-card.json"
+        }
+      ]
+    }
+    ```
+  </Tab>
+  <Tab value="API">
+    Send the same `invocations` array in `RegisterAgent` or `UpdateAgent`.
+
+    ```http
+    PATCH /v1/agents/{{AGENT_ID}}
+    Content-Type: application/json
+
+    {
+      "workspace_id": "{{WORKSPACE_ID}}",
+      "invocations": [
+        {
+          "protocol": "a2a",
+          "url": "https://specialist.example.com/.well-known/agent-card.json"
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+Use the dashboard at **Agents → [agent] → Settings → Agent to Agent** to configure the same setting. The page validates a saved or draft card through a selected Gateway.
+
+## Inspect the card Dome serves
+
+Dome reads the agent's card through a Gateway, then serves a rewritten, signed card that points callers back through Dome. Inspect it before giving a caller the URL: it reports the source-card result, the served card, the Dome call URLs, and the caller-token issuer, audience, and keys URL.
+
+```bash
+dome agents card expense-specialist
+```
+
+The equivalent MCP tool is `dome_agents_card`; the API operation is `InspectAgentCard`. For the dashboard, open **Settings → Agent to Agent → What callers see**. Card inspection uses a workspace Gateway and its egress policy, so an unreachable or blocked original card cannot become callable by mistake.
+
+Give callers the A2A URL in the returned served card. Do not call the registered agent URL directly: a direct call bypasses Dome's policy, identity, quota, and audit path.
+
+## Govern agent calls
+
+Calls are authorized separately from ordinary tool or model calls. Permit discovery when a caller should see an agent and permit the call when it may invoke that agent.
+
+```cedar title="Allow a coordinator to discover and call a specialist"
+permit(
+  principal == Dome::Agent::"coordinator",
+  action in [Dome::Action::"agent:discover", Dome::Action::"agent:call"],
+  resource == Dome::Agent::"expense-specialist"
+);
+```
+
+Use `principal.chain` when authorization depends on the agent that started an upstream call. The chain is empty for a direct call, and it contains the agents above the current caller, root first.
+
+```cedar title="Allow the specialist only through the coordinator"
+forbid(
+  principal,
+  action == Dome::Action::"agent:call",
+  resource == Dome::Agent::"expense-specialist"
+)
+when { principal.chain.isEmpty() };
+```
+
+Simulate a chain before you deploy it:
+
+```bash
+dome rules simulate \
+  --agent specialist \
+  --action agent:call \
+  --resource expense-specialist \
+  --resource-type agent \
+  --chain coordinator
+```
+
+The Dashboard's rule simulator offers the same **Called by** field. See [Rules](/govern/rules) for policy workflow and [A2A caller tokens](/develop/a2a-caller-tokens#write-rules-on-the-chain) for rules that apply after the called agent starts model or tool work.
+
+## Limit and investigate calls
+
+Cap calls with the `agent_call` dimension:
+
+```bash
+dome quotas set \
+  --dimension agent_call \
+  --unit calls \
+  --limit 10000 \
+  --window monthly
+```
+
+Choose a workspace, calling agent, called agent, or verified end-user subject when setting the quota. A full quota returns `429` before the target agent is contacted.
+
+Find a call and its downstream work in Audit:
+
+```bash
+dome audit query --types agent.call --since 24h
+dome audit chains --types agent.call --since 24h
+```
+
+An A2A call and the model, tool, and later A2A calls it causes share one activity ID. Open the activity chain to see the complete hop order and any policy decision or failure.
+
+## Next steps
+
+- [Verify and forward A2A caller tokens](/develop/a2a-caller-tokens) in the called agent.
+- [Agents](/build/agents) for registration, lifecycle, and API keys.
+- [Rules](/govern/rules) and [Quotas](/govern/quotas) for governance controls.
+- [Audit](/operate/audit) to investigate a call chain.

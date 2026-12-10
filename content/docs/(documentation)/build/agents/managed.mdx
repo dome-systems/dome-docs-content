@@ -364,7 +364,23 @@ On update, `--allow-local-tool` or `--deny-local-tool` replaces that list; use `
 
 Fan-out is a preview capability for managed agents on customer-controlled compute. It creates a bounded group of ordinary runs from one input: use a count for a prompt with no variables, or provide rows of values for variables in the input prompt. Each row becomes one independently governed run; prompt values are stored on the run and are not added to its audit event.
 
-Keep fan-out inputs small and review the resulting run group before enabling a schedule or webhook. The platform validates variable names and row shape before queuing work, and the organization’s fan-out limits bound both variables and runs. Fan-out never substitutes values into the system prompt. Use the [managed-agent CLI reference](/docs/cli/build/managed-agents#fan-out-a-run), [trigger CLI reference](/docs/cli/build/triggers#fan-out-runs), [managed-agent MCP reference](/docs/reference/mcp/managed-agents#fan-out-a-run), or [trigger MCP reference](/docs/reference/mcp/triggers#fan-out-runs) for the request shapes.
+Use it when the same review, enrichment, or classification task should run once for every item in a batch. Fan-out is available in preview on every plan, but every target must use customer-controlled compute.
+
+```bash title="Run one prompt for every CSV row"
+# issues.csv
+# repository,number
+# dome-docs-content-private,8
+# dome-docs-content-private,10
+
+dome managed-agents run release-reviewer \
+  --input "Review issue {{number}} in {{repository}}." \
+  --fan-out-data issues.csv \
+  --check
+```
+
+The CSV header must name exactly the variables in the input. Use `--fan-out 10` instead for an input with no variables. First use `--check` to see all setup problems without queuing work, then rerun without it. A valid fan-out queues the whole group or none; it never starts only some rows.
+
+Fan-out never substitutes values into the system prompt. The result includes a shared `fanout_id`, and each run records its index, total count, and input row so you can inspect the group in the dashboard or through run APIs. Keep inputs small, then add a [schedule or webhook trigger](/build/triggers) only after a manual dry run is sound. See the [managed-agent CLI reference](/docs/cli/build/managed-agents#fan-out-a-run), [trigger CLI reference](/docs/cli/build/triggers#fan-out-runs), [managed-agent MCP reference](/docs/reference/mcp/managed-agents#fan-out-a-run), or [trigger MCP reference](/docs/reference/mcp/triggers#fan-out-runs) for the request shapes.
 
 ## Get managed agent
 

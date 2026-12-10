@@ -29,8 +29,15 @@ Refer to [Agents](/concepts/agents) for the identity model. Register and manage 
 | `created_at` | timestamp | Registration time |
 | `updated_at` | timestamp | Last record update |
 | `last_seen_at` | timestamp | Most recent authenticated activity |
+| `invocations` | list | Protocols by which other agents can call this agent; currently one `a2a` invocation may name its Agent Card URL |
 
 An agent hierarchy may be at most 10 levels deep. Parent and child must belong to the same tenant. Hierarchy does not grant access: each agent keeps its own credentials, grants, and effective rules.
+
+## Agent-to-agent invocation
+
+An agent with an A2A invocation is callable through a Dome Gateway. The invocation stores the original Agent Card URL; Dome serves callers a rewritten, gateway-routed card so calls stay governed. The `invocations` list has at most one entry per protocol. Clear the list to stop new A2A calls through Dome.
+
+An invocation grants no access by itself. A caller must still pass `agent:discover` to find the agent and `agent:call` to reach it. See [Connect agents over A2A](/connect/a2a) for setup and [A2A caller tokens](/develop/a2a-caller-tokens) for the called agent's handler contract.
 
 ## Lifecycle
 

@@ -182,6 +182,20 @@ Use a run quota to limit how many managed-agent runs Dome queues in a UTC day or
 
 Every admitted run counts when Dome queues it, even when it is later withdrawn before it starts. A zero limit admits no runs. A full quota refuses manual runs before they enter the queue, returns HTTP `429` to webhook senders, and records a refused scheduled occurrence as `quota_exceeded`.
 
+## Limit agent-to-agent calls
+
+Use the `agent_call` dimension to cap A2A traffic through a Gateway. You can apply the quota to the workspace, a calling agent, a called agent, or a verified end user.
+
+```bash title="Limit all A2A calls in a workspace"
+dome quotas set \
+  --dimension agent_call \
+  --unit calls \
+  --limit 10000 \
+  --window monthly
+```
+
+An exhausted quota returns `429` before Dome contacts the called agent. Pair an A2A quota with `agent:discover` and `agent:call` rules; quotas bound permitted traffic but do not grant access. See [Connect agents over A2A](/connect/a2a) for the complete control flow.
+
 ## Limit one managed agent's run
 
 Use a per-run quota to cap the tokens or estimated provider spend for each run of one managed agent. This is separate from run limits such as turns or duration.

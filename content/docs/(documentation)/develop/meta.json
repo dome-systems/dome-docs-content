@@ -2,6 +2,7 @@
   "pages": [
     "index",
     "templates",
-    "oauth-client-credentials"
+    "oauth-client-credentials",
+    "a2a-caller-tokens"
   ]
 }

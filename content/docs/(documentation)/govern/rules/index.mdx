@@ -87,6 +87,31 @@ permit(
 );
 ```
 
+### Govern an agent-to-agent call
+
+A2A discovery and invocation are separate actions on `Dome::Agent`. Permit `agent:discover` when a caller may see a target's served card and `agent:call` when it may send A2A traffic through the Gateway.
+
+```cedar title="Allow a coordinator to call a specialist"
+permit(
+  principal == Dome::Agent::"coordinator",
+  action in [Dome::Action::"agent:discover", Dome::Action::"agent:call"],
+  resource == Dome::Agent::"specialist"
+);
+```
+
+Use `principal.chain` for requirements on upstream agents. It is empty for a direct call and includes the agents above the current caller for an A2A call.
+
+```cedar title="Refuse direct calls to the specialist"
+forbid(
+  principal,
+  action == Dome::Action::"agent:call",
+  resource == Dome::Agent::"specialist"
+)
+when { principal.chain.isEmpty() };
+```
+
+See [Connect agents over A2A](/connect/a2a) for the full setup and simulation workflow.
+
 ### Forbid with an exception
 
 Deny a sensitive tool for everyone, then carve out agents whose metadata marks them for it. Guard the read with `has` first, because an agent without that metadata key errors the rule out instead of matching it.
