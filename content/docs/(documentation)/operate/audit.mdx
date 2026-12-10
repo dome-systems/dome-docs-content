@@ -226,6 +226,15 @@ Filter on a `trace_id` to return events from one request. Refer to [correlation]
 dome audit query --trace-id 0af7651916cd43dd8448eb211c80319c
 ```
 
+An A2A call gives the full cross-agent chain one `activity_id`. Start from the `agent.call` event, then use the activity chain to inspect the called agent's downstream model, tool, or later A2A calls.
+
+```bash
+dome audit query --types agent.call --since 24h
+dome audit chains --types agent.call --since 24h
+```
+
+The completed `agent.call` event records the protocol and decision. The chain shows the same end user and the agents that handled each hop.
+
 ### Filter by payload
 
 Apply [payload filters](/reference/events/contracts#payload-filters) to a query.

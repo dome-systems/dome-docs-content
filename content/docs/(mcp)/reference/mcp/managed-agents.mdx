@@ -73,7 +73,7 @@ Local tools require `rules.deploy` as well as `managedagents.manage`, and they w
 | `fan_out.count` | integer | Number of runs for an input with no variables. Minimum `2`. |
 | `validate_only` | boolean | Return every setup check without queuing runs. |
 
-Fan-out is a paid-plan capability for managed agents on customer-controlled compute. The server checks the plan, compute connection, data shape, and limits before it queues any work. A successful fan-out returns the shared `fanoutId`, all `runIds`, and the checks; it queues the complete group or none.
+Fan-out is available in preview on every plan for managed agents on customer-controlled compute. The server checks the plan, compute connection, data shape, and limits before it queues any work. A successful fan-out returns the shared `fanoutId`, all `runIds`, and the checks; it queues the complete group or none.
 
 ```json title="Run once per CSV row"
 {

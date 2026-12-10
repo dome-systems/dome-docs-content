@@ -94,6 +94,48 @@ Use `--catch-up once|all|skip` to control occurrences missed while the scheduler
 
 Use a [run quota](/govern/quotas#limit-managed-agent-runs) when you also need a fixed daily or monthly limit on how many runs the trigger queues. A run quota refuses a run before it enters the queue; it does not replace `--max-concurrent`.
 
+### Fan out trigger runs
+
+Fan-out can make one run for each row in CSV data or repeat a variable-free input a fixed number of times per target. It works for a manual **Fire now**, webhook delivery, or schedule occurrence. Each target receives a complete group of independently governed runs or no runs at all.
+
+<Tabs items={["CLI", "MCP", "API"]}>
+  <Tab value="CLI">
+    ```bash
+    dome triggers create \
+      --name nightly-repository-review \
+      --kind schedule \
+      --cron "0 2 * * *" \
+      --target release-reviewer \
+      --input "Review {{repository}}." \
+      --fan-out-data repositories.csv \
+      --check
+    ```
+
+    Remove `--check` after the setup checks pass. Use `dome triggers fire … --fan-out-data repositories.csv` to override or test a saved fan-out, and `--no-fan-out` to make a single run per target instead.
+  </Tab>
+  <Tab value="MCP">
+    `dome_triggers_create`, `dome_triggers_update`, and `dome_triggers_fire` accept `fan_out` and `validate_only`.
+
+    ```json
+    {
+      "name": "nightly-repository-review",
+      "kind": "schedule",
+      "targets": ["release-reviewer"],
+      "input": "Review {{repository}}.",
+      "fan_out": {
+        "data": "repository\ndome-docs-content-private\ndome-docs-content"
+      },
+      "validate_only": true
+    }
+    ```
+  </Tab>
+  <Tab value="API">
+    Set `fan_out` in the create, update, or fire request. `data` is CSV text; use `count` only when the input has no variables. Set `validate_only: true` to return the setup checks without changing a trigger or queuing a run.
+  </Tab>
+</Tabs>
+
+The data header must name exactly the variables in the input. A webhook body replaces a saved input, so saved CSV data applies only to an empty webhook body. Schedule fan-out may be unavailable until it is enabled in the workspace.
+
 ## Create signed webhook
 
 Create a webhook trigger when another system should start a managed agent run.

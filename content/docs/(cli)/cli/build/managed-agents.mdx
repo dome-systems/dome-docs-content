@@ -151,7 +151,7 @@ Use [`dome managed-agents runs get`](#get-run) with the returned ID to inspect t
 
 ### Fan out a run
 
-Use `--fan-out-data` when `--input` contains variables such as `{{repo}}`. Its CSV header must name exactly the input variables, and each data row queues one independently governed run. Use `--fan-out N` only when the input has no variables. Fan-out is available only for paid plans and customer-controlled compute; the server checks the plan, compute, CSV shape, and configured limits before queuing any runs.
+Use `--fan-out-data` when `--input` contains variables such as `{{repo}}`. Its CSV header must name exactly the input variables, and each data row queues one independently governed run. Use `--fan-out N` only when the input has no variables. Fan-out is available in preview on every plan and requires customer-controlled compute; the server checks the plan, compute, CSV shape, and configured limits before queuing any runs.
 
 Pass `--check` to receive every setup check without creating runs. A real fan-out either queues the full group or queues none. See [Managed agents](/build/agents/managed#fan-out-a-managed-run) for the execution model and [Triggers](/docs/cli/build/triggers#fan-out-runs) to save or fire fan-out settings through a trigger.
 

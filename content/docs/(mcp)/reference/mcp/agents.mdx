@@ -60,6 +60,7 @@ Register a new AI agent on the platform. After registration, create an API key w
 | `allowed_direct_model_names` | array | No | LLM model connections the agent may invoke directly (advanced). Emits a `permit` against `Dome::LLMModel` |
 | `allowed_tools` | array | No | MCP tools the agent may call, each as `connection/tool`. Emits `mcp:call` and `mcp:discover` permits against `Dome::MCPTool` |
 | `allowed_gateway_ids` | array | No | gateway IDs the agent may reach. Emits per-gateway permit rules |
+| `invocations` | array | No | Agent-to-agent endpoints. Use one `{ "protocol": "a2a", "url": "https://agent.example.com/.well-known/agent-card.json" }` entry to make the agent callable through Dome. |
 | `actas_allowed_groups` | array | No | Groups the verified act-as identity may belong to. Emits a `forbid` unless the verified group matches |
 | `actas_allowed_emails` | array | No | Emails the agent may act on behalf of. Emits a `forbid` unless the verified email matches |
 | `actas_allowed_subjects` | array | No | Subjects the agent may act on behalf of. Emits a `forbid` unless the verified subject matches |
@@ -100,6 +101,7 @@ Update an existing agent's metadata, token lifetime, allowed resources, or act-a
 | `allowed_direct_model_names` | array | No | Replace the agent's allowed direct-model list |
 | `allowed_tools` | array | No | Replace the agent's allowed MCP tool list, each as `connection/tool` |
 | `allowed_gateway_ids` | array | No | Replace the agent's allowed gateway ID list |
+| `invocations` | array | No | Replace the agent-to-agent invocation list; at most one entry per protocol |
 | `actas_allowed_groups` | array | No | Replace the agent's act-as allowed-groups list |
 | `actas_allowed_emails` | array | No | Replace the agent's act-as allowed-emails list |
 | `actas_allowed_subjects` | array | No | Replace the agent's act-as allowed-subjects list |
@@ -117,6 +119,29 @@ Interactive access requires at least one exact `actas_allowed_emails` or
 `actas_allowed_subjects` entry. Groups cannot match an interactive user. Their
 traffic spends the agent's quotas, and interactive access cannot be combined
 with device binding.
+
+### dome_agents_card
+
+Inspect the A2A card Dome serves for a registered agent, or pass an unsaved card URL to test it before registration. Dome reads the original card through a selected workspace Gateway and reports the source-card result, the rewritten card callers receive, its Dome URL, and the caller-token issuer, audience, and keys URL.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `agent_id` | string | Conditional | Agent name or ID for a saved card; required unless `url` is supplied |
+| `url` | string | Conditional | Unsaved Agent Card URL to inspect; required unless `agent_id` is supplied |
+| `gateway_id` | string | No | Gateway used to reach the original card; required when the workspace has more than one Gateway |
+
+<Callout icon="key">Requires `agents.view`.</Callout>
+
+```json title="Inspect what A2A callers receive"
+{
+  "name": "dome_agents_card",
+  "arguments": {
+    "agent_id": "expense-specialist"
+  }
+}
+```
+
+See [Connect agents over A2A](/connect/a2a) for registration, rules, quotas, and Audit.
 
 ## Interactive grants
 

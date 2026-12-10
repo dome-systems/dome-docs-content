@@ -1,0 +1,144 @@
+---
+title: Verify and forward A2A caller tokens
+sidebarTitle: A2A caller tokens
+description: Verify the token Dome sends an agent called over A2A, read who is calling and for whom, and keep that identity on the agent's own calls
+status: review
+audience: developer
+---
+
+When one agent calls another over A2A through a Dome gateway, the called agent receives a Dome caller token instead of the caller's own credential. The token names the calling agent, the end user it acts for, and the chain of agents above it.
+
+The called agent does two things with it:
+
+- **Verify it** before it does any work, to know the request came through Dome.
+- **Forward it** on its own calls through Dome, so those calls keep acting for the same end user and the chain stays visible to rules and audit.
+
+## What the agent receives
+
+Dome sends the token in the `Authorization` header of every forwarded A2A request:
+
+```http
+Authorization: Bearer <caller token>
+```
+
+The token is an ES256-signed JWT with header `typ: dome-caller+jwt`. Its claims:
+
+| Claim | Meaning |
+|-------|---------|
+| `iss` | The gateway's origin, for example `https://<gateway-host>` |
+| `sub` | The calling agent's ID |
+| `aud` | Your agent's ID |
+| `gateway_id` | The Gateway the call went through |
+| `tenant_id`, `workspace_id` | The workspace the call ran in |
+| `end_user` | The person the caller acts for: `sub`, `email`, `verified_by` (`hmac`, `oidc`, `session`, `bound`, or `none`), and the `roles`, `groups`, and `claims` Dome verified. Absent when the caller acts for no one |
+| `chain` | The agents above the caller, root first. Absent when the caller was not itself called by an agent |
+| `chain_id` | One ID for every call in the chain, also the activity ID in audit |
+| `jti` | A unique ID for this token |
+| `iat`, `nbf`, `exp` | Valid for 6 hours |
+
+The gateway publishes its signing keys at `https://<gateway-host>/.well-known/jwks.json`. The same set is at `https://api.domesystems.ai/.well-known/dome/gateways/<gateway-id>/jwks.json`. Each gateway instance signs with its own key and keys rotate daily, so look keys up by `kid` and refetch when a `kid` is new.
+
+## Verify the token
+
+Pin the issuer to the gateway your agent is called through, and the audience to your agent's ID. Never fetch keys from an issuer the token names without checking it first.
+
+`dome agents card <agent>` prints the values for your agent as `Token issuer`, `Token audience`, and `Token keys`. The dashboard shows them under the agent's **Settings → Agent to Agent → What callers see**.
+
+The helper below uses [PyJWT](https://pyjwt.readthedocs.io) with the `crypto` extra (`pip install "pyjwt[crypto]"`):
+
+```python title="dome_caller.py"
+import contextvars
+
+import jwt
+from jwt import PyJWKClient
+
+DOME_GATEWAY = "https://<gateway-host>"  # Token issuer
+AGENT_ID = "<your agent id>"             # Token audience
+
+_keys = PyJWKClient(f"{DOME_GATEWAY}/.well-known/jwks.json", cache_keys=True, lifespan=300)
+_caller_token = contextvars.ContextVar("dome_caller_token", default=None)
+
+
+class NotFromDome(Exception):
+    """The request did not carry a valid Dome caller token."""
+
+
+def verify_dome_caller(authorization: str | None) -> dict:
+    """Verify the Dome caller token on an inbound A2A request.
+
+    Returns its claims and remembers the token for act_as_headers().
+    Raises NotFromDome when the request did not come through Dome.
+    """
+    scheme, _, token = (authorization or "").partition(" ")
+    if scheme.lower() != "bearer" or not token:
+        raise NotFromDome("no bearer token")
+    try:
+        if jwt.get_unverified_header(token).get("typ") != "dome-caller+jwt":
+            raise NotFromDome("not a Dome caller token")
+        key = _keys.get_signing_key_from_jwt(token).key  # refetches on a new kid
+        claims = jwt.decode(
+            token,
+            key,
+            algorithms=["ES256"],
+            issuer=DOME_GATEWAY,
+            audience=AGENT_ID,
+            options={"require": ["iss", "sub", "aud", "exp", "nbf", "iat"]},
+        )
+    except jwt.PyJWTError as err:
+        raise NotFromDome(str(err)) from err
+    _caller_token.set(token)
+    return claims
+
+
+def act_as_headers() -> dict:
+    """Headers for this agent's own calls through Dome while it handles the request."""
+    token = _caller_token.get()
+    return {"X-Dome-Act-As": token} if token else {}
+```
+
+Call `verify_dome_caller` first in your A2A request handler, and answer `401` when it raises:
+
+```python title="Use it in a handler"
+claims = verify_dome_caller(request.headers.get("Authorization"))
+caller = claims["sub"]                          # the agent that called you
+person = claims.get("end_user", {}).get("sub")  # who it acts for, if anyone
+above = claims.get("chain", [])                 # agents above the caller
+```
+
+## Forward the token on your own calls
+
+Your agent still authenticates to Dome with its own API key. Add the caller token, exactly as received, as `X-Dome-Act-As` on every call it makes through Dome while handling the request: model calls, MCP tool calls, and calls to other agents.
+
+```python title="Call a model through Dome as the same person"
+import httpx
+
+response = httpx.post(
+    f"{DOME_GATEWAY}/gateways/<gateway-id>/v1/messages",
+    headers={"Authorization": f"Bearer {DOME_AGENT_KEY}", **act_as_headers()},
+    json=payload,
+)
+```
+
+Dome then treats each call as your agent acting for the original end user, called by the agents above it:
+
+- Rules see the end user in `principal.act_as` and the agents above your agent in `principal.chain`.
+- Audit records the whole chain, for example coordinator → specialist → person, under the token's `chain_id`.
+- A call to another agent passes the chain on, with your agent added to it.
+
+The token only works for the agent it was sent to, with that agent's own key. Send it only to Dome, never to a third party. A chain stops at 8 agents.
+
+## Write rules on the chain
+
+`principal.chain` is a set of agents, empty for a direct call. For example, this rule makes the evaluator reachable only through another agent:
+
+```cedar title="Only through a coordinator"
+forbid (principal, action == Dome::Action::"agent:call", resource == Dome::Agent::"evaluator")
+when { principal.chain.isEmpty() };
+```
+
+And this one lets a specialist use a tool only when the coordinator started the chain:
+
+```cedar title="Only on the coordinator's behalf"
+permit (principal == Dome::Agent::"specialist", action == Dome::Action::"mcp:call", resource)
+when { principal.chain.contains(Dome::Agent::"coordinator") };
+```

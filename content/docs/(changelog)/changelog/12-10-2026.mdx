@@ -1,0 +1,20 @@
+---
+title: December 10, 2026
+description: 'Agent-to-agent calls and imports updates released December 10, 2026.'
+date: '2026-12-10'
+---
+
+## Agent-to-agent calls
+
+- Let agents call other agents through a Dome Gateway over A2A 0.3 and 1.0, with each call decided by your rules, guards, quotas, and audit.
+- Keep the end user and the chain of calling agents attached to every call between agents.
+- Make an agent callable by adding its Agent Card URL under Settings → Agent to Agent.
+- Check the What callers see panel for the card Dome serves in the agent's place and the URLs to call it through Dome.
+- Register or update an A2A agent with `dome agents register` and `update` using `--invocation a2a=<Agent Card URL>`.
+- Inspect what callers see through a Gateway with `dome agents card`, the `dome_agents_card` MCP tool, or the `InspectAgentCard` RPC.
+- Govern calls between agents with the `agent:call` and `agent:discover` actions on `Dome::Agent`, and simulate a call from a called agent with `dome rules simulate --chain`.
+- Cap calls between agents with `dome quotas set --dimension agent_call`.
+
+## Imports
+
+- Import exports that contain a router and the classifier, pools, or models it uses; each resource is now created before the router that names it.

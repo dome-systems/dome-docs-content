@@ -1,0 +1,132 @@
+---
+title: December 9, 2026
+description: 'Managed agent fan-out updates released December 9, 2026.'
+date: '2026-12-09'
+---
+
+## Fan-out for managed agents
+
+- Run one managed agent's prompt as many runs at once from Run now, a trigger's Fire now, or a webhook trigger, on your own Compute. Available on all plans.
+- Write `{{name}}` variables into the prompt and upload a CSV whose header names exactly those variables to get one run per row.
+- Enter a number to run a prompt with no variables that many times.
+- Fan out schedule triggers in the dashboard: one run per CSV row, or n runs, per target on each occurrence.
+- Check a fan-out's setup on its own as a dry run before starting it; setup checks report every problem at once.
+- Setup checks now explain a missing data file or run count in words that read correctly in the CLI, the Dome MCP server, and the dashboard.
+- Find a fan-out's runs grouped together on the Runs tabs.
+
+## CLI, MCP server, and API
+
+- Fan out from the CLI with `--fan-out-data`, `--fan-out`, and `--check` on `dome managed-agents run` and `dome triggers fire`, `create`, and `update`; triggers also take `--no-fan-out`.
+- Pass `fan_out` and `validate_only` to the `dome_managed_agents_run` and `dome_triggers_*` MCP tools or the API; runs carry `fanout_id`, `fanout_index`, and `fanout_count`.
+
+## Compute
+
+- Choose where a managed agent's runs execute with Compute, from the Compute page under Run, `dome compute`, or the Dome MCP tools. Preview on all plans.
+- Keep the built-in `dome` connection on Dome's compute, or add your own sandbox provider account, bind an agent with `--compute`, and see where each run executed.
+- Run managed agents in Vercel Sandboxes in your own Vercel team with `dome compute create --provider vercel`. A run limit your Vercel plan doesn't allow fails at once, naming the plan.
+- Run managed agents in your own E2B team with `dome compute create --provider e2b`. Each run gets a fresh sandbox whose outbound traffic is limited to your Gateway.
+- Runs on your own Compute now fail with "compute unavailable" if the workspace moves to a self-hosted gateway. Runs already in progress finish as before.
+- Runs on your own Compute now ride out brief interruptions reaching Dome, retrying failed credential renewals within seconds, and agents with short token lifetimes no longer stop mid-run.
+
+## Fan-out runs
+
+- Run one managed agent's prompt as many runs at once on your own Compute, from Run now, a trigger's Fire now, or a webhook trigger. Preview on all plans.
+- Upload a CSV whose header names the prompt's `{{name}}` variables for one run per row, or enter a number to repeat a prompt with no variables.
+- Check a fan-out as a dry run that reports every problem at once, and find a fan-out's runs grouped on the Runs tabs.
+- Fan out from the CLI with `--fan-out-data`, `--fan-out`, and `--check` on `dome managed-agents run` and `dome triggers fire`, `create`, and `update`.
+- Read fan-out setup check messages that make sense in the CLI and Dome MCP server as well as the dashboard, such as "Give data or a number of runs, not both."
+
+## Local tools
+
+- Let managed agents on your own Compute run bash and the file tools in their sandbox, each call governed by your rules. Preview on all plans.
+- Set rules such as `bash(git *)` with `--allow-local-tool` and `--deny-local-tool` on `dome managed-agents create` and `update`. Deny beats allow.
+- See every command a run's machine is guaranteed to have, from bash, ls, and cat through python3 and git, in the Local tools setting, CLI help, and MCP tools.
+
+## Audit
+
+- Spot compute connections in the audit log as Compute resources, with a purple Compute badge, the provider's mark, and a link to the connection's page.
+- Review records of compute machines Dome creates or ends in your provider account, what each setup check found, and when a run's failed attempt is retried.
+- Read why a run couldn't get compute, what each credential read was for, and which settings an update changed, with the provider kept after a connection is deleted.
+
+## Compute for managed agents
+
+- Run managed agents on your own Tensorlake account: add a Compute connection, choose it in an agent's Compute setting, and see where each run executed. Preview on all plans.
+- Manage connections from the Compute page under Run in the sidebar, `dome compute`, or the `dome_compute_*` MCP tools; every workspace also has a built-in `dome` connection on Dome's compute.
+- Bind an agent with `dome managed-agents create|update --compute <name-or-id>`, and check where its runs executed with `dome managed-agents runs list|get`.
+- Add provider credentials once: they're write-only and never returned.
+- Runs on your own Compute now ride out brief interruptions reaching Dome: a failed credential renewal retries within seconds, and agents with a short token lifetime no longer stop mid-run.
+
+## Compute for managed agents
+
+- Run managed agents in sandboxes in your own E2B team, each run in a fresh sandbox whose outbound traffic is limited to your Gateway. Preview on all plans.
+- Choose where a managed agent's runs execute with its Compute setting, from the Compute page under Run, `dome compute`, or the `dome_compute_*` MCP tools. Preview on all plans.
+- Connect E2B with `dome compute create --provider e2b --credential api_key=<key>`, then point an agent at it with `dome managed-agents update <agent> --compute <connection>`.
+- Keep runs on Dome's own compute with the built-in `dome` connection every workspace has.
+- See where each run executed with `dome managed-agents runs list` and `get`. Provider credentials are write-only and never returned.
+
+## Compute for managed agents
+
+- Choose where a managed agent's runs execute with its new Compute setting, managed from the Compute page under Run in the sidebar. Preview on all plans.
+- Connect a Vercel team as Compute and run managed agents in Vercel Sandboxes in your own account. Preview on all plans.
+- Create a Vercel connection with `dome compute create --provider vercel`, giving a `token` credential and the `team_id` and `project_id` settings.
+- Manage connections with `dome compute` or the `dome_compute_*` MCP tools. Provider credentials are write-only and never returned.
+- Bind an agent to a connection with `dome managed-agents create|update --compute <name-or-id>`, and see where each run executed with `dome managed-agents runs list|get`.
+- Keep runs on Dome's own compute with the built-in `dome` connection every workspace has.
+- Get an immediate failure naming your Vercel plan when an agent's run limit is longer than that plan allows.
+
+## Local tools for managed agents
+
+- Let managed agents on your own Compute run local tools, `bash` and the file tools, in their sandbox, with each call governed by your rules. Available on all plans.
+- Set allow and deny rules on an agent, such as `bash(git *)` or `read_file(/tmp/work/*)`. Deny beats allow, and the rules page files them under Allow and Deny.
+- Set rules with repeatable `--allow-local-tool` and `--deny-local-tool` flags on `dome managed-agents create` and `update`, and clear them with `--clear-local-tools` on `update`.
+- Use `local_tools_allow`, `local_tools_deny`, and `clear_local_tools` in the MCP tools, or `local_tools` on `ManagedAgent` in the API.
+- Setting local-tool rules needs `rules.deploy`, and they are refused on the built-in `dome` Compute.
+
+## Local tool rules
+
+- Count on a `bash` rule with a pattern, such as `bash(git *)`, to refuse commands Dome can't check piece by piece, including `[[ … ]]` tests and `${var:-default}` expansions.
+- Add a `bash` rule with no pattern to allow those commands. Managed agents are told which forms to avoid, and a refusal tells the agent how to rewrite.
+- See every command a run's machine is guaranteed to have, from bash, ls, and cat through python3 and git, in the Local tools setting, CLI help, and MCP tools.
+- A `bash` rule for a program outside that list, such as `bash(sleep *)`, still saves with a warning.
+- See the command-splitting condition on a managed agent's Security tab only on `bash` rules, not on `read_file`, `write_file`, or `edit_file` rules.
+
+## Managed agents on AWS Nitro Sandboxes
+
+- Run managed agents in AWS Nitro Sandboxes in your own Amazon EKS cluster, each run in its own isolated VM, through an IAM role you control. Preview on all plans.
+- Limit Dome's access to each run's own sandbox with a Kubernetes role and an admission rule you apply; Dome stores no credentials for the connection.
+- Create a connection with `dome compute create --provider aws-nitro` and the `region`, `cluster_name`, `namespace`, and `role_arn` settings; `dome compute providers` prints the setup steps.
+- Follow a guided, step-by-step setup when creating an AWS Nitro connection and on its page, with syntax-highlighted snippets and copy buttons named for what they copy.
+- Re-run the setup check with `dome compute check --wait`, the `dome_compute_check` MCP tool, or `CheckComputeConnection`; its result is the connection's `setup_check`.
+- Add the `sts:ExternalId` condition from the connection's trust policy to the IAM role. Dome refuses AWS Nitro runs, with failure code `external_id_not_required`, and fails the setup check until you do.
+- Managed agent runs are no longer failed as refused by your provider plan when the provider rejects Dome's own request; Dome retries the run instead.
+
+## Managed agents
+
+- Create, run, and schedule managed agents and their triggers without a preview opt-in. `dome managed-agents`, `dome triggers`, and their MCP tools no longer carry the preview tag.
+- Allow a `bash` redirection to a file with its own rule, such as `bash(> /tmp/work/*)` for writes or `bash(< path)` for reads; `2>&1` and `/dev/null` need none.
+- Expect runs that use prompt caching to reach their per-run token and spend quotas sooner, as cached tokens now count toward them.
+
+## API keys, access, and gateways
+
+- Revoke or rotate an agent API key to stop its already-issued access tokens within seconds on the gateway and Dome's API, with each refused request answering 401 and audited.
+- Count on Dome-hosted gateways to refuse model and tool connections to private, loopback, or cloud metadata addresses, each audited as a denied call; a healthy failover model still serves.
+- Requests no longer fail with a spurious "unknown workspace" error while the gateway applies a configuration update, and a workspace you turned off stays off throughout.
+- Tenant and organization access from a time-limited workspace grant now ends with the grant. Revoking it keeps memberships held before, and audit records each membership removed.
+- Invite people without a Dome account with an email that opens the sign-up form; people who already use Dome still get a sign-in link.
+- Choose Z.ai's GLM-5.4 from the curated model list. The estimated rate for gpt-5.6-sol is corrected from $4/$20 to $5/$30, the rate OpenAI publishes.
+
+## Audit and escalations
+
+- Narrow the Audit Event log, Live stream, and Activity chains from one Filter, with event types grouped by category, search by dotted name such as `tool.call`, and payload fields.
+- The Audit event views now open on every event, and links and bookmarks naming the removed Agent Activity group open its event types.
+- Hide escalation judgments past their expiry deadline: hidden by default on the Pending table with Show expired, and opt-in via `--exclude-expired` or `exclude_expired`. Preview on all plans.
+- The By model and Recent calls titles on an agent's Overview now open that agent's model calls in Audit, and its tool calls too for Recent calls.
+
+## Dashboard look and feel
+
+- Read warnings, errors, and notices in one look across the dashboard, with Retry on anything that fails to load and refreshed plan-limit and billing indicators.
+- Work in dialogs with a title bar, footer buttons on the right, and loaders on working buttons; the agent topology expands to the full screen.
+- See the claims Dome reads by default as read-only rows, each with the condition a rule uses, when adding a verification provider.
+- See notifications stack at the bottom right and fan out when you point at them; the Save changes and Discard box shares the new look.
+- Compare plans from a banner under the Billing page's plan summary that offers the next plan up.
+- Tell cards from the page more easily in dark mode, with a slightly brighter edge and a thin dark ring.

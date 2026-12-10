@@ -104,6 +104,8 @@ dome export --include gateways --with-dependencies --output gateways.tf
 
 The export includes only the selected configuration and any dependencies you request. If Dome cannot render a selected resource, it lists the resource and reason rather than silently producing an incomplete file.
 
+When a router uses a classifier, pool, or model exported in the same file, Dome writes the required `depends_on` ordering. This also covers resources whose dependency is a name embedded in configuration rather than a Terraform reference. Keep the generated ordering when reviewing an export so import creates the dependencies before the router.
+
 ### Review the export file
 
 An export file carries Dome metadata that helps import match resources with an existing scope. Treat it as a configuration artifact: review changes in version control and retain it with the environment it describes.
