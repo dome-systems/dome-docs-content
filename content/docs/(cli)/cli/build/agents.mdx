@@ -3,7 +3,7 @@ title: dome agents
 description: Registers external agents, manages agent lifecycle and API keys
 ---
 
-`dome agents` registers the agents a workspace governs and manages their lifecycle, the rules assigned to them, and the API keys they authenticate with. An agent must be registered before the gateway will authorize anything it calls. Refer to [Agents](/build/agents) for the concept model.
+`dome agents` registers the agents a workspace governs and manages their lifecycle, the rules assigned to them, and the API keys they authenticate with. An agent must be registered before the gateway will authorize anything it calls. Refer to [Agents](/docs/build/agents) for the concept model.
 
 | Command | |
 |---------|---|
@@ -50,7 +50,7 @@ dome agents register --file <path>
 | `--pool` | string[] | No | LLM pool the agent may route to (repeatable). Emits a `permit` against `Dome::LLMModel` matched via `resource.pool == "<name>"` in the agent's generated bundle |
 | `--model` | string[] | No | LLM model connection the agent may invoke directly (repeatable, advanced — pools are preferred). Emits a `permit` against `Dome::LLMModel` |
 | `--tool` | string[] | No | MCP tool the agent may call, as `<connection>/<tool>` (repeatable). Emits `mcp:call` and `mcp:discover` permits against `Dome::MCPTool` |
-| `--gateway` | string[] | No | [Gateway](/build/gateways) ID (UUID) the agent may reach (repeatable). Admits the agent at the gateway endpoint and generates a membership-conditioned permit. |
+| `--gateway` | string[] | No | [Gateway](/docs/build/gateways) ID (UUID) the agent may reach (repeatable). Admits the agent at the gateway endpoint and generates a membership-conditioned permit. |
 | `--invocation` | protocol=url | No | Agent-to-agent invocation, such as `a2a=https://agent.example.com/.well-known/agent-card.json`. At most one is allowed per protocol. |
 | `--actas-allowed-group` | string[] | No | Group the agent's verified act-as identity may belong to (repeatable). Emits a `forbid` unless the verified group matches |
 | `--actas-allowed-email` | string[] | No | Email the agent may act on behalf of (repeatable). Emits a `forbid` unless the verified email matches |
@@ -162,7 +162,7 @@ Update an agent's metadata, token lifetime, allowed resources, or act-as config.
 | `--pool` | string[] | Replace the agent's allowed LLM pool list |
 | `--model` | string[] | Replace the agent's allowed direct-model list |
 | `--tool` | string[] | Replace the agent's allowed MCP tool list (`<connection>/<tool>`) |
-| `--gateway` | string[] | Replace the agent's allowed [Gateway](/build/gateways) ID list (UUIDs; repeatable) |
+| `--gateway` | string[] | Replace the agent's allowed [Gateway](/docs/build/gateways) ID list (UUIDs; repeatable) |
 | `--invocation` | protocol=url | Replace or add an A2A invocation, such as `a2a=https://agent.example.com/.well-known/agent-card.json` |
 | `--clear-invocations` | bool | Remove every saved agent-to-agent invocation |
 | `--actas-allowed-group` | string[] | Replace the agent's act-as allowed-groups list |
@@ -194,7 +194,7 @@ dome agents card [name-or-id]
 
 Read an agent's original card through a Gateway and inspect the A2A card Dome serves in its place. The result includes the Dome call URL plus the caller-token issuer, audience, and keys URL that the called agent must verify. Use it after registering an `--invocation`, before sharing the served-card URL with callers.
 
-Pass `--gateway <name-or-id>` when the workspace has more than one Gateway. Pass `--url <agent-card-url>` to check a card before saving it. The command never bypasses Gateway egress policy: an unreachable or blocked original card is reported as unusable. See [Connect agents over A2A](/connect/a2a) for configuration and policy.
+Pass `--gateway <name-or-id>` when the workspace has more than one Gateway. Pass `--url <agent-card-url>` to check a card before saving it. The command never bypasses Gateway egress policy: an unreachable or blocked original card is reported as unusable. See [Connect agents over A2A](/docs/connect/a2a) for configuration and policy.
 
 ## Lifecycle
 

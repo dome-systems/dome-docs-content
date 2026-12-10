@@ -8,7 +8,7 @@ audience: developer
 
 Use Agent2Agent (A2A) when one agent needs to call another agent. Dome proxies A2A 0.3 and 1.0 requests through a Gateway, so the called agent stays behind its own endpoint while Dome evaluates rules, guards, quotas, and audit for every call.
 
-The called agent receives a Dome caller token, not the calling agent's credential. That token carries the calling agent, the end user when present, and the preceding agent chain. See [Verify and forward A2A caller tokens](/develop/a2a-caller-tokens) for the handler-side contract.
+The called agent receives a Dome caller token, not the calling agent's credential. That token carries the calling agent, the end user when present, and the preceding agent chain. See [Verify and forward A2A caller tokens](/docs/develop/a2a-caller-tokens) for the handler-side contract.
 
 ## What Dome governs
 
@@ -131,7 +131,7 @@ dome rules simulate \
   --chain coordinator
 ```
 
-The Dashboard's rule simulator offers the same **Called by** field. See [Rules](/govern/rules) for policy workflow and [A2A caller tokens](/develop/a2a-caller-tokens#write-rules-on-the-chain) for rules that apply after the called agent starts model or tool work.
+The Dashboard's rule simulator offers the same **Called by** field. See [Rules](/docs/govern/rules) for policy workflow and [A2A caller tokens](/docs/develop/a2a-caller-tokens#write-rules-on-the-chain) for rules that apply after the called agent starts model or tool work.
 
 ## Limit and investigate calls
 
@@ -158,7 +158,7 @@ An A2A call and the model, tool, and later A2A calls it causes share one activit
 
 ## Next steps
 
-- [Verify and forward A2A caller tokens](/develop/a2a-caller-tokens) in the called agent.
-- [Agents](/build/agents) for registration, lifecycle, and API keys.
-- [Rules](/govern/rules) and [Quotas](/govern/quotas) for governance controls.
-- [Audit](/operate/audit) to investigate a call chain.
+- [Verify and forward A2A caller tokens](/docs/develop/a2a-caller-tokens) in the called agent.
+- [Agents](/docs/build/agents) for registration, lifecycle, and API keys.
+- [Rules](/docs/govern/rules) and [Quotas](/docs/govern/quotas) for governance controls.
+- [Audit](/docs/operate/audit) to investigate a call chain.

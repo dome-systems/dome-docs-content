@@ -5,7 +5,7 @@ sidebarTitle: Setup AI assistant
 description: "Machine-readable instructions for an AI agent setting up the Dome CLI, MCP server, and docs-aware workflows"
 ---
 
-These are the instructions an AI agent follows to connect a user to Dome through the CLI and MCP, and to use the Dome docs while operating the platform. Read [Setup AI assistant](/setup-ai-assistant) instead if you are running the steps yourself.
+These are the instructions an AI agent follows to connect a user to Dome through the CLI and MCP, and to use the Dome docs while operating the platform. Read [Setup AI assistant](/docs/setup-ai-assistant) instead if you are running the steps yourself.
 
 ## Goal
 
@@ -34,7 +34,7 @@ Before running any commands, present the user with this checklist and wait for c
 ```
 Here's what I'll do to connect you to Dome from this assistant.
 
-1. Install the Dome CLI if it is missing (Homebrew with `brew trust`, or the direct download on [Install](https://developer.domesystems.ai/install))
+1. Install the Dome CLI if it is missing (Homebrew with `brew trust`, or the direct download on [Install](https://developer.domesystems.ai/docs/install))
 2. Sign you in with `dome auth login` (opens your browser), then sync contexts
 3. Select a workspace with `dome context use`
 4. Add the Dome MCP server to this client
@@ -50,10 +50,10 @@ Do not start step 1 until the user confirms.
 
 Treat the published docs as source of truth while operating Dome.
 
-- **Human page:** [Setup AI assistant](https://developer.domesystems.ai/setup-ai-assistant)
-- **Install:** [Install](https://developer.domesystems.ai/install)
-- **MCP tool catalog:** [MCP](https://developer.domesystems.ai/reference/mcp)
-- **Permissions / roles:** [Permissions](https://developer.domesystems.ai/concepts/platform/permissions)
+- **Human page:** [Setup AI assistant](https://developer.domesystems.ai/docs/setup-ai-assistant)
+- **Install:** [Install](https://developer.domesystems.ai/docs/install)
+- **MCP tool catalog:** [MCP](https://developer.domesystems.ai/docs/reference/mcp)
+- **Permissions / roles:** [Permissions](https://developer.domesystems.ai/docs/concepts/platform/permissions)
 
 Machine-readable surfaces (prefer these when you need bulk context):
 
@@ -80,7 +80,7 @@ workspace.
 command -v dome && dome version || echo "Dome CLI not installed"
 ```
 
-If missing, install with Homebrew (`brew trust dome-systems/tap && brew install dome-systems/tap/dome`) or the direct download on [Install](https://developer.domesystems.ai/install). There is no `npx` package.
+If missing, install with Homebrew (`brew trust dome-systems/tap && brew install dome-systems/tap/dome`) or the direct download on [Install](https://developer.domesystems.ai/docs/install). There is no `npx` package.
 
 Confirm `dome version` prints a version.
 
@@ -167,7 +167,7 @@ Once the user confirms tools are live, run a cheap round-trip:
 - Call `dome_context_current` (or ask "What workspace am I in?")
 - Call `dome_agents_list` (or ask "List the available agents")
 
-If tools are missing, check `dome context current` and explain that RBAC hides tools the role cannot use. Link [Permissions](https://developer.domesystems.ai/concepts/platform/permissions).
+If tools are missing, check `dome context current` and explain that RBAC hides tools the role cannot use. Link [Permissions](https://developer.domesystems.ai/docs/concepts/platform/permissions).
 
 ### 6. Hand off
 
@@ -177,6 +177,6 @@ Tell the user they can now operate Dome in natural language from this chat. Offe
 - "Show the last 5 audit events."
 - "Simulate whether agent X can mcp:call tool Y."
 
-Point them at [Setup AI assistant](https://developer.domesystems.ai/setup-ai-assistant) for client tabs, example prompts, and machine-readable docs, and at [Govern your first agent](https://developer.domesystems.ai/tutorials/get-started/govern-your-first-agent) if they want a full governed demo next.
+Point them at [Setup AI assistant](https://developer.domesystems.ai/docs/setup-ai-assistant) for client tabs, example prompts, and machine-readable docs, and at [Govern your first agent](https://developer.domesystems.ai/tutorials/get-started/govern-your-first-agent) if they want a full governed demo next.
 
 Do not start that tutorial unless they ask.

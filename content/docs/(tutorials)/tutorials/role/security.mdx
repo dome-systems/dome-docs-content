@@ -63,8 +63,8 @@ To do this, you will:
 
 For this tutorial, you will need:
 
-- The [Dome CLI](/install) installed and authenticated (`dome auth login`, then `dome auth status`)
-- A tenant `admin` role (or an org `owner` / `admin` via cascade) to create the workspace, plus permission to deploy rules. Refer to [Permissions](/concepts/platform/permissions).
+- The [Dome CLI](/docs/install) installed and authenticated (`dome auth login`, then `dome auth status`)
+- A tenant `admin` role (or an org `owner` / `admin` via cascade) to create the workspace, plus permission to deploy rules. Refer to [Permissions](/docs/concepts/platform/permissions).
 
 > This tutorial runs entirely in a workspace. In a production workspace, attaching backends is typically an [operator](/tutorials/role/operator) action. Here you attach `demo-hr` yourself so you can finish the Govern loop.
 
@@ -102,7 +102,7 @@ dome gateways access grant Default role-sec-agent
 
 ## Redact contact fields
 
-A [Guard](/govern/guards) filter strips sensitive fields from tool responses before the agent sees them. Create `redact-contact.json`:
+A [Guard](/docs/govern/guards) filter strips sensitive fields from tool responses before the agent sees them. Create `redact-contact.json`:
 
 ```json title="redact-contact.json"
 {
@@ -327,4 +327,4 @@ You learned how to author and simulate Cedar, redact sensitive fields, prove den
 
 - [Developer](/tutorials/role/developer) to register agents and verify from the workload side
 - [operator](/tutorials/role/operator) to attach backends and expose gateways
-- [Simulate Rules](/govern/rules/simulate) for deeper pre-deploy checks
+- [Simulate Rules](/docs/govern/rules/simulate) for deeper pre-deploy checks

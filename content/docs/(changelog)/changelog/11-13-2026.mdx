@@ -6,7 +6,7 @@ date: '2026-11-13'
 
 ## Dome Assistant suggestions
 
-- Act on fixes [Dome Assistant](/dome-assistant) suggests for your workspace, such as an agent with far more access than it uses, a failing tool, or an expiring API key.
+- Act on fixes [Dome Assistant](/docs/dome-assistant) suggests for your workspace, such as an agent with far more access than it uses, a failing tool, or an expiring API key.
 - See only the suggestions you can apply, each reviewed by the Assistant first, with a red count in the sidebar showing what's waiting.
 - List, view, and dismiss suggestions with [`dome suggestions list|get|dismiss`](/docs/cli/govern/suggestions) in CLI v1.9.0 or the [MCP tools](/docs/reference/mcp/suggestions). Dismissing with `--everyone` applies to the whole workspace and can't be undone.
 - Search your Assistant conversations in their own Chats tab, and see a flag on any browser, CLI, or MCP session of yours unused for a month.
@@ -14,7 +14,7 @@ date: '2026-11-13'
 
 ## Guards, validators, and escalations
 
-- Protect a system prompt with the [Guards Prompt signature matcher](/govern/guards), which blocks replies carrying a stamped signature even in another case, reversed, or encoded. Preview on all plans.
+- Protect a system prompt with the [Guards Prompt signature matcher](/docs/govern/guards), which blocks replies carrying a stamped signature even in another case, reversed, or encoded. Preview on all plans.
 - Block replies that copy a long stretch of the system prompt with the Prompt echo matcher; callers get your fallback reply instead. Preview on all plans.
 - Set the matchers with `--block-prompt-signature`, `--block-prompt-echo[=N]`, and `--block-message` on [`dome guards filters create|update`](/docs/cli/govern/guards), in Block steps on responses. Preview on all plans.
 - Turn on Protect system prompt when you create a managed agent or in its Settings. Preview on all plans.
@@ -25,7 +25,7 @@ date: '2026-11-13'
 
 ## Tools and gateways
 
-- Connect a [shared OAuth tool](/connect/tools) from the Tools list right after you add it, before anyone has connected it.
+- Connect a [shared OAuth tool](/docs/connect/tools) from the Tools list right after you add it, before anyone has connected it.
 - See what a tool connection's server answered, such as "answered tools/list with an error: token is invalid", when listing tools or an OAuth sign-in fails.
 - The [Dome MCP server](/docs/cli/standalone/mcp) (`dome mcp serve`) now keeps its tools through a brief problem reaching Dome instead of hiding them until it restarts.
 - Rule and configuration changes now reach every gateway within about a second under heavy load, instead of queueing behind other workspaces' updates.

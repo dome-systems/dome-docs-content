@@ -100,14 +100,14 @@ Assign platform RBAC roles at organization, tenant, or workspace scope. Higher-s
 
 Agent authorization rules use the same hierarchy but govern runtime requests: what a registered agent may do to a tool or model. Confusing the two layers produces the wrong fix. Granting a user `operator` does not authorize an agent to call a tool. A Cedar `permit` does not grant that user platform administration.
 
-Refer to [Permissions](/concepts/platform/permissions) concept before assigning roles or writing Cedar.
+Refer to [Permissions](/docs/concepts/platform/permissions) concept before assigning roles or writing Cedar.
 
 ## Next steps
 
 With that scope hierarchy in mind, continue with:
 
-- [Permissions](/concepts/platform/permissions) concept for platform RBAC versus runtime agent authorization
-- [Import and export configuration](/manage/import-export) to move reviewed configuration between compatible scopes
-- [Architecture](/concepts/architecture) concept for where scopes sit among components, controls, and audit
-- [rules](/govern/rules) to author and deploy Cedar bundles at each scope
-- [Authorization Model](/concepts/architecture/authorization-model) concept for permit, forbid, and effective policy assembly
+- [Permissions](/docs/concepts/platform/permissions) concept for platform RBAC versus runtime agent authorization
+- [Import and export configuration](/docs/manage/import-export) to move reviewed configuration between compatible scopes
+- [Architecture](/docs/concepts/architecture) concept for where scopes sit among components, controls, and audit
+- [rules](/docs/govern/rules) to author and deploy Cedar bundles at each scope
+- [Authorization Model](/docs/concepts/architecture/authorization-model) concept for permit, forbid, and effective policy assembly

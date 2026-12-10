@@ -7,7 +7,7 @@ import { tool } from '@/snippets/glossary';
 
 <p>{tool}</p>
 
-Refer to [Tools](/connect/tools) for how to attach MCP servers, use public OAuth clients, recover dynamically registered OAuth clients, and configure upstream authentication. For gateway membership and access grants, refer to [Gateways](/docs/reference/mcp/gateway). All tools require workspace context.
+Refer to [Tools](/docs/connect/tools) for how to attach MCP servers, use public OAuth clients, recover dynamically registered OAuth clients, and configure upstream authentication. For gateway membership and access grants, refer to [Gateways](/docs/reference/mcp/gateway). All tools require workspace context.
 
 ## Tools
 
@@ -56,7 +56,7 @@ Add a new MCP server connection. Connections route the gateway to external MCP s
 | `oauth` | object | No | OAuth client config (required when `auth_method=oauth`) |
 | `field_classifications` | object | No | Field sensitivity classifications (e.g. `{"email": "PII"}`) |
 | `write_tools` | array | No | tool names classified as write operations |
-| `gateways` | array | No | [Gateway](/build/gateways) names to attach the connection to as a tool source at create time. Without it the connection is unreachable until attached (`dome_gateways_tool_source_add`). |
+| `gateways` | array | No | [Gateway](/docs/build/gateways) names to attach the connection to as a tool source at create time. Without it the connection is unreachable until attached (`dome_gateways_tool_source_add`). |
 
 <Callout icon="key">Requires `gateways.manage`.</Callout>
 
@@ -236,6 +236,6 @@ Restore a tool to `active`, clearing any prior block or deprecation.
 
 Attach backends under Connect. Named gateways and grants are a separate tool group:
 
-- [Tools](/connect/tools)
-- [Models](/connect/models)
+- [Tools](/docs/connect/tools)
+- [Models](/docs/connect/models)
 - [Gateways](/docs/reference/mcp/gateway)

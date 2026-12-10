@@ -6,7 +6,7 @@ description: "Fan one managed agent out across six retailers in your own Tensorl
 
 A sandbox gives an agent a fresh machine for every task: it can run code, use a shell, and drive a browser, then the machine is thrown away. Governed Sandboxes run Dome's managed agents in your own sandbox provider account, and govern what the agent does there. Provider keys and tool credentials stay out of the sandbox, its only way out is the agent's Gateway, and every model call, tool call, and shell command meets your Rules and lands in the audit log.
 
-<Callout icon="info">Governed Sandboxes are in preview. An organization owner or administrator turns them on with [public preview](/manage/public-preview). [Compute](/build/compute) is the resource that chooses where a managed agent runs.</Callout>
+<Callout icon="info">Governed Sandboxes are in preview. An organization owner or administrator turns them on with [public preview](/docs/manage/public-preview). [Compute](/docs/build/compute) is the resource that chooses where a managed agent runs.</Callout>
 
 <Prompt
   description="Hand this to an AI agent. It will build the price-scout agent in Dome and fan it out across six retailers in your Tensorlake account."
@@ -52,7 +52,7 @@ To do this, you will:
 
 ## Tutorial scenario
 
-`price-scout` is a [managed agent](/build/agents/managed) that checks the price and stock of one product at one retailer. You give it a CSV of retailers, and fan-out turns each row into its own run, in its own fresh Tensorlake sandbox. Each run drives a real browser through [TinyFish](https://tinyfish.ai)'s hosted MCP server, which sits behind the agent's [Gateway](/build/gateways) like any other tool.
+`price-scout` is a [managed agent](/docs/build/agents/managed) that checks the price and stock of one product at one retailer. You give it a CSV of retailers, and fan-out turns each row into its own run, in its own fresh Tensorlake sandbox. Each run drives a real browser through [TinyFish](https://tinyfish.ai)'s hosted MCP server, which sits behind the agent's [Gateway](/docs/build/gateways) like any other tool.
 
 The restriction is a Rule on the tool call, not a setting on the sandbox. The sandbox can reach only the Gateway, and the Gateway decides every TinyFish call on its `url` argument. Five retailers are approved. The sixth row, eBay, is not, so that run's browser call is refused before it reaches TinyFish.
 
@@ -129,9 +129,9 @@ The restriction is a Rule on the tool call, not a setting on the sandbox. The sa
 
 You will need the following.
 
-- The Dome CLI, version 1.15.0 or later. Refer to [Install](/install) for Homebrew and direct-download instructions.
-- An organization owner or administrator who has turned on [public preview](/manage/public-preview), on a paid plan. Fan-out is a paid-plan feature.
-- A role that can manage Compute, Gateway resources, managed agents, triggers, and Rules. Refer to [Permissions](/concepts/platform/permissions).
+- The Dome CLI, version 1.15.0 or later. Refer to [Install](/docs/install) for Homebrew and direct-download instructions.
+- An organization owner or administrator who has turned on [public preview](/docs/manage/public-preview), on a paid plan. Fan-out is a paid-plan feature.
+- A role that can manage Compute, Gateway resources, managed agents, triggers, and Rules. Refer to [Permissions](/docs/concepts/platform/permissions).
 - A [Tensorlake](https://tensorlake.ai) API key.
 - A [TinyFish](https://tinyfish.ai) API key.
 - An Anthropic API key.
@@ -173,7 +173,7 @@ vercel      Vercel      no        yes      team_id, project_id                  
 aws-nitro   AWS Nitro   no        no       region, cluster_name, namespace, role_arn  -
 ```
 
-If the command is refused, or Tensorlake shows `no` under `ENABLED`, ask an organization owner to [enable public preview](/manage/public-preview).
+If the command is refused, or Tensorlake shows `no` under `ENABLED`, ask an organization owner to [enable public preview](/docs/manage/public-preview).
 
 ## Connect Tensorlake
 
@@ -251,7 +251,7 @@ If a tool call is refused, do not try another route to the site. Write the JSON 
 
 The agent uses the asynchronous automation tool because a browser task takes minutes, longer than any single Gateway call may run. `{{dome.now}}` is a run variable that Dome fills in when each run starts.
 
-Create the agent on the `scout` Gateway and the `tensorlake` Compute. [Local tools](/build/agents/managed#use-local-tools-in-an-external-sandbox) run inside the sandbox, and the Gateway authorizes each call before it executes. These rules let the agent read and write only under `/tmp/work` and wait between polls. `curl` and `wget` are denied outright, and deny always wins.
+Create the agent on the `scout` Gateway and the `tensorlake` Compute. [Local tools](/docs/build/agents/managed#use-local-tools-in-an-external-sandbox) run inside the sandbox, and the Gateway authorizes each call before it executes. These rules let the agent read and write only under `/tmp/work` and wait between polls. `curl` and `wget` are denied outright, and deny always wins.
 
 ```bash
 dome managed-agents create \
@@ -358,7 +358,7 @@ Patagonia Better Sweater,Zappos,https://www.zappos.com/search?term=patagonia+bet
 Patagonia Better Sweater,eBay,https://www.ebay.com/sch/i.html?_nkw=patagonia+better+sweater
 ```
 
-[Fan-out](/build/agents/managed#fan-out-a-managed-run) fills `{{item}}`, `{{site}}`, and `{{url}}` in the run's input from each row, never in the system prompt. Put the CSV on a [trigger](/build/triggers), which holds the input and the data and paces the runs with `--max-concurrent`. Set the cap to what your Tensorlake plan allows at once. Runs past it wait in Dome's queue rather than failing at the provider. Check the setup first.
+[Fan-out](/docs/build/agents/managed#fan-out-a-managed-run) fills `{{item}}`, `{{site}}`, and `{{url}}` in the run's input from each row, never in the system prompt. Put the CSV on a [trigger](/docs/build/triggers), which holds the input and the data and paces the runs with `--max-concurrent`. Set the cap to what your Tensorlake plan allows at once. Runs past it wait in Dome's queue rather than failing at the provider. Check the setup first.
 
 ```bash
 dome triggers create \
@@ -551,9 +551,9 @@ You ran one managed agent as six governed runs in your own Tensorlake account, l
 
 Refer to the following docs for topics covered in this lab.
 
-- [Compute](/build/compute) to connect E2B, Vercel, or AWS Nitro instead of Tensorlake
-- [Managed agents](/build/agents/managed) for local tools, fan-out, run variables, and run limits
-- [Triggers](/build/triggers) to start runs from a webhook or a schedule
-- [Authorize Access](/govern/rules) to write and deploy Cedar Rules directly
-- [Audit and Export](/operate/audit) to stream these decisions to your own tooling
-- [Public preview](/manage/public-preview) to see every preview feature offered to your organization
+- [Compute](/docs/build/compute) to connect E2B, Vercel, or AWS Nitro instead of Tensorlake
+- [Managed agents](/docs/build/agents/managed) for local tools, fan-out, run variables, and run limits
+- [Triggers](/docs/build/triggers) to start runs from a webhook or a schedule
+- [Authorize Access](/docs/govern/rules) to write and deploy Cedar Rules directly
+- [Audit and Export](/docs/operate/audit) to stream these decisions to your own tooling
+- [Public preview](/docs/manage/public-preview) to see every preview feature offered to your organization

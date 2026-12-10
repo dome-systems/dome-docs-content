@@ -3,7 +3,7 @@ title: Compute
 description: MCP tools for sandbox compute connections
 ---
 
-Use the compute tools to configure the sandbox connection where a [managed agent](/build/agents/managed) runs. Each run attempt receives a fresh sandbox, which Dome removes at run completion. Begin with [compute](/build/compute) for the provider model, runtime behavior, lifecycle, and audit trail.
+Use the compute tools to configure the sandbox connection where a [managed agent](/docs/build/agents/managed) runs. Each run attempt receives a fresh sandbox, which Dome removes at run completion. Begin with [compute](/docs/build/compute) for the provider model, runtime behavior, lifecycle, and audit trail.
 
 The tool table groups the public compute operations by permission and effect.
 
@@ -18,13 +18,13 @@ The tool table groups the public compute operations by permission and effect.
 | `dome_compute_check` | `compute.manage` | Request an AWS Nitro setup check. |
 | `dome_compute_delete` | `compute.manage` | Delete a connection and optionally reassign attached agents. |
 
-`dome_compute_delete` also requires `managedagents.manage` when it moves managed agents. Compute is in [public preview](/manage/public-preview), and the provider catalog returns only providers enabled for the current workspace.
+`dome_compute_delete` also requires `managedagents.manage` when it moves managed agents. Compute is in [public preview](/docs/manage/public-preview), and the provider catalog returns only providers enabled for the current workspace.
 
 ## List providers
 
 Use `dome_compute_providers` before writing a connection. Its result is authoritative for supported providers, required setting and credential keys, and provider availability.
 
-For AWS Nitro, the result also contains values that belong only to the current workspace: the external ID, Dome IAM principal, trust policy, Kubernetes role, admission rule, and egress CIDRs. Use these values to prepare the cluster as described in [AWS Nitro](/build/compute/aws-nitro).
+For AWS Nitro, the result also contains values that belong only to the current workspace: the external ID, Dome IAM principal, trust policy, Kubernetes role, admission rule, and egress CIDRs. Use these values to prepare the cluster as described in [AWS Nitro](/docs/build/compute/aws-nitro).
 
 ## Create a connection
 
@@ -84,7 +84,7 @@ The following stable steps let automation identify the prerequisite that failed.
 | `admission_rule` | The required `dome-run-scope` rule is installed. |
 | `sandbox_runtime` | The `isolated-sandbox` RuntimeClass is available. |
 
-Use the [AWS Nitro guide](/build/compute/aws-nitro) to correct a failed step.
+Use the [AWS Nitro guide](/docs/build/compute/aws-nitro) to correct a failed step.
 
 ## Delete and reassign
 
@@ -103,6 +103,6 @@ Pass `compute` to `dome_managed_agents_create` or `dome_managed_agents_update`. 
 }
 ```
 
-An update changes only future runs. A run already in progress continues on its original connection. See [Managed-agent MCP tools](/reference/mcp/managed-agents), the [compute CLI](/cli/build/compute), and the [compute API](/api/tag/compute) for the equivalent interfaces.
+An update changes only future runs. A run already in progress continues on its original connection. See [Managed-agent MCP tools](/docs/reference/mcp/managed-agents), the [compute CLI](/docs/cli/build/compute), and the [compute API](/docs/api/tag/compute) for the equivalent interfaces.
 
-For runtime behavior, provider validation, sandbox lifecycle, gateway governance, audit relationships, and configuration portability, read the [compute concept](/concepts/agents/compute). Use the [import and export tools](/reference/mcp/import-export) to move non-built-in compute between scopes.
+For runtime behavior, provider validation, sandbox lifecycle, gateway governance, audit relationships, and configuration portability, read the [compute concept](/docs/concepts/agents/compute). Use the [import and export tools](/docs/reference/mcp/import-export) to move non-built-in compute between scopes.

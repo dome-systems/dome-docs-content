@@ -5,7 +5,7 @@ description: 'Connect an AI assistant to Dome with the CLI, MCP, docs, and skill
 ---
 
 <Callout icon="info">
-This page explains how to connect an external AI assistant to Dome. For Dome's built-in Assistant, conversations, and workspace Suggestions, see [Dome Assistant](/dome-assistant).
+This page explains how to connect an external AI assistant to Dome. For Dome's built-in Assistant, conversations, and workspace Suggestions, see [Dome Assistant](/docs/dome-assistant).
 </Callout>
 
 Set up an AI assistant to operate Dome alongside you. Use the CLI, MCP, docs, and skills for session, tools, and docs context:
@@ -26,7 +26,7 @@ Connect me to Dome from this assistant so I can operate the platform from chat.
 
 First, show me this plan and ask me to confirm before running anything:
 
-1. Install the Dome CLI if it is missing (Homebrew with `brew trust`, or the direct download on [Install](https://developer.domesystems.ai/install))
+1. Install the Dome CLI if it is missing (Homebrew with `brew trust`, or the direct download on [Install](https://developer.domesystems.ai/docs/install))
 2. Sign me in with `dome auth login` (opens a browser), then sync contexts
 3. Select a workspace with `dome context use`
 4. Add the Dome MCP server to this client
@@ -58,9 +58,9 @@ Before you begin, you need:
 - A Dome account ([sign up](https://app.domesystems.ai))
 - An MCP-compatible client (Claude Code, Claude Desktop, Cursor, or any MCP client)
 
-Refer to [Install](/install) if you prefer to install the CLI yourself first.
+Refer to [Install](/docs/install) if you prefer to install the CLI yourself first.
 
-The MCP server uses your active CLI session for auth and role. Tool discovery is permission-aware and fail-closed: it only exposes tools that role can use, so a `viewer` cannot register agents or deploy rules. Missing tools usually mean RBAC scope, not a broken install. Refer to [Permissions](/concepts/platform/permissions) concept for the role-to-tool mapping.
+The MCP server uses your active CLI session for auth and role. Tool discovery is permission-aware and fail-closed: it only exposes tools that role can use, so a `viewer` cannot register agents or deploy rules. Missing tools usually mean RBAC scope, not a broken install. Refer to [Permissions](/docs/concepts/platform/permissions) concept for the role-to-tool mapping.
 
 ## CLI
 
@@ -72,7 +72,7 @@ dome context sync
 dome context use <workspace>
 ```
 
-Refer to [Install](/install) for Homebrew and direct binary download instructions.
+Refer to [Install](/docs/install) for Homebrew and direct binary download instructions.
 
 ## MCP
 
@@ -350,5 +350,5 @@ Skills are multi-step workflows for agent onboarding, policy deployment, and inc
 
 - [MCP](/docs/reference/mcp) reference for the full tool catalog
 - [Govern your first agent](/tutorials/get-started/govern-your-first-agent) for a governed Studio demo
-- [Permissions](/concepts/platform/permissions) concept for the role-to-tool mapping
+- [Permissions](/docs/concepts/platform/permissions) concept for the role-to-tool mapping
 - [Interactive app](/tutorials/examples/interactive-agent) to govern the assistant as a first-class Dome agent

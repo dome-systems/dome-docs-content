@@ -7,7 +7,7 @@ import { modelPool } from '@/snippets/glossary';
 
 <p>{modelPool}</p>
 
-Refer to [Pools](/connect/pools) for routing strategies and membership. Add [model connections](/docs/reference/mcp/models) first, then group them here. All tools require workspace context.
+Refer to [Pools](/docs/connect/pools) for routing strategies and membership. Add [model connections](/docs/reference/mcp/models) first, then group them here. All tools require workspace context.
 
 ## Pools
 
@@ -35,14 +35,14 @@ Create an LLM pool.
 |-----------|------|----------|-------------|
 | `name` | string | Yes | Pool name (unique within workspace) |
 | `description` | string | No | Free-form description |
-| `match_when` | object | No | Predicate selecting this pool by request shape (e.g. `{"prompt_tokens":{"gt":100000}}`). Refer to [match_when predicates](/reference/resources/model-pools#pool-resolution) reference for the full grammar — operators (`gt`/`lt`/`eq`, `in`, `prefix`, `suffix`, `regex`) and composition (`any`, `all`, `not`). |
+| `match_when` | object | No | Predicate selecting this pool by request shape (e.g. `{"prompt_tokens":{"gt":100000}}`). Refer to [match_when predicates](/docs/reference/resources/model-pools#pool-resolution) reference for the full grammar — operators (`gt`/`lt`/`eq`, `in`, `prefix`, `suffix`, `regex`) and composition (`any`, `all`, `not`). |
 | `is_default` | bool | No | Mark as the workspace default pool |
 | `cache_ttl_secs` | int32 | No | Exact-match cache TTL (`0` disables cache) |
 | `cache_scope` | string | No | `workspace` or `caller` (default: `workspace`) |
-| `routing_strategy` | string | No | `priority_weighted`, `round_robin`, `least_loaded`, `most_quota_remaining` (default: `priority_weighted`). Refer to [Routing strategies](/reference/resources/model-pools#routing-strategies) reference. |
+| `routing_strategy` | string | No | `priority_weighted`, `round_robin`, `least_loaded`, `most_quota_remaining` (default: `priority_weighted`). Refer to [Routing strategies](/docs/reference/resources/model-pools#routing-strategies) reference. |
 | `strategy_scope` | string | No | Scope of stateful routing counters: `workspace` (default) or `caller`. Ignored by `priority_weighted`. Scopes only the tiebreak for `most_quota_remaining`. |
 | `failover_max` | string | No | Failover ceiling. `"all"` walks every member; integer `N` gives primary + N retries (`0` disables failover). Defaults to `"all"`. |
-| `gateways` | array | No | [Gateway](/build/gateways) names to attach the pool to at create time. Without it the pool is unreachable until attached (`dome_gateways_model_pool_add`). |
+| `gateways` | array | No | [Gateway](/docs/build/gateways) names to attach the pool to at create time. Without it the pool is unreachable until attached (`dome_gateways_model_pool_add`). |
 
 <Callout icon="key">Requires `gateways.manage`.</Callout>
 
@@ -57,7 +57,7 @@ When `new_name` renames a pool, managed agents configured to run on it follow th
 | `name` | string | Yes | Pool name |
 | `new_name` | string | No | Rename |
 | `description` | string | No | Update description |
-| `match_when` | object | No | Replace match predicate (pass `{}` to clear). Refer to [match_when predicates](/reference/resources/model-pools#pool-resolution) reference for the grammar. |
+| `match_when` | object | No | Replace match predicate (pass `{}` to clear). Refer to [match_when predicates](/docs/reference/resources/model-pools#pool-resolution) reference for the grammar. |
 | `cache_ttl_secs` | int32 | No | Update cache TTL (`0` disables) |
 | `cache_scope` | string | No | Update cache scope |
 | `routing_strategy` | string | No | `priority_weighted`, `round_robin`, `least_loaded`, or `most_quota_remaining` |
@@ -180,4 +180,4 @@ Remove a model from a pool. Marked destructive.
 
 - [Models](/docs/reference/mcp/models) to add the connections a pool routes across
 - [Quotas](/docs/reference/mcp/quotas) to cap spend and drive spillover
-- [Pools](/connect/pools) how-to for the full workflow
+- [Pools](/docs/connect/pools) how-to for the full workflow

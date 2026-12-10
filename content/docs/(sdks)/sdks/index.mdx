@@ -18,8 +18,8 @@ The client wraps the Dome data plane and presents one surface per concern.
 
 | Surface | Purpose |
 |---------|---------|
-| `client.gateway.tools` | List and call MCP tools through the [gateway](/concepts/architecture/dataplane). Bounded in-memory `tools/list` cache |
-| `client.gateway.llm` | OpenAI- and Anthropic-shaped LLM calls through the [LLM gateway](/connect/pools), with typed Dome error decoding |
+| `client.gateway.tools` | List and call MCP tools through the [gateway](/docs/concepts/architecture/dataplane). Bounded in-memory `tools/list` cache |
+| `client.gateway.llm` | OpenAI- and Anthropic-shaped LLM calls through the [LLM gateway](/docs/connect/pools), with typed Dome error decoding |
 | `client.gateway.openai_client()` / `anthropic_client()` | Provider-native clients pointed at the Dome ingress, for teams that want the upstream SDK shape |
 | `client.audit` | Cursor-paginated and streaming reads from hosted Audit v1 |
 | `client.activity(...)` | Stamp a run with an opaque activity ID across every gateway call and audit event |
@@ -30,7 +30,7 @@ The client wraps the Dome data plane and presents one surface per concern.
 
 - **Gateway calls from agent code.** The default. The SDK authenticates, encodes act-as, surfaces typed errors, and correlates activity. No infrastructure to deploy alongside the service.
 - **In-process Cedar checks.** Call `client.start_policy_sync()` to enable `client.check()` / `client.evaluate()` against a synced bundle. Microsecond decisions, fail-closed when no bundle is loaded.
-- **External MCP traffic.** Route through the [gateway](/concepts/architecture/dataplane) directly. Agents that don't run Python use the gateway over MCP without an SDK.
+- **External MCP traffic.** Route through the [gateway](/docs/concepts/architecture/dataplane) directly. Agents that don't run Python use the gateway over MCP without an SDK.
 
 ## Lifecycle
 
@@ -50,5 +50,5 @@ Python Client first. Adapters and Develop cover frameworks and credentials:
 
 - [Python reference](/docs/sdks/python/reference) for Client, gateway calls, and act-as
 - [Adapters](/docs/sdks/python/adapters) for LangChain and other frameworks
-- [Develop](/develop) for runtime credentials and gateway endpoints
+- [Develop](/docs/develop) for runtime credentials and gateway endpoints
 - [Examples](/tutorials/examples) for governed agent patterns

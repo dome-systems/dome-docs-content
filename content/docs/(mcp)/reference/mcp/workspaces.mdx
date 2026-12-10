@@ -7,7 +7,7 @@ import { workspace } from '@/snippets/glossary';
 
 <p>{workspace}</p>
 
-Refer to [Environments](/manage/environments) for workspace setup. Refer to [Access](/manage/access) for members.
+Refer to [Environments](/docs/manage/environments) for workspace setup. Refer to [Access](/docs/manage/access) for members.
 
 These tools span three permission tiers: list and get are visible to any caller with an active context; member, act-as, freshness, and delete require workspace `workspaces.manage` or `config.manage`; creation requires tenant-level `tenants.manage`.
 
@@ -50,7 +50,7 @@ Create a new workspace in the current tenant. The server auto-generates a URL-sa
 }
 ```
 
-Unknown `join_policy` values return `InvalidArgument`. See [Join policies](/manage/environments#join-policies).
+Unknown `join_policy` values return `InvalidArgument`. See [Join policies](/docs/manage/environments#join-policies).
 
 ### dome_workspaces_get
 
@@ -231,6 +231,6 @@ Update a workspace-scoped verification provider. You can change its name, OIDC c
 
 Tenancy and membership how-tos live under Manage:
 
-- [Prepare Environments](/manage/environments)
-- [Manage Access](/manage/access)
-- [Scopes](/concepts/platform/scopes) concept
+- [Prepare Environments](/docs/manage/environments)
+- [Manage Access](/docs/manage/access)
+- [Scopes](/docs/concepts/platform/scopes) concept

@@ -6,8 +6,8 @@ date: '2026-12-07'
 
 ## Model routing
 
-- Decide which model or pool serves each request with [routers](/build/gateways/routing) on your Gateways: deterministic rules first, then intelligent rules reading a classifier's answers to your questions, then a fallback.
-- See in [audit](/operate/audit) which router version, stage, and rule decided each call.
+- Decide which model or pool serves each request with [routers](/docs/build/gateways/routing) on your Gateways: deterministic rules first, then intelligent rules reading a classifier's answers to your questions, then a fallback.
+- See in [audit](/docs/operate/audit) which router version, stage, and rule decided each call.
 - Version routers, roll them back, and test them against a sample request before relying on them.
 - Keep your existing pool routing, which carries over as a router. Once a workspace has its own router, pool routing settings are refused.
 - Manage routers with [`dome routers`](/docs/cli/build/routing) (`create`, `deploy --file`, `rollback --to N`, `test`, `fields`, `parse`) and classifiers with `dome classifiers`, or the [`dome_routers_*` and `dome_classifiers_*` MCP tools](/docs/reference/mcp/routing).

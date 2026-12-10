@@ -17,7 +17,7 @@ Governance records both kinds of activity. The table below names each source, wh
 | Source | What it is | What it audits |
 |-------|------------|----------------|
 | **Configuration** | API, CLI, MCP, SDK, and dashboard calls that create or change settings | agent lifecycle, rule deploys, grants, credentials, workspace settings, identity and security actions |
-| **Runtime** | The [data plane](/concepts/architecture/dataplane) path that authorizes tool and model traffic | Admission, rule decisions, quotas, guards, tool and LLM call lifecycles |
+| **Runtime** | The [data plane](/docs/concepts/architecture/dataplane) path that authorizes tool and model traffic | Admission, rule decisions, quotas, guards, tool and LLM call lifecycles |
 
 Joining a configuration change to a runtime decision looks like this:
 
@@ -45,9 +45,9 @@ Product surfaces do not invent separate evidence stores. They consume the same a
 | **Webhooks** (`dome.webhook.v1`) | Slim public envelope + `data` | Real-time automation through signed HTTP delivery |
 | **OpenTelemetry / product telemetry** | Separate models | Observability and product analytics, not compliance evidence |
 
-[Audit events](/operate/audit) and [Stream Live Events](/operate/observe) both read **Audit v1**: the same workspace trail, same envelope, same type catalog, and same filter vocabulary. Audit queries and reconstructs. Streaming shows the present.
+[Audit events](/docs/operate/audit) and [Stream Live Events](/docs/operate/observe) both read **Audit v1**: the same workspace trail, same envelope, same type catalog, and same filter vocabulary. Audit queries and reconstructs. Streaming shows the present.
 
-[Subscribe to Events](/operate/webhooks) delivers a **public projection** of overlapping activity. Refer to [Webhooks](/concepts/audit/webhooks) concept for the delivery model. Webhook `event_type` values are the same names as Audit schema-v4 operations (`agent.suspend`, `tool.call`, `guard.filter.evaluate`). The wire shape, field names, PII rules, and catalog size still differ: a webhook body is a slim public envelope plus `data`, and not every audit type is delivered. There is no `access.denied` type; a refusal is the operation's own event with `result=denied`.
+[Subscribe to Events](/docs/operate/webhooks) delivers a **public projection** of overlapping activity. Refer to [Webhooks](/docs/concepts/audit/webhooks) concept for the delivery model. Webhook `event_type` values are the same names as Audit schema-v4 operations (`agent.suspend`, `tool.call`, `guard.filter.evaluate`). The wire shape, field names, PII rules, and catalog size still differ: a webhook body is a slim public envelope plus `data`, and not every audit type is delivered. There is no `access.denied` type; a refusal is the operation's own event with `result=denied`.
 
 ### What an event records
 
@@ -62,7 +62,7 @@ Every event uses the same envelope. The envelope answers the forensic questions 
 
 The payload holds event-specific detail such as the tool name or token usage. Refusal detail is in the envelope's shared `denial` block. Envelope fields stay filterable across classes, so operators do not learn a different schema per producer.
 
-Refer to [Event contracts](/reference/events/contracts#envelope) reference for field-level contracts, enum forms, and filter syntax.
+Refer to [Event contracts](/docs/reference/events/contracts#envelope) reference for field-level contracts, enum forms, and filter syntax.
 
 ### Event classes
 
@@ -83,7 +83,7 @@ Not every identity lifecycle signal is an audit event. `identity.session.created
 
 A governing decision that applied a loaded rule bundle stamps the policy snapshot into the payload: which bundle versions contributed, which rule matched, and the content-hash of the effective policy at decision time. That lets an investigator answer "which policy denied this?" and detect drift against today's deployed rules. Events with no loaded bundle omit those fields.
 
-Refer to [Event contracts](/reference/events/contracts#decision-provenance) reference for the stamped fields and which event types carry them.
+Refer to [Event contracts](/docs/reference/events/contracts#decision-provenance) reference for the stamped fields and which event types carry them.
 
 ### Correlation across sources
 
@@ -121,9 +121,9 @@ Retention and sink details are operational concerns. Conceptually, S3 (or the co
 
 With the one-trail audit model in mind, continue with:
 
-- [Event catalog](/reference/events/catalog) reference for every event type, its class, and webhook delivery
-- [Event contracts](/reference/events/contracts) reference for the Audit v1 and webhook envelopes, enum forms, and filters
-- [Audit events](/operate/audit) to query, filter, and reconstruct activity chains
-- [Stream Live Events](/operate/observe) to stream live Audit v1 events
-- [Subscribe to Events](/operate/webhooks) to deliver signed webhook projections
-- [Export Data](/manage/export) to ship retained history downstream
+- [Event catalog](/docs/reference/events/catalog) reference for every event type, its class, and webhook delivery
+- [Event contracts](/docs/reference/events/contracts) reference for the Audit v1 and webhook envelopes, enum forms, and filters
+- [Audit events](/docs/operate/audit) to query, filter, and reconstruct activity chains
+- [Stream Live Events](/docs/operate/observe) to stream live Audit v1 events
+- [Subscribe to Events](/docs/operate/webhooks) to deliver signed webhook projections
+- [Export Data](/docs/manage/export) to ship retained history downstream

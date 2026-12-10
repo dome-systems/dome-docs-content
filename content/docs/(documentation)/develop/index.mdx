@@ -5,7 +5,7 @@ description: Authenticate as an agent, call tools and models through a gateway, 
 
 **Develop** wires an agent into product code against agents, gateways, and Resources already configured in Dome. Authenticate as an agent, call tools and models through a gateway, pass identity for delegated agents when needed, and handle denials.
 
-Refer to [Architecture](/concepts/architecture) concept for the request path. Refer to [Gateways](/concepts/gateways) concept for reachability.
+Refer to [Architecture](/docs/concepts/architecture) concept for the request path. Refer to [Gateways](/docs/concepts/gateways) concept for reachability.
 
 ## Overview
 
@@ -48,21 +48,21 @@ Client bases append protocol paths to that URL:
 | OpenAI | `$DOME_GATEWAY_URL/v1` |
 | Anthropic | `$DOME_GATEWAY_URL` |
 
-Membership on the gateway determines which tools and models the endpoint exposes. Grants and rules still decide admission and actions. Build and verify URLs on [Gateways](/build/gateways#build-the-runtime-endpoint). Call examples are under [Route traffic](#route-traffic).
+Membership on the gateway determines which tools and models the endpoint exposes. Grants and rules still decide admission and actions. Build and verify URLs on [Gateways](/docs/build/gateways#build-the-runtime-endpoint). Call examples are under [Route traffic](#route-traffic).
 
 ### Delegated identity on the wire
 
-When the agent is delegated, every governed request carries verified end-user evidence in `X-Dome-Act-As`. Configure providers and the agent method in [Delegated agents](/build/agents/delegated). Application code only attaches the header. It does not verify the claim. Refer to [Pass identity for delegated agents](#pass-identity-for-delegated-agents).
+When the agent is delegated, every governed request carries verified end-user evidence in `X-Dome-Act-As`. Configure providers and the agent method in [Delegated agents](/docs/build/agents/delegated). Application code only attaches the header. It does not verify the claim. Refer to [Pass identity for delegated agents](#pass-identity-for-delegated-agents).
 
 ## Requirements
 
 Before you begin:
 
-- Register an [external agent](/build/agents/external), create its key, and [grant it access](/build/gateways#manage-agent-access) to a gateway that already has the tools or models you need as members
+- Register an [external agent](/docs/build/agents/external), create its key, and [grant it access](/docs/build/gateways#manage-agent-access) to a gateway that already has the tools or models you need as members
 - Confirm rules (and guards or quotas, if used) allow the calls you will make
 - Set `DOME_AGENT_KEY` and `DOME_GATEWAY_URL` as shown in [gateway URL](#gateway-url)
 
-Configure MCP servers, model connections, pools, credentials, and gateway membership in [Connect](/connect). Configure authorization and filtering in [Govern](/govern).
+Configure MCP servers, model connections, pools, credentials, and gateway membership in [Connect](/docs/connect). Configure authorization and filtering in [Govern](/docs/govern).
 
 ### Permissions
 
@@ -75,7 +75,7 @@ The control plane at `https://api.domesystems.ai` serves three kinds of path:
 | Path | Purpose |
 |------|---------|
 | `/api/v1/auth/token` | OAuth token endpoint: exchange an agent key or client credentials for a JWT |
-| `/v1/...` | REST API, documented in the [API reference](/api) |
+| `/v1/...` | REST API, documented in the [API reference](/docs/api) |
 | `/dome.<service>.v1.<Service>/<Method>` | Connect RPC, used by the SDKs and the CLI |
 
 Runtime tool and model calls go to the gateway, not the control plane.
@@ -127,7 +127,7 @@ expires_in = response.json()["expires_in"]
 
 The default lifetime is 10 minutes. Refresh before `expires_in`. Do not exchange a token for every gateway call.
 
-Parameters, gateway selection, errors, and MCP client setup are on [OAuth client credentials](/develop/oauth-client-credentials).
+Parameters, gateway selection, errors, and MCP client setup are on [OAuth client credentials](/docs/develop/oauth-client-credentials).
 
 <Callout type="warning">
 Store agent keys as secrets. Never send an upstream model or MCP credential from application code. The gateway injects configured credentials after authorization.
@@ -205,7 +205,7 @@ Point an OpenAI or Anthropic client at the gateway. Set `model` to a Dome pool o
 
     The same base supports `/chat/completions`, `/responses`, `/embeddings`, `/moderations`, and `/models`. Provider support can vary for embeddings, moderation, and Responses API calls.
 
-    `POST /v1/embeddings` honors OpenAI's `encoding_format` on the request body. With `float` (or omitted), the response is a JSON array of floats. With `base64`, the response is little-endian IEEE-754 float32 bytes as a string. The gateway always fetches float vectors upstream and re-encodes for the caller. Token accounting is unchanged. Any other value returns HTTP `400`. Ingress routes are on the [LLM gateway](/concepts/gateways/llm-gateway#endpoints) concept.
+    `POST /v1/embeddings` honors OpenAI's `encoding_format` on the request body. With `float` (or omitted), the response is a JSON array of floats. With `base64`, the response is little-endian IEEE-754 float32 bytes as a string. The gateway always fetches float vectors upstream and re-encodes for the caller. Token accounting is unchanged. Any other value returns HTTP `400`. Ingress routes are on the [LLM gateway](/docs/concepts/gateways/llm-gateway#endpoints) concept.
 
     Stream Chat Completions by setting `stream=True`:
 
@@ -273,13 +273,13 @@ Choose the target by setting the request's `model`:
 4. A configured routing predicate can select a pool.
 5. The workspace default pool handles the remaining request.
 
-Application code chooses a logical target. Resolution order and `match_when` are on the [Pools](/reference/resources/model-pools#pool-resolution) reference. Define membership, strategies, and failover on [Pools](/connect/pools) and connections on [Models](/connect/models).
+Application code chooses a logical target. Resolution order and `match_when` are on the [Pools](/docs/reference/resources/model-pools#pool-resolution) reference. Define membership, strategies, and failover on [Pools](/docs/connect/pools) and connections on [Models](/docs/connect/models).
 
 ## Pass identity for delegated agents
 
-When the agent is [delegated](/build/agents/delegated), attach the human identity on each request. The gateway verifies it before Cedar, routing, per-user credentials, or backend forwarding uses it.
+When the agent is [delegated](/docs/build/agents/delegated), attach the human identity on each request. The gateway verifies it before Cedar, routing, per-user credentials, or backend forwarding uses it.
 
-Send the evidence in `X-Dome-Act-As` on MCP, OpenAI, and Anthropic requests. Match the wire value to the agent's configured verification method. The method-to-header table is on [Delegated agents](/build/agents/delegated#verification-methods). Prefer OIDC or bound identity for production traffic. Configure providers on [Delegated agents](/build/agents/delegated#create-a-verification-provider).
+Send the evidence in `X-Dome-Act-As` on MCP, OpenAI, and Anthropic requests. Match the wire value to the agent's configured verification method. The method-to-header table is on [Delegated agents](/docs/build/agents/delegated#verification-methods). Prefer OIDC or bound identity for production traffic. Configure providers on [Delegated agents](/docs/build/agents/delegated#create-a-verification-provider).
 
 ### Pass OIDC identity to MCP
 
@@ -334,7 +334,7 @@ Verified claims populate `principal.act_as` for authorization and routing:
 
 Per-user connections key credentials by the verified `sub`. If the user has not connected a credential, follow the provisioning response in [Errors and denials](#errors-and-denials).
 
-The gateway forwards act-as identity upstream only when the connection explicitly configures an act-as-sourced header. Keep that egress choice in [Connect](/connect/tools#change-egress-headers).
+The gateway forwards act-as identity upstream only when the connection explicitly configures an act-as-sourced header. Keep that egress choice in [Connect](/docs/connect/tools#change-egress-headers).
 
 ## Errors and denials
 
@@ -548,7 +548,7 @@ Do not automatically retry `400`, `401`, or `403`. Refresh an expired agent toke
 
 ## Next steps
 
-- [Connect](/connect) to attach resources, group them in gateways, and configure routing
-- [Govern](/govern) to authorize actions, assign guards, and set quotas
-- [Stream Live Events](/operate/observe) to trace calls, denials, latency, and model usage
-- [Agent Identity](/concepts/agents/identity) concept for keys, tokens, and act-as claims in more depth
+- [Connect](/docs/connect) to attach resources, group them in gateways, and configure routing
+- [Govern](/docs/govern) to authorize actions, assign guards, and set quotas
+- [Stream Live Events](/docs/operate/observe) to trace calls, denials, latency, and model usage
+- [Agent Identity](/docs/concepts/agents/identity) concept for keys, tokens, and act-as claims in more depth

@@ -10,7 +10,7 @@ import { caller } from '@/snippets/glossary';
 
 ## Overview
 
-An agent is the workload. A caller is the person that workload acts for. Callers are the human side of [delegated agents](/build/agents/delegated): your application sends the person's identity in `X-Dome-Act-As`, Dome verifies it against a verification provider, and rules, quotas, egress, and audit read the verified claims.
+An agent is the workload. A caller is the person that workload acts for. Callers are the human side of [delegated agents](/docs/build/agents/delegated): your application sends the person's identity in `X-Dome-Act-As`, Dome verifies it against a verification provider, and rules, quotas, egress, and audit read the verified claims.
 
 This page covers both halves of that entity:
 
@@ -19,7 +19,7 @@ This page covers both halves of that entity:
 
 Callers are projected from audit evidence, so a caller appears only after Dome accepts delegated traffic carrying a verified identity. Nothing here creates a caller by hand.
 
-Interactive OAuth users are not added to the registry. Their identity and revocable access belong to the interactive grant that lets a person ride an agent through an MCP client. Refer to [Identity Patterns](/concepts/identity-patterns).
+Interactive OAuth users are not added to the registry. Their identity and revocable access belong to the interactive grant that lets a person ride an agent through an MCP client. Refer to [Identity Patterns](/docs/concepts/identity-patterns).
 
 ### Provider hierarchy
 
@@ -49,13 +49,13 @@ Before you begin, authenticate to Dome and select a workspace.
 | Org `owner`, `admin` | Org `config.manage` | Read org providers and set org default or required providers |
 | `admin`, `operator`, `security`, `developer` | `audit.view` | Read the Callers registry |
 
-Per-agent Act-As configuration uses agent register permissions instead. Refer to [External agents](/build/agents/external#change-end-user-identity).
+Per-agent Act-As configuration uses agent register permissions instead. Refer to [External agents](/docs/build/agents/external#change-end-user-identity).
 
 ## Create a verification provider
 
 Create a workspace-scoped verification provider that agents with delegated identity can share. Assign the returned provider ID when registering or updating an agent with `--actas-provider` / `actas_provider_id`. Agents can instead use an inherited provider or inline OIDC/HMAC material.
 
-The method you pick here must match what your application puts in `X-Dome-Act-As`. Refer to [Verification methods](/build/agents/delegated#verification-methods). How to send the header is on [Pass identity for delegated agents](/develop#pass-identity-for-delegated-agents).
+The method you pick here must match what your application puts in `X-Dome-Act-As`. Refer to [Verification methods](/docs/build/agents/delegated#verification-methods). How to send the header is on [Pass identity for delegated agents](/docs/develop#pass-identity-for-delegated-agents).
 
 In the dashboard, open **Callers → Verification** and add a provider.
 
@@ -284,7 +284,7 @@ When the workspace requires verified Act-As:
 - An agent configured with `actas_method=none` is rejected.
 - Invalid, expired, malformed, or unverifiable identity fails closed before authorization.
 
-Agent settings can be stricter than the workspace floor, but cannot weaken it. An agent can require Act-As when the workspace does not, or narrow which verified identities it may present by group, email, or subject. Set per-agent options on [External agents](/build/agents/external#change-end-user-identity).
+Agent settings can be stricter than the workspace floor, but cannot weaken it. An agent can require Act-As when the workspace does not, or narrow which verified identities it may present by group, email, or subject. Set per-agent options on [External agents](/docs/build/agents/external#change-end-user-identity).
 
 <Callout icon="key">Requires `config.manage`.</Callout>
 
@@ -440,8 +440,8 @@ Erasure removes the projected identity record and its per-agent activity rows. I
 
 ## Next steps
 
-- [delegated agents](/build/agents/delegated) to configure an agent to act for a caller and write claim-aware rules
-- [Configure Act-As on an agent](/build/agents/external#change-end-user-identity) for method, required flag, provider, and allow-lists
-- [Pass identity for delegated agents](/develop#pass-identity-for-delegated-agents) from your application
-- [Identity Patterns](/concepts/identity-patterns) to compare delegated Act-As with interactive OAuth
-- [Audit events](/operate/audit) to investigate the retained evidence behind caller activity
+- [delegated agents](/docs/build/agents/delegated) to configure an agent to act for a caller and write claim-aware rules
+- [Configure Act-As on an agent](/docs/build/agents/external#change-end-user-identity) for method, required flag, provider, and allow-lists
+- [Pass identity for delegated agents](/docs/develop#pass-identity-for-delegated-agents) from your application
+- [Identity Patterns](/docs/concepts/identity-patterns) to compare delegated Act-As with interactive OAuth
+- [Audit events](/docs/operate/audit) to investigate the retained evidence behind caller activity

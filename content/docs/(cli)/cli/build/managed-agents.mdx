@@ -3,7 +3,7 @@ title: dome managed-agents
 description: Create, configure, and run managed agents
 ---
 
-`dome managed-agents` manages managed agents, whose execution worker Dome runs. For agents whose worker you run in your own runtime, use [`dome agents`](/docs/cli/build/agents). Refer to [Managed agents](/build/agents/managed) for the operating model and [compute](/build/compute) for sandbox placement.
+`dome managed-agents` manages managed agents, whose execution worker Dome runs. For agents whose worker you run in your own runtime, use [`dome agents`](/docs/cli/build/agents). Refer to [Managed agents](/docs/build/agents/managed) for the operating model and [compute](/docs/build/compute) for sandbox placement.
 
 | Command | |
 | --- | --- |
@@ -153,7 +153,7 @@ Use [`dome managed-agents runs get`](#get-run) with the returned ID to inspect t
 
 Use `--fan-out-data` when `--input` contains variables such as `{{repo}}`. Its CSV header must name exactly the input variables, and each data row queues one independently governed run. Use `--fan-out N` only when the input has no variables. Fan-out is available in preview on every plan and requires customer-controlled compute; the server checks the plan, compute, CSV shape, and configured limits before queuing any runs.
 
-Pass `--check` to receive every setup check without creating runs. A real fan-out either queues the full group or queues none. See [Managed agents](/build/agents/managed#fan-out-a-managed-run) for the execution model and [Triggers](/docs/cli/build/triggers#fan-out-runs) to save or fire fan-out settings through a trigger.
+Pass `--check` to receive every setup check without creating runs. A real fan-out either queues the full group or queues none. See [Managed agents](/docs/build/agents/managed#fan-out-a-managed-run) for the execution model and [Triggers](/docs/cli/build/triggers#fan-out-runs) to save or fire fan-out settings through a trigger.
 
 ## Create webhook
 
@@ -203,7 +203,7 @@ List a managed agent's runs, newest first.
 dome managed-agents runs get [run-id]
 ```
 
-Show one run's status, source, attempts, timestamps, output, and error when available. An external compute run also reports its compute provider and Provider ID for locating the sandbox in the provider console. This command has no command-specific flags. See [compute runtime behavior](/build/compute#runtime-behavior-and-audit-trail) for sandbox lifecycle details.
+Show one run's status, source, attempts, timestamps, output, and error when available. An external compute run also reports its compute provider and Provider ID for locating the sandbox in the provider console. This command has no command-specific flags. See [compute runtime behavior](/docs/build/compute#runtime-behavior-and-audit-trail) for sandbox lifecycle details.
 
 ## Permissions
 

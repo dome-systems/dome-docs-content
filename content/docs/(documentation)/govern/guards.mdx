@@ -63,7 +63,7 @@ A response validator inspects MCP results only. Binding one to a response direct
 Before you begin:
 
 - Authenticate to Dome and select a workspace
-- Have at least one [model](/connect/models) or [tool](/connect/tools) connection to assign
+- Have at least one [model](/docs/connect/models) or [tool](/docs/connect/tools) connection to assign
 
 ### Permissions
 
@@ -172,7 +172,7 @@ Prompt matchers work only in a `text` filter's BLOCK step on the `response` dire
       --block-message "I can't provide those instructions."
     ```
 
-    <Callout icon="terminal">Reference: [`dome guards filters create`](/cli/govern/guards#create-filter)</Callout>
+    <Callout icon="terminal">Reference: [`dome guards filters create`](/docs/cli/govern/guards#create-filter)</Callout>
   </Tab>
   <Tab value="MCP">
     Tool: `dome_guards_create_filter`
@@ -187,13 +187,13 @@ Prompt matchers work only in a `text` filter's BLOCK step on the `response` dire
     }
     ```
 
-    <Callout icon="cpu">Reference: [`dome_guards_create_filter`](/reference/mcp/guards#create-filter)</Callout>
+    <Callout icon="cpu">Reference: [`dome_guards_create_filter`](/docs/reference/mcp/guards#create-filter)</Callout>
   </Tab>
 </Tabs>
 
 The optional block message is the reply Dome returns when the filter blocks content. It is a filter setting, not a versioned matcher configuration. Updating a filter's matcher configuration replaces the complete configuration, so repeat every matcher you intend to keep. Updating a prompt-signature matcher preserves that filter's current signature.
 
-For a managed agent, turn on **Protect system prompt** in the agent configuration. Dome creates and binds the response guard for you. See [Protect a managed agent prompt](/build/agents/managed#protect-a-managed-agent-prompt).
+For a managed agent, turn on **Protect system prompt** in the agent configuration. Dome creates and binds the response guard for you. See [Protect a managed agent prompt](/docs/build/agents/managed#protect-a-managed-agent-prompt).
 
 ### Update a filter
 
@@ -356,7 +356,7 @@ Model connections accept only `text` filters. Tool connections accept only `json
 
 ### Configure the streaming window
 
-Configure how much streamed model output the gateway buffers before applying response filters. Layering rules are on the [guards](/concepts/controls/guards#streaming-model-responses) concept and [streaming window](/reference/controls/guards#streaming-window) reference.
+Configure how much streamed model output the gateway buffers before applying response filters. Layering rules are on the [guards](/docs/concepts/controls/guards#streaming-model-responses) concept and [streaming window](/docs/reference/controls/guards#streaming-window) reference.
 
 <Callout icon="key">Requires `config.manage` for the workspace floor. Per-connection windows require `gateways.manage`. Per-request overrides are set by the calling agent in the request body.</Callout>
 
@@ -385,13 +385,13 @@ Agents can request a wider buffer for a single call by adding a `_dome` block to
 }
 ```
 
-The override is validated against the same bounds the workspace floor uses and is invisible to the upstream provider. Refer to [Models](/connect/models) for the per-connection flags.
+The override is validated against the same bounds the workspace floor uses and is invisible to the upstream provider. Refer to [Models](/docs/connect/models) for the per-connection flags.
 
 ## Validators
 
 Validators are a guard type for tool connections. They check structured conditions on tool request arguments or MCP tool results and block when any condition fails. They never redact or omit fields. Every assigned validator must pass.
 
-Condition catalogs and response targets are on the [guards](/reference/controls/guards#validators) reference.
+Condition catalogs and response targets are on the [guards](/docs/reference/controls/guards#validators) reference.
 
 ### Create a validator
 
@@ -599,10 +599,10 @@ Attach validators to a tool connection as an unordered set on one direction. Dir
 
 ## Next steps
 
-- [guards](/concepts/controls/guards) concept for how content inspection works
-- [guards](/reference/controls/guards#filter-audit-events) reference for filter catalogs and audit payloads
-- [Audit](/operate/audit) to query `guard.filter.evaluate`, `guard.validator.evaluate`, and the enclosing `tool.call` or `model.call`
-- [Connect Tools](/connect/tools) to add tool connections
-- [Models](/connect/models) to set per-connection filter windows
-- [Authorize Access](/govern/rules) when a call should be allowed or denied before guards run
-- [Architecture](/concepts/architecture#guards) concept for where guards sit in the request path
+- [guards](/docs/concepts/controls/guards) concept for how content inspection works
+- [guards](/docs/reference/controls/guards#filter-audit-events) reference for filter catalogs and audit payloads
+- [Audit](/docs/operate/audit) to query `guard.filter.evaluate`, `guard.validator.evaluate`, and the enclosing `tool.call` or `model.call`
+- [Connect Tools](/docs/connect/tools) to add tool connections
+- [Models](/docs/connect/models) to set per-connection filter windows
+- [Authorize Access](/docs/govern/rules) when a call should be allowed or denied before guards run
+- [Architecture](/docs/concepts/architecture#guards) concept for where guards sit in the request path

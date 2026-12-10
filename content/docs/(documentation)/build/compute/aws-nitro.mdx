@@ -9,7 +9,7 @@ AWS Nitro compute runs managed-agent sandboxes in an Amazon EKS cluster you cont
 
 ## Before you begin
 
-An AWS Nitro connection requires an organization with [public preview](/manage/public-preview) enabled where AWS Nitro compute is available, a Dome workspace administrator, and AWS access that can configure EKS, IAM, and Kubernetes RBAC. Use an EKS cluster running Kubernetes 1.36 or later on supported amd64 Nitro-capable capacity. EKS Auto Mode is a suitable option.
+An AWS Nitro connection requires an organization with [public preview](/docs/manage/public-preview) enabled where AWS Nitro compute is available, a Dome workspace administrator, and AWS access that can configure EKS, IAM, and Kubernetes RBAC. Use an EKS cluster running Kubernetes 1.36 or later on supported amd64 Nitro-capable capacity. EKS Auto Mode is a suitable option.
 
 The cluster needs an API endpoint that Dome can reach. If you restrict public EKS API access by CIDR, include the workspace-specific Dome egress CIDRs shown by `dome compute providers`.
 
@@ -124,4 +124,4 @@ The setup check is the first diagnostic step. The outcome separates customer con
 | A first run is slow | The EKS cluster is starting Auto Mode capacity. | Wait for nodes to start and inspect the run status. |
 | A run is refused for its external ID | The role can be assumed without this workspace's external ID. | Correct the trust policy and re-run the setup check. |
 
-Use [compute](/build/compute#runtime-behavior-and-audit-trail) to interpret the full run and cleanup audit trail. For automation, use the [compute CLI](/cli/build/compute), [compute MCP tools](/reference/mcp/compute), or [compute API](/api/tag/compute).
+Use [compute](/docs/build/compute#runtime-behavior-and-audit-trail) to interpret the full run and cleanup audit trail. For automation, use the [compute CLI](/docs/cli/build/compute), [compute MCP tools](/docs/reference/mcp/compute), or [compute API](/docs/api/tag/compute).

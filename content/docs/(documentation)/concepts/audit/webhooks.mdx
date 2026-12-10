@@ -25,7 +25,7 @@ A **subscription** matches event types and optional filters. A **destination** i
 
 Secrets (signing keys, provider credentials, secret header values, capability URLs) are write-only. They are set at create time, rotatable later, and never readable back. Reads mask every secret.
 
-An external [escalation](/govern/escalations) uses a destination as a capability-delivery boundary. Its targeted `escalation.judgment.create` delivery alone carries `data.action_url`. Other destinations receive an empty field. Anyone holding that signed URL can make the decision until expiry, so it needs the same handling as a write credential. The [Webhooks guide](/operate/webhooks#route-external-escalation-decisions) covers the required active destination and subscription.
+An external [escalation](/docs/govern/escalations) uses a destination as a capability-delivery boundary. Its targeted `escalation.judgment.create` delivery alone carries `data.action_url`. Other destinations receive an empty field. Anyone holding that signed URL can make the decision until expiry, so it needs the same handling as a write credential. The [Webhooks guide](/docs/operate/webhooks#route-external-escalation-decisions) covers the required active destination and subscription.
 
 ### What every destination guarantees
 
@@ -81,10 +81,10 @@ Dome-managed constraints for destinations and deliveries:
 
 | Path | Job |
 |------|-----|
-| [Audit events](/concepts/audit) / [Audit events](/operate/audit) | Durable forensic trail. Query and reconstruct. |
-| [Stream Live Events](/operate/observe) | Live Audit v1 stream inside Dome. |
+| [Audit events](/docs/concepts/audit) / [Audit events](/docs/operate/audit) | Durable forensic trail. Query and reconstruct. |
+| [Stream Live Events](/docs/operate/observe) | Live Audit v1 stream inside Dome. |
 | **Webhooks** | Real-time signed delivery of a public projection. |
-| [Export Data](/manage/export) | Batch and scheduled ship of retained history. |
+| [Export Data](/docs/manage/export) | Batch and scheduled ship of retained history. |
 
 Use webhooks when something must react now. Use audit or export when you need the full evidence record or a SIEM archive.
 
@@ -92,10 +92,10 @@ Use webhooks when something must react now. Use audit or export when you need th
 
 With the webhook delivery model in mind, continue with:
 
-- [Audit events](/concepts/audit) concept for the trail and how surfaces consume it
-- [Event contracts](/reference/events/contracts#webhooks) reference for the webhook envelope, headers, and bundles
-- [Event catalog](/reference/events/catalog) reference for which event types are delivered
-- [Subscribe to Events](/operate/webhooks) to create, verify, inspect, and replay
-- [Escalations](/govern/escalations) to configure workflow approvals delivered through webhooks
-- [Escalation reference](/reference/controls/escalations#webhook-payloads-and-decision-links) for decision-link payloads
-- [Export Data](/manage/export) for batch delivery of retained history
+- [Audit events](/docs/concepts/audit) concept for the trail and how surfaces consume it
+- [Event contracts](/docs/reference/events/contracts#webhooks) reference for the webhook envelope, headers, and bundles
+- [Event catalog](/docs/reference/events/catalog) reference for which event types are delivered
+- [Subscribe to Events](/docs/operate/webhooks) to create, verify, inspect, and replay
+- [Escalations](/docs/govern/escalations) to configure workflow approvals delivered through webhooks
+- [Escalation reference](/docs/reference/controls/escalations#webhook-payloads-and-decision-links) for decision-link payloads
+- [Export Data](/docs/manage/export) for batch delivery of retained history

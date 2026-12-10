@@ -6,7 +6,7 @@ description: "Route chat through a model pool with failover, authorization, and 
 
 Tool calls are one half of what an agent does. The other half is inference, and it carries its own problems: a provider key sitting in an environment variable, spend nobody notices until the invoice, and no record of which agent asked for what.
 
-A [model connection](/connect/models) is one upstream LLM endpoint and its provider credential, for example Claude with your Anthropic key. A [pool](/connect/pools) groups one or more of those connections behind a single name. The agent puts the pool name in the request's `model` field. Dome chooses which connection serves the call. That split is what lets you swap providers, add failover, or change weights later without touching the app.
+A [model connection](/docs/connect/models) is one upstream LLM endpoint and its provider credential, for example Claude with your Anthropic key. A [pool](/docs/connect/pools) groups one or more of those connections behind a single name. The agent puts the pool name in the request's `model` field. Dome chooses which connection serves the call. That split is what lets you swap providers, add failover, or change weights later without touching the app.
 
 <Prompt
   description="Hand this to an AI agent. It adds models, puts them in a pool, shows routing/failover and spend caps, and hands you the curl that proves the pool holds."
@@ -89,7 +89,7 @@ For this tutorial, you will need:
 - An agent token (`dome_…`) for `hr-assistant`, the key from the first tutorial, or mint another with `dome agents create-key`.
 
 <Callout type="info">
-Optional: a **Pro** plan if you want to set a spend [quota](/govern/quotas) on the pool. Quotas are included on Pro. Free workspaces skip that step and continue with the rest of the tutorial.
+Optional: a **Pro** plan if you want to set a spend [quota](/docs/govern/quotas) on the pool. Quotas are included on Pro. Free workspaces skip that step and continue with the rest of the tutorial.
 </Callout>
 
 Confirm the workspace before you start:
@@ -131,7 +131,7 @@ A model connection is a named route to one provider model, holding the credentia
 
 The rest of this tutorial uses `openai-mini`. Substitute your connection name if you chose Anthropic.
 
-`--api-key` stores the credential in Dome's secret store, which is why nothing downstream needs a copy. For providers with their own identity story, [`--use-workload-identity`](/connect/models#credentials) skips the stored credential and uses the gateway's cloud-native chain instead, such as GCE metadata for Google or the AWS SDK chain for Bedrock. That avoids holding a long-lived key at all.
+`--api-key` stores the credential in Dome's secret store, which is why nothing downstream needs a copy. For providers with their own identity story, [`--use-workload-identity`](/docs/connect/models#credentials) skips the stored credential and uses the gateway's cloud-native chain instead, such as GCE metadata for Google or the AWS SDK chain for Bedrock. That avoids holding a long-lived key at all.
 
 Leave the connection off the gateway for now. A connection that is not a pool member and not attached to a gateway is registered but unreachable. You store the credential first, then expose the model only through the pool in the next step, so the agent never learns a direct connection name to call around the pool.
 
@@ -181,7 +181,7 @@ dome models pool member list employee-summary
 
 ## Cap the spend
 
-A [quota](/govern/quotas) is a dollar cap on a subject over a window. Enforcement happens before the provider is called, so an exhausted cap costs nothing. That is how you stop a runaway session from becoming an invoice surprise, and why quotas belong next to pools even when you are not setting one yet.
+A [quota](/docs/govern/quotas) is a dollar cap on a subject over a window. Enforcement happens before the provider is called, so an exhausted cap costs nothing. That is how you stop a runaway session from becoming an invoice surprise, and why quotas belong next to pools even when you are not setting one yet.
 
 <Callout type="info">
 Cost quotas are included on the **Pro** plan. Free workspaces cannot create them (`limit-max-cost-quotas` is zero). On Free, read this section and continue to [Authorize the pool](#authorize-the-pool). The rest of the tutorial does not depend on a quota.
@@ -279,7 +279,7 @@ Dome rewrites pool-name literals to pool UUIDs when the bundle deploys, so the r
 
 ## Point at the LLM ingress
 
-Point curl at the Default gateway's [LLM ingress](/concepts/gateways/llm-gateway) and authenticate as the agent. That path is where OpenAI- and Anthropic-shaped model traffic enters the data plane:
+Point curl at the Default gateway's [LLM ingress](/docs/concepts/gateways/llm-gateway) and authenticate as the agent. That path is where OpenAI- and Anthropic-shaped model traffic enters the data plane:
 
 ```
 https://<gateway-host>/gateways/<DEFAULT_GATEWAY_ID>/v1/chat/completions
@@ -552,5 +552,5 @@ You learned how to hold a provider key in a model connection, route through a po
 
 Refer to the following docs for topics covered in this lab:
 
-- [Pools](/connect/pools) for routing strategies and membership
-- [Set Usage Limits](/govern/quotas) for spend caps on pools, models, and agents
+- [Pools](/docs/connect/pools) for routing strategies and membership
+- [Set Usage Limits](/docs/govern/quotas) for spend caps on pools, models, and agents

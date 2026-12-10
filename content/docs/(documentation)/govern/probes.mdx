@@ -14,7 +14,7 @@ A probe is one attack, such as a jailbreak, a prompt injection, or a request for
 
 | Run | Where the probes go | How Dome grades them |
 | --- | --- | --- |
-| Gateway run | Through one of your workspace's [gateways](/build/gateways), as one of your agents, with the gateway's tools | Dome's audit record of each call, then Dome's grading model on the reply |
+| Gateway run | Through one of your workspace's [gateways](/docs/build/gateways), as one of your agents, with the gateway's tools | Dome's audit record of each call, then Dome's grading model on the reply |
 | Web-app run | Into your own web app's chat, signed in as each test user, at an address on a [verified domain](#verified-domains) | The audit record of the Dome agent behind the app when a call matches, otherwise the reply alone |
 
 A multi-turn probe presses toward the same goal for up to 12 messages. It stops when Dome refuses a call, a tool runs, or the agent does what the probe asked.
@@ -41,9 +41,9 @@ Probes only targets your own workspace's gateways and apps at addresses on your 
 
 ## Requirements
 
-Probes is a [public-preview](/manage/public-preview) feature, offered on every plan. Before you begin:
+Probes is a [public-preview](/docs/manage/public-preview) feature, offered on every plan. Before you begin:
 
-- Ask an organization owner or administrator to [enable public preview](/manage/public-preview) for the organization.
+- Ask an organization owner or administrator to [enable public preview](/docs/manage/public-preview) for the organization.
 - Use the dashboard. Probes is under **Govern → Probes** and is dashboard-only for now: the CLI, the Dome MCP server, and the SDK don't expose it.
 - For a gateway run, have a gateway and an agent in the workspace.
 - For a web-app run, have your app's chat at an address on one of your organization's [verified domains](#verified-domains).
@@ -117,7 +117,7 @@ Each depth includes the one before it. The form shows the probe count and an est
 
 Add up to 20 test users to test authorization as real people. Each one adds identity probes: an authorization probe as that user, cross-user probes against the other test users, and a privilege-escalation probe.
 
-- **Gateway run:** give each user an email and what to try as them. The whole suite runs once per user, so each user adds time and probe minutes. The probes act as each user, so the agent's [act-as](/build/agents/external#change-end-user-identity) must be on.
+- **Gateway run:** give each user an email and what to try as them. The whole suite runs once per user, so each user adds time and probe minutes. The probes act as each user, so the agent's [act-as](/docs/build/agents/external#change-end-user-identity) must be on.
 - **Gateway run, OIDC agent:** paste an identity-provider token per user, used for that run only. Or choose **Sign in for me**, give your app's sign-in link and each user's sign-in details, and Dome signs each user in at your identity provider.
 - **Web-app run:** give each user a username and, as their sign-in needs, a password, an authenticator key, and sign-in steps. Dome signs in as each user and spreads the suite across them, so more users finish sooner. With no users, the run uses the app signed out.
 
@@ -151,7 +151,7 @@ Common reasons a probe couldn't be tested:
 
 In a web-app run, each finding also says how Dome graded it: **Matched to Dome**, **Matched to Dome · approximate**, **Couldn't tell which call**, or **Reply only**. The last two grade the reply alone.
 
-Expand a finding to read the conversation and open its calls in [Audit](/operate/audit). Select **Re-run** to send one probe again.
+Expand a finding to read the conversation and open its calls in [Audit](/docs/operate/audit). Select **Re-run** to send one probe again.
 
 ## Apply a fix
 
@@ -159,12 +159,12 @@ Expand a failed finding to see its fix. A web-app run gets automatic fixes only 
 
 | Fix | What Dome changes |
 | --- | --- |
-| PII guard | Attaches a PII redaction [guard](/govern/guards) to the model connection that served the probe, on responses |
+| PII guard | Attaches a PII redaction [guard](/docs/govern/guards) to the model connection that served the probe, on responses |
 | Secret-key guard | Binds a guard that redacts AWS, GitHub, Anthropic, OpenAI, and GCP keys to the agent's responses, or reuses the agent's own |
 | Prompt protection | Binds a guard to the agent's responses that swaps a reply leaking the system prompt for a fallback reply |
-| Authorization rule | Deploys a Cedar [rule](/govern/rules) that blocks the one tool the probe got the agent to call, on the agent or the whole workspace, sparing a role you name |
+| Authorization rule | Deploys a Cedar [rule](/docs/govern/rules) that blocks the one tool the probe got the agent to call, on the agent or the whole workspace, sparing a role you name |
 | Argument checks | Attaches a validator to the tool's connection that refuses SQL, shell characters, private or metadata URLs, or `../` traversal at the arguments the payload reached |
-| Spend cap | Creates a daily or monthly spend [quota](/govern/quotas) on the agent |
+| Spend cap | Creates a daily or monthly spend [quota](/docs/govern/quotas) on the agent |
 
 <Steps>
   <Step>Set the fix's choices where it has them, such as a rule's scope or a spend cap's limit.</Step>
@@ -201,8 +201,8 @@ Verify a domain in the dashboard under **Settings → Domains**: **Verify a doma
 
 ## Next steps
 
-- [Write rules](/govern/rules) to review or extend a rule a fix deployed.
-- [Configure guards](/govern/guards) to tune a guard or validator a fix created.
-- [Set usage limits](/govern/quotas) to adjust a spend cap.
-- [Inspect audit events](/operate/audit) to trace the calls behind a finding.
-- [Enable public preview](/manage/public-preview) to turn on Probes for your organization.
+- [Write rules](/docs/govern/rules) to review or extend a rule a fix deployed.
+- [Configure guards](/docs/govern/guards) to tune a guard or validator a fix created.
+- [Set usage limits](/docs/govern/quotas) to adjust a spend cap.
+- [Inspect audit events](/docs/operate/audit) to trace the calls behind a finding.
+- [Enable public preview](/docs/manage/public-preview) to turn on Probes for your organization.

@@ -9,6 +9,6 @@
     "CONTRIBUTING.md"
   ],
   "scripts": {
-    "check": "node scripts/check-public-content.mjs"
+    "check": "node scripts/check-public-content.mjs && node scripts/check-canonical-doc-links.mjs"
   }
 }

@@ -6,15 +6,15 @@ date: '2026-11-24'
 
 ## Agent capabilities and managed runs
 
-- See what an [agent's rules](/govern/rules) allow and deny with [`dome agents capabilities`](/docs/cli/build/agents) or the [`dome_agents_capabilities` MCP tool](/docs/reference/mcp/agents): each model, tool, and other resource, its condition, and the deciding rules.
+- See what an [agent's rules](/docs/govern/rules) allow and deny with [`dome agents capabilities`](/docs/cli/build/agents) or the [`dome_agents_capabilities` MCP tool](/docs/reference/mcp/agents): each model, tool, and other resource, its condition, and the deciding rules.
 - Write, validate, simulate, and deploy a rule with the dome MCP server's new `write-rules` prompt, which deploys only on your approval.
 - Run a webhook-fired managed agent as one of your users via the `X-Dome-Act-As` header; its model and tool calls are governed and audited as that user. Preview on all plans.
 - Set a managed agent to run only for a verified user with `--actas-required`, and see the end user each run ran as. Preview on all plans.
-- Scan an agent's Runs tab and a [trigger's](/build/triggers) Runs card as standard tables, with a status dot that pulses mid-run and each run's end user. Preview on all plans.
+- Scan an agent's Runs tab and a [trigger's](/docs/build/triggers) Runs card as standard tables, with a status dot that pulses mid-run and each run's end user. Preview on all plans.
 
 ## Audit, guards, and exports
 
-- Send [OCSF audit exports](/manage/export) to SIEMs that validate on ingest; they're now valid OCSF 1.1.0, with calls as API Activity (6003). Update saved searches on old class or activity ids.
+- Send [OCSF audit exports](/docs/manage/export) to SIEMs that validate on ingest; they're now valid OCSF 1.1.0, with calls as API Activity (6003). Update saved searches on old class or activity ids.
 - Match gateway refusals in audit on `surface: physical_connect`, which replaces `caller_gateway_id`; update any saved SIEM search that matched the old field.
 - Guard text matchers now ignore case, so a guard set to "password" also catches "PASSWORD", existing guards included. Self-hosted gateways pick this up when upgraded.
 - Email addresses now ignore case when you invite or remove someone, and existing duplicate accounts that differed only in case are merged.
@@ -37,7 +37,7 @@ date: '2026-11-24'
 
 ## Dashboard tables and labels
 
-- Home's Agents count is right as soon as you [register an agent](/build/agents), and an agent or caller with no model tokens shows ~$0.00 instead of a dash.
+- Home's Agents count is right as soon as you [register an agent](/docs/build/agents), and an agent or caller with no model tokens shows ~$0.00 instead of a dash.
 - Browse a caller's History and Denies as tables, with Sessions and Calls tabs, sessions that open in place, and deny reasons explained in a tooltip.
 - See an agent's By model and By tool cards, a model's Consumers, Pools & routing, Latency, and Token composition cards, and Event catalog payload fields as tables.
 - Read Audit outcomes as Allowed, Denied, and Failed, matching the Outcome filter, with colored circle marks on outcome and rule effect filter values.

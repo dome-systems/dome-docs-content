@@ -19,7 +19,7 @@ Use simulation to answer questions like:
 
 You can also probe a single synthetic request against the active effective rules without performing the action. That path returns the decision and the rule that determined it. Use it when you want a fast check for one agent, action, and resource before you look at historical diffs.
 
-Simulation sits between writing rules and deploying them. Refer to [Authorize Access](/govern/rules) for deploy and rollback.
+Simulation sits between writing rules and deploying them. Refer to [Authorize Access](/docs/govern/rules) for deploy and rollback.
 
 The typical workflow is:
 
@@ -190,7 +190,7 @@ Include Act-As claims when your Cedar rules reference end-user identity and you 
 
 The Act-As flags populate the `act_as` record on the principal that Cedar rules can reference. For example, a rule that checks `principal.act_as.roles.contains("admin")` evaluates against the roles you provide.
 
-Simulation accepts these claims as test input. Live requests must pass [Delegated agents](/build/agents/delegated) verification before the same values become available to rules.
+Simulation accepts these claims as test input. Live requests must pass [Delegated agents](/docs/build/agents/delegated) verification before the same values become available to rules.
 
 <Tabs items={["CLI","MCP","API","Agent"]}>
   <Tab value="CLI">
@@ -274,7 +274,7 @@ Simulation accepts these claims as test input. Live requests must pass [Delegate
 
 ## Simulate with arguments
 
-Pass per-call arguments when your rules reference `resource.arguments.<key>` and you want to verify behavior for a specific payload. Top-level keys of the JSON object become Cedar keys on the resource. Refer to [conditions on attributes or arguments](/govern/rules#condition-on-attributes-or-arguments) for the full shape.
+Pass per-call arguments when your rules reference `resource.arguments.<key>` and you want to verify behavior for a specific payload. Top-level keys of the JSON object become Cedar keys on the resource. Refer to [conditions on attributes or arguments](/docs/govern/rules#condition-on-attributes-or-arguments) for the full shape.
 
 <Callout icon="key">Requires `rules.view`.</Callout>
 
@@ -361,6 +361,6 @@ Use historical replay to answer:
 
 ## Next steps
 
-- [Write and apply Rules](/govern/rules#write-rules) through the normal rule lifecycle
-- [Delegated agents](/build/agents/delegated) so live Act-As claims match what you simulated
-- [Authorization model](/concepts/architecture/authorization-model) concept for entity attributes a simulation may reference
+- [Write and apply Rules](/docs/govern/rules#write-rules) through the normal rule lifecycle
+- [Delegated agents](/docs/build/agents/delegated) so live Act-As claims match what you simulated
+- [Authorization model](/docs/concepts/architecture/authorization-model) concept for entity attributes a simulation may reference

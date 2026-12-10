@@ -8,11 +8,11 @@ import { auditEvent } from '@/snippets/glossary';
 
 <p>{auditEvent}</p>
 
-Refer to [Audit events](/concepts/audit) concept for how the trail is shaped.
+Refer to [Audit events](/docs/concepts/audit) concept for how the trail is shaped.
 
 ## Overview
 
-Audit v1 is the public envelope and service version; the current event registry is the schema-v4 catalog. Stream Live Events shows the same record in real time. Export delivers retained history downstream. Continuous SIEM streaming is a separate forward-only path on [Export data](/manage/export#stream-audit-evidence-to-a-siem).
+Audit v1 is the public envelope and service version; the current event registry is the schema-v4 catalog. Stream Live Events shows the same record in real time. Export delivers retained history downstream. Continuous SIEM streaming is a separate forward-only path on [Export data](/docs/manage/export#stream-audit-evidence-to-a-siem).
 
 The typical workflow is:
 
@@ -32,7 +32,7 @@ Before you begin:
 
 Audit reads require platform permissions. People and scoped API keys query the trail. Agent credentials are not the usual path for investigation.
 
-All workspace roles can query events, get an event by ID, and list or get activity chains with `audit.view`. Org `owner` and `admin` can also use org-scoped `audit.view` to [query across the organization](#query-events-across-an-organization). Live streaming on [Stream Live Events](/operate/observe) uses the same permission. Batch and scheduled delivery live under [Export Data](/manage/export).
+All workspace roles can query events, get an event by ID, and list or get activity chains with `audit.view`. Org `owner` and `admin` can also use org-scoped `audit.view` to [query across the organization](#query-events-across-an-organization). Live streaming on [Stream Live Events](/docs/operate/observe) uses the same permission. Batch and scheduled delivery live under [Export Data](/docs/manage/export).
 
 | Default roles | Permission | Grants |
 |---------------|------------|--------|
@@ -126,7 +126,7 @@ Common flags: `--limit`, `--types`, `--classes`, `--results`, `--agent-id`, `--s
   </Tab>
 </Tabs>
 
-The response returns matched events plus a cursor. CLI, MCP, and dashboard use short enum tokens. The raw API uses full constants. Refer to [enum rendering](/reference/events/contracts#enum-rendering) reference.
+The response returns matched events plus a cursor. CLI, MCP, and dashboard use short enum tokens. The raw API uses full constants. Refer to [enum rendering](/docs/reference/events/contracts#enum-rendering) reference.
 
 ```json
 {
@@ -186,7 +186,7 @@ dome audit query --limit 200 --page-token <token>
 
 ### Filter by class and result
 
-Use class and result together to find denials, security signals, or audit access. Refer to [event classes](/reference/events/catalog#event-classes) reference for the catalog.
+Use class and result together to find denials, security signals, or audit access. Refer to [event classes](/docs/reference/events/catalog#event-classes) reference for the catalog.
 
 ```bash
 # Every authorization deny in the workspace
@@ -220,7 +220,7 @@ dome audit query \
 
 ### Reconstruct a request chain
 
-Filter on a `trace_id` to return events from one request. Refer to [correlation](/reference/events/contracts#correlation) reference for the `trace_id`, `operation_id`, and `parent_event_id` contract.
+Filter on a `trace_id` to return events from one request. Refer to [correlation](/docs/reference/events/contracts#correlation) reference for the `trace_id`, `operation_id`, and `parent_event_id` contract.
 
 ```bash
 dome audit query --trace-id 0af7651916cd43dd8448eb211c80319c
@@ -237,7 +237,7 @@ The completed `agent.call` event records the protocol and decision. The chain sh
 
 ### Filter by payload
 
-Apply [payload filters](/reference/events/contracts#payload-filters) to a query.
+Apply [payload filters](/docs/reference/events/contracts#payload-filters) to a query.
 
 ```bash
 # Every tool call that targeted database-query
@@ -297,11 +297,11 @@ GET /v1/audit/events/<uuid>
 </Tab>
 </Tabs>
 
-Governing decision events that applied a loaded rule bundle include [decision provenance](/reference/events/contracts#decision-provenance) in the payload (`bundle_etag`, `contributing_bundles`, `rule_id`). The dashboard decision explainer deep-links those bundles to `/rules/bundles?scope=<kind>&scopeId=<id>`.
+Governing decision events that applied a loaded rule bundle include [decision provenance](/docs/reference/events/contracts#decision-provenance) in the payload (`bundle_etag`, `contributing_bundles`, `rule_id`). The dashboard decision explainer deep-links those bundles to `/rules/bundles?scope=<kind>&scopeId=<id>`.
 
 ## List activity chains
 
-List activity chains in the active workspace. A chain is listed when any of its events matches the filter. Summary counts reflect the full chain. Refer to [activity chains](/reference/events/contracts#correlation) reference for their contract.
+List activity chains in the active workspace. A chain is listed when any of its events matches the filter. Summary counts reflect the full chain. Refer to [activity chains](/docs/reference/events/contracts#correlation) reference for their contract.
 
 <Callout icon="key">Requires `audit.view`.</Callout>
 
@@ -439,8 +439,8 @@ Webhook subscriptions keep the public `dome.webhook.v1` catalog. Do not rewrite 
 
 ## Next steps
 
-- [Event catalog](/reference/events/catalog) reference for every event type and its class
-- [Event contracts](/reference/events/contracts) reference for the Audit v1 envelope, enum forms, and filter syntax
-- [Stream Live Events](/operate/observe) to stream events as they happen
-- [Export Data](/manage/export) to ship retained records to SIEM and archival sinks
-- [Subscribe to Events](/operate/webhooks) to push signed events to external systems
+- [Event catalog](/docs/reference/events/catalog) reference for every event type and its class
+- [Event contracts](/docs/reference/events/contracts) reference for the Audit v1 envelope, enum forms, and filter syntax
+- [Stream Live Events](/docs/operate/observe) to stream events as they happen
+- [Export Data](/docs/manage/export) to ship retained records to SIEM and archival sinks
+- [Subscribe to Events](/docs/operate/webhooks) to push signed events to external systems

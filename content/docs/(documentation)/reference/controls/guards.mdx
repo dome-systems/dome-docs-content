@@ -9,7 +9,7 @@ This page lists guard types and the catalogs that back them.
 - Filters rewrite or withhold content.
 - Validators are pure predicates that block tool traffic when structured checks fail.
 
-For how content inspection works, see the [Guards](/concepts/controls/guards) concept. To configure guards, see [Inspect content](/govern/guards).
+For how content inspection works, see the [Guards](/docs/concepts/controls/guards) concept. To configure guards, see [Inspect content](/docs/govern/guards).
 
 ## Filters
 
@@ -153,7 +153,7 @@ The effective window at stream time is `max(workspace floor, connection override
 | Per-connection | `--filter-window-bytes` / `--filter-window-tokens` on `dome models add` or `dome models update` | `0` inherits the workspace floor. On `update`, passing `0` with the flag present clears the override back to the floor. |
 | Per-request | `_dome.filter_window_bytes` / `_dome.filter_window_tokens` in the OpenAI or Anthropic request body | The `_dome` key is stripped before the request reaches the upstream provider. |
 
-Workspace floor fields are `llm_filter_window_bytes` and `llm_filter_window_tokens`. Per-connection flags live on [Models](/connect/models). Setting the layers is on [Configure the streaming window](/govern/guards#configure-the-streaming-window).
+Workspace floor fields are `llm_filter_window_bytes` and `llm_filter_window_tokens`. Per-connection flags live on [Models](/docs/connect/models). Setting the layers is on [Configure the streaming window](/docs/govern/guards#configure-the-streaming-window).
 
 ## Validators
 
@@ -199,10 +199,10 @@ Validators attach to a tool connection as an unordered set on one direction. Att
 
 Unlike filters, validator assignment is not an ordered chain. Every assigned validator runs, and any failure blocks.
 
-Create, assign, and inspect validators on [Inspect content](/govern/guards#validators).
+Create, assign, and inspect validators on [Inspect content](/docs/govern/guards#validators).
 
 ## Next steps
 
-- [Guards](/concepts/controls/guards) concept for filters, validators, directions, and fail-closed behavior
-- [Configure Guards](/govern/guards) to create, assign, and tune windows
-- [Models](/connect/models) for per-connection filter windows
+- [Guards](/docs/concepts/controls/guards) concept for filters, validators, directions, and fail-closed behavior
+- [Configure Guards](/docs/govern/guards) to create, assign, and tune windows
+- [Models](/docs/connect/models) for per-connection filter windows

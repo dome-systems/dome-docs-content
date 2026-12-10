@@ -3,7 +3,7 @@ title: dome workspaces
 description: Manage workspaces, members, act-as enforcement, policy freshness, and verification providers
 ---
 
-`dome workspaces` manages the workspaces in your active tenant and the settings each one carries: who belongs to it, whether agents must act for a verified end user, how long a cached policy decision stays valid, and which verification providers it recognizes. A workspace is the boundary every agent, tool, model, and rule lives inside. Refer to [Scopes](/concepts/platform/scopes) for how workspaces sit under tenants and organizations.
+`dome workspaces` manages the workspaces in your active tenant and the settings each one carries: who belongs to it, whether agents must act for a verified end user, how long a cached policy decision stays valid, and which verification providers it recognizes. A workspace is the boundary every agent, tool, model, and rule lives inside. Refer to [Scopes](/docs/concepts/platform/scopes) for how workspaces sit under tenants and organizations.
 
 | Command | |
 |---------|---|
@@ -48,7 +48,7 @@ Create a new workspace.
 dome workspaces create --name payments-team --join-policy request
 ```
 
-The success line echoes the resolved policy so you can verify what the server applied. Unknown values return `InvalidArgument`. See [Join policies](/manage/environments#join-policies) for what each value means.
+The success line echoes the resolved policy so you can verify what the server applied. Unknown values return `InvalidArgument`. See [Join policies](/docs/manage/environments#join-policies) for what each value means.
 
 ### Get workspace
 

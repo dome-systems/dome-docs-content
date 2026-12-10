@@ -83,7 +83,7 @@ To do this, you will:
 
 For this tutorial, you will need:
 
-- The Dome CLI. Refer to [Install](/install) for Homebrew and direct-download instructions
+- The Dome CLI. Refer to [Install](/docs/install) for Homebrew and direct-download instructions
 - A tenant `admin` role (or an org `owner` / `admin` via cascade) to create the workspace, plus permission to create providers and deploy rules.
 - An OIDC identity provider you administer, reachable from the internet, with a published discovery document and JWKS.
 - The ability to obtain a **development** ID or access token, in JWT form, for three test users in that provider.
@@ -114,7 +114,7 @@ dome context current
 
 Confirm the workspace reads `studio-callers` before continuing.
 
-Attach the public demo backend as `internal-desk` on the Default [gateway](/build/gateways). The connection name prefixes every tool it exposes:
+Attach the public demo backend as `internal-desk` on the Default [gateway](/docs/build/gateways). The connection name prefixes every tool it exposes:
 
 ```bash
 dome tools add \
@@ -629,8 +629,8 @@ Clear the exported tokens from your shell, and revoke the development tokens at 
 
 You made a shared assistant answer to each person using it: identity verified by your provider, authorization decided by Cedar on verified claims, and every decision attributable to a named caller.
 
-- [Callers](/connect/callers) for provider hierarchy, scope selection, registry filters, and erasure
-- [Delegated agents](/build/agents/delegated) for the full verification model, including allow-lists
-- [Pass identity for delegated agents](/develop#pass-identity-for-delegated-agents) for MCP and model client examples
-- [Quotas](/govern/quotas) to cap spend for one caller rather than for the whole agent
-- [Observe](/operate/observe) to attribute a rejection to the gate that produced it
+- [Callers](/docs/connect/callers) for provider hierarchy, scope selection, registry filters, and erasure
+- [Delegated agents](/docs/build/agents/delegated) for the full verification model, including allow-lists
+- [Pass identity for delegated agents](/docs/develop#pass-identity-for-delegated-agents) for MCP and model client examples
+- [Quotas](/docs/govern/quotas) to cap spend for one caller rather than for the whole agent
+- [Observe](/docs/operate/observe) to attribute a rejection to the gate that produced it

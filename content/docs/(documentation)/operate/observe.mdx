@@ -8,7 +8,7 @@ import { streamLiveEvents } from '@/snippets/glossary';
 
 <p>{streamLiveEvents}</p>
 
-Refer to [Audit events](/concepts/audit) concept for how the one trail works. Contracts are on the [Event contracts](/reference/events/contracts) reference.
+Refer to [Audit events](/docs/concepts/audit) concept for how the one trail works. Contracts are on the [Event contracts](/docs/reference/events/contracts) reference.
 
 ## Overview
 
@@ -25,7 +25,7 @@ Streaming correlates several signals on the same governed traffic. Each signal a
 | OpenTelemetry | Traces, metrics, and logs on your collector |
 | Product telemetry | Feature adoption. Not compliance evidence |
 
-Streaming reads the same Audit v1 trail as [Audit events](/operate/audit). Stream for live operations. Query and export for history and compliance.
+Streaming reads the same Audit v1 trail as [Audit events](/docs/operate/audit). Stream for live operations. Query and export for history and compliance.
 
 The typical workflow is:
 
@@ -95,7 +95,7 @@ Stream audit events in real time with server-sent events (SSE). The stream deliv
     dome audit stream --classes governing --results denied --agent-id <uuid>
     ```
 
-    For the complete stream flag reference, refer to [`dome audit stream`](/docs/cli/operate/audit#stream-events). Find valid event types in the [Event catalog](/reference/events/catalog) reference.
+    For the complete stream flag reference, refer to [`dome audit stream`](/docs/cli/operate/audit#stream-events). Find valid event types in the [Event catalog](/docs/reference/events/catalog) reference.
 
     <Callout icon="terminal">Reference: [`dome audit stream`](/docs/cli/operate/audit#stream-events)</Callout>
   </Tab>
@@ -449,6 +449,6 @@ V1 ships with fixed batching parameters: 100 events per batch, 10 s flush interv
 
 ## Next steps
 
-- [Audit events](/operate/audit) for historical queries, exports, and the full event envelope
-- [Subscribe to Events](/operate/webhooks) to push signed events to external systems
-- [Set Usage Limits](/govern/quotas) when quota exhaustion shows up in the stream
+- [Audit events](/docs/operate/audit) for historical queries, exports, and the full event envelope
+- [Subscribe to Events](/docs/operate/webhooks) to push signed events to external systems
+- [Set Usage Limits](/docs/govern/quotas) when quota exhaustion shows up in the stream

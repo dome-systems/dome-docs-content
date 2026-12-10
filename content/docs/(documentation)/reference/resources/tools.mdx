@@ -6,7 +6,7 @@ description: 'Auth methods, credential types, egress header sources, discovered-
 
 This page lists upstream authentication pairings, egress header sources, discovered-tool statuses, and protocol constraints.
 
-Refer to [Tools](/concepts/resources/tools) concept for how connections work. Configure on [Tools](/connect/tools).
+Refer to [Tools](/docs/concepts/resources/tools) concept for how connections work. Configure on [Tools](/docs/connect/tools).
 
 ## Upstream authentication
 
@@ -32,7 +32,7 @@ Valid pairings: `none` with `none` only; `api-key` and `oauth` each with `shared
 | Stored secret | Injected at egress |
 | Act-as identity | Verified end-user identity from the inbound request |
 
-Only `streamable-http` tools can carry egress headers. An act-as header (`--header-actas`) is the forwarding opt-in: it sends the assertion the workspace Act-As floor already admitted, including `none` when that floor allows it. The gateway does not re-rank methods at egress. The call fails closed when no raw assertion is available, including device-bound and interactive session identity. Act-as headers are not valid with OAuth upstream auth. Configure headers on [Tools](/connect/tools#egress-headers).
+Only `streamable-http` tools can carry egress headers. An act-as header (`--header-actas`) is the forwarding opt-in: it sends the assertion the workspace Act-As floor already admitted, including `none` when that floor allows it. The gateway does not re-rank methods at egress. The call fails closed when no raw assertion is available, including device-bound and interactive session identity. Act-as headers are not valid with OAuth upstream auth. Configure headers on [Tools](/docs/connect/tools#egress-headers).
 
 ## Discovered tools
 
@@ -51,12 +51,12 @@ Blocking denies the operation even if another rule would permit it. Status persi
 | `streamable-http` | Remote MCP servers | Supports OAuth and egress headers |
 | `stdio` | Local processes | No HTTP headers; no OAuth |
 
-Also refer to [Tools gateway](/concepts/gateways/tools-gateway#egress-protocols) concept for REST catalog egress.
+Also refer to [Tools gateway](/docs/concepts/gateways/tools-gateway#egress-protocols) concept for REST catalog egress.
 
 ## Next steps
 
 Add connections and attach them to gateways:
 
-- [Tools](/concepts/resources/tools) concept for credentials, catalogs, and reachability
-- [Tools](/connect/tools) to add tools, manage catalogs, and attach gateways
-- [Tools gateway](/concepts/gateways/tools-gateway) concept for the MCP ingress
+- [Tools](/docs/concepts/resources/tools) concept for credentials, catalogs, and reachability
+- [Tools](/docs/connect/tools) to add tools, manage catalogs, and attach gateways
+- [Tools gateway](/docs/concepts/gateways/tools-gateway) concept for the MCP ingress

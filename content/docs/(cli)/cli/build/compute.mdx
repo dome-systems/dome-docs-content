@@ -3,7 +3,7 @@ title: dome compute
 description: Configure sandbox compute connections for managed agents
 ---
 
-`dome compute` manages the sandbox connections where [managed agents](/build/agents/managed) run. Compute is in [public preview](/manage/public-preview). For runtime behavior, provider validation, and gateway governance, read the [compute concept](/concepts/agents/compute).
+`dome compute` manages the sandbox connections where [managed agents](/docs/build/agents/managed) run. Compute is in [public preview](/docs/manage/public-preview). For runtime behavior, provider validation, and gateway governance, read the [compute concept](/docs/concepts/agents/compute).
 
 Use the provider catalog before creating a connection. It shows only the providers available in the active workspace and returns the exact fields and setup values that the provider expects.
 
@@ -59,7 +59,7 @@ dome compute create \
   --setting role_arn={{ROLE_ARN}}
 ```
 
-Use the [AWS Nitro guide](/build/compute/aws-nitro) before creating this connection.
+Use the [AWS Nitro guide](/docs/build/compute/aws-nitro) before creating this connection.
 
 ## List connections
 
@@ -110,7 +110,7 @@ Request an asynchronous AWS Nitro setup check. It verifies the IAM trust and ext
 | `--wait` | bool | Wait for the check to finish. A failed check returns a nonzero exit status. |
 | `--timeout` | duration | Maximum time to wait. The default is three minutes. |
 
-Read the [AWS Nitro troubleshooting guide](/build/compute/aws-nitro#troubleshoot-setup-and-runs) when a check fails.
+Read the [AWS Nitro troubleshooting guide](/docs/build/compute/aws-nitro#troubleshoot-setup-and-runs) when a check fails.
 
 ## View usage
 
@@ -149,13 +149,13 @@ dome managed-agents create \
 dome managed-agents update nightly-triage --compute aws-production
 ```
 
-See [`dome managed-agents`](/cli/build/managed-agents) for the complete managed-agent command reference. Use the [compute MCP tools](/reference/mcp/compute) or [compute API](/api/tag/compute) when you automate this workflow.
+See [`dome managed-agents`](/docs/cli/build/managed-agents) for the complete managed-agent command reference. Use the [compute MCP tools](/docs/reference/mcp/compute) or [compute API](/docs/api/tag/compute) when you automate this workflow.
 
 ## Export compute configuration
 
-Use [`dome export`](/cli/manage/export) to include non-built-in compute in a reviewed configuration file. Provider credentials become sensitive variables, never exported values. An external compute assignment is preserved with its managed agent. Built-in Dome compute is omitted because it is the default.
+Use [`dome export`](/docs/cli/manage/export) to include non-built-in compute in a reviewed configuration file. Provider credentials become sensitive variables, never exported values. An external compute assignment is preserved with its managed agent. Built-in Dome compute is omitted because it is the default.
 
-See [Import and export configuration](/manage/import-export) for planning an import and supplying the sensitive variables.
+See [Import and export configuration](/docs/manage/import-export) for planning an import and supplying the sensitive variables.
 
 ## Permissions
 

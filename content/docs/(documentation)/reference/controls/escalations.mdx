@@ -8,7 +8,7 @@ Define versioned approval workflows with escalations. Use this reference to vali
 
 ## Availability and permissions
 
-Escalations are workspace-scoped preview functionality. An organization owner or administrator must [enable public preview](/manage/public-preview) before a workspace can create, read, or resolve escalations.
+Escalations are workspace-scoped preview functionality. An organization owner or administrator must [enable public preview](/docs/manage/public-preview) before a workspace can create, read, or resolve escalations.
 
 | Permission | Operations |
 |------------|------------|
@@ -94,7 +94,7 @@ Set `requireActAs: true` on an external resolver when the decision link must als
 }
 ```
 
-Create an active destination and subscribe it to the exact `escalation.judgment.create` event. See [Webhooks](/operate/webhooks) for destination and subscription setup. Its matching delivery carries `action_url`. Only the configured destination receives a usable signed link. The link expires at the judgment deadline.
+Create an active destination and subscribe it to the exact `escalation.judgment.create` event. See [Webhooks](/docs/operate/webhooks) for destination and subscription setup. Its matching delivery carries `action_url`. Only the configured destination receives a usable signed link. The link expires at the judgment deadline.
 
 ## Webhook payloads and decision links
 
@@ -131,13 +131,13 @@ The REST API exposes every management operation. Requests use a platform key and
 
 | Operation | Method and path |
 |-----------|-----------------|
-| List and create workflows | [`GET` `/v1/escalations`](/api/tag/escalations/list-escalations), [`POST` `/v1/escalations`](/api/tag/escalations/create-escalation) |
-| Get, update, or delete a workflow | [`GET` `/v1/escalations/{escalation_id}`](/api/tag/escalations/get-escalation), [`PATCH` `/v1/escalations/{escalation_id}`](/api/tag/escalations/update-escalation), [`DELETE` `/v1/escalations/{escalation_id}`](/api/tag/escalations/delete-escalation) |
-| List versions | [`GET` `/v1/escalations/{escalation_id}/versions`](/api/tag/escalations/list-escalation-versions) |
-| Roll back a version | [`POST` `/v1/escalations/{escalation_id}/rollback`](/api/tag/escalations/rollback-escalation) |
-| List judgments | [`GET` `/v1/escalations/{escalation_id}/judgments`](/api/tag/escalations/list-escalation-judgments) |
-| Get one judgment | [`GET` `/v1/escalations/{escalation_id}/judgments/{judgment_id}`](/api/tag/escalations/get-escalation-judgment) |
-| Resolve an eligible judgment | [`POST` `/v1/escalations/{escalation_id}/judgments/{judgment_id}:resolve`](/api/tag/escalations/resolve-escalation-judgment) |
+| List and create workflows | [`GET` `/v1/escalations`](/docs/api/tag/escalations/list-escalations), [`POST` `/v1/escalations`](/docs/api/tag/escalations/create-escalation) |
+| Get, update, or delete a workflow | [`GET` `/v1/escalations/{escalation_id}`](/docs/api/tag/escalations/get-escalation), [`PATCH` `/v1/escalations/{escalation_id}`](/docs/api/tag/escalations/update-escalation), [`DELETE` `/v1/escalations/{escalation_id}`](/docs/api/tag/escalations/delete-escalation) |
+| List versions | [`GET` `/v1/escalations/{escalation_id}/versions`](/docs/api/tag/escalations/list-escalation-versions) |
+| Roll back a version | [`POST` `/v1/escalations/{escalation_id}/rollback`](/docs/api/tag/escalations/rollback-escalation) |
+| List judgments | [`GET` `/v1/escalations/{escalation_id}/judgments`](/docs/api/tag/escalations/list-escalation-judgments) |
+| Get one judgment | [`GET` `/v1/escalations/{escalation_id}/judgments/{judgment_id}`](/docs/api/tag/escalations/get-escalation-judgment) |
+| Resolve an eligible judgment | [`POST` `/v1/escalations/{escalation_id}/judgments/{judgment_id}:resolve`](/docs/api/tag/escalations/resolve-escalation-judgment) |
 
 Workflow and version lists order results by name and version, respectively. Judgment lists default to pending judgments and order newest first. All lists default to 10 items, cap pages at 50, and return `nextPageToken` when another page exists.
 
@@ -162,10 +162,10 @@ Filter audit and webhook subscriptions by these event types. Use `resolver_kind=
 
 ## Next steps
 
-- [Configure escalations](/govern/escalations) to create a workflow and attach an `escalate` policy.
-- [Understand the escalation concept](/concepts/controls/escalations) before designing a review workflow.
-- [Rules reference](/reference/controls/rules#escalation-trigger-policies) for `escalate` syntax and `context.decision`.
-- [Route external decisions with Webhooks](/operate/webhooks#route-external-escalation-decisions).
-- [Use the CLI](/cli/govern/escalations), [MCP tools](/reference/mcp/escalations), or [REST API](/api/tag/escalations/list-escalations) for automation.
-- [Permissions](/reference/permissions#workspace-scoped-permissions) for read, manage, and resolve access.
-- [Inspect the event catalog](/reference/events/catalog) for the broader audit and webhook contract.
+- [Configure escalations](/docs/govern/escalations) to create a workflow and attach an `escalate` policy.
+- [Understand the escalation concept](/docs/concepts/controls/escalations) before designing a review workflow.
+- [Rules reference](/docs/reference/controls/rules#escalation-trigger-policies) for `escalate` syntax and `context.decision`.
+- [Route external decisions with Webhooks](/docs/operate/webhooks#route-external-escalation-decisions).
+- [Use the CLI](/docs/cli/govern/escalations), [MCP tools](/docs/reference/mcp/escalations), or [REST API](/docs/api/tag/escalations/list-escalations) for automation.
+- [Permissions](/docs/reference/permissions#workspace-scoped-permissions) for read, manage, and resolve access.
+- [Inspect the event catalog](/docs/reference/events/catalog) for the broader audit and webhook contract.

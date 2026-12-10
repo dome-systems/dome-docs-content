@@ -34,7 +34,7 @@ The diagram and table below compare how each model reaches a tool or model throu
 
 | | Standing identity | Delegated identity |
 |--|-------------------|--------------------|
-| **The agent** | Acts as itself | Acts for a human ([Delegated agents](/build/agents/delegated)) |
+| **The agent** | Acts as itself | Acts for a human ([Delegated agents](/docs/build/agents/delegated)) |
 | **Authorization reads** | The agent's own grants | The human's roles (`principal.act_as`) |
 | **Credential** | agent Bearer JWT | agent Bearer JWT + `X-Dome-Act-As`, or an interactive OAuth token |
 | **Audit answers** | "What can this agent do?" | "What did this agent do, and for whom?" |
@@ -79,7 +79,7 @@ These two shapes show how standing and delegated identity usually look when you 
 
 A self-service agent platform is a common example of **standing identity**. Any team declares an agent (instructions plus a tool list), and your platform builds, governs, and runs it. Governance is automatic and invisible to the author.
 
-Standing identity fits because the agent does a job, not a person's job. Permissions come from the declared tools, not from who triggered the run. Behind the manifest, your platform [registers the external agent](/build/agents/external#register-agent), compiles those tools into a least-privilege [rule bundle](/govern/rules), admits it to a [Gateway](/concepts/gateways), and runs it. The author never writes a policy or holds a credential. Each agent is a service account whose permissions are exactly its declared tools. Audit answers "What can this agent do?"
+Standing identity fits because the agent does a job, not a person's job. Permissions come from the declared tools, not from who triggered the run. Behind the manifest, your platform [registers the external agent](/docs/build/agents/external#register-agent), compiles those tools into a least-privilege [rule bundle](/docs/govern/rules), admits it to a [Gateway](/docs/concepts/gateways), and runs it. The author never writes a policy or holds a credential. Each agent is a service account whose permissions are exactly its declared tools. Audit answers "What can this agent do?"
 
 ### Purpose-built agent service
 
@@ -97,7 +97,7 @@ Because identity is delegated, the audit trail names the human. Audit answers "W
 
 With standing vs delegated identity in mind, continue with:
 
-- [Agent Identity](/concepts/agents/identity) concept for how agents authenticate and carry act-as context
-- [Delegated agents](/build/agents/delegated) to configure verification so agents can act for a verified person
-- [Authorization Model](/concepts/architecture/authorization-model) concept for Cedar entities, permit and forbid semantics, and rule evaluation
-- [Rules](/govern/rules) to author, simulate, and deploy Cedar rule bundles
+- [Agent Identity](/docs/concepts/agents/identity) concept for how agents authenticate and carry act-as context
+- [Delegated agents](/docs/build/agents/delegated) to configure verification so agents can act for a verified person
+- [Authorization Model](/docs/concepts/architecture/authorization-model) concept for Cedar entities, permit and forbid semantics, and rule evaluation
+- [Rules](/docs/govern/rules) to author, simulate, and deploy Cedar rule bundles

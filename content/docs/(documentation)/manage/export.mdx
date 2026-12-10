@@ -12,7 +12,7 @@ import { dataExport } from '@/snippets/glossary';
 
 Forwarders and one-shot destination pushes read the same audit trail. Configuration and runtime events ship together unless you filter.
 
-Refer to [Audit events](/operate/audit) to query or reconstruct events, including gateway decisions. Refer to [Audit events](/concepts/audit) concept for the unified trail model. Ad-hoc exports to stdout or a file use [`dome audit export`](/docs/cli/operate/audit#export-events) and [`dome_audit_export`](/docs/reference/mcp/audit#audit-export).
+Refer to [Audit events](/docs/operate/audit) to query or reconstruct events, including gateway decisions. Refer to [Audit events](/docs/concepts/audit) concept for the unified trail model. Ad-hoc exports to stdout or a file use [`dome audit export`](/docs/cli/operate/audit#export-events) and [`dome_audit_export`](/docs/reference/mcp/audit#audit-export).
 
 The typical workflow is:
 
@@ -60,7 +60,7 @@ CLI and MCP exports page until the requested cap or cursor exhaustion. They fail
 
 ## Configure a destination
 
-Configure an export integration before creating a schedule. Each destination reads the same audit query and serializes matching events in its selected format. Refer to [Audit events](/operate/audit) for the filter model those queries use.
+Configure an export integration before creating a schedule. Each destination reads the same audit query and serializes matching events in its selected format. Refer to [Audit events](/docs/operate/audit) for the filter model those queries use.
 
 | Connector | Formats | Destination |
 |-----------|---------|-------------|
@@ -147,11 +147,11 @@ The dashboard's **Integration & Forwarder Health** panel lists available export 
 
 ## Stream audit evidence to a SIEM
 
-Continuous SIEM streaming delivers new audit evidence to Datadog or Grafana Loki as it is accepted. It is separate from batch export above and from [webhooks](/operate/webhooks).
+Continuous SIEM streaming delivers new audit evidence to Datadog or Grafana Loki as it is accepted. It is separate from batch export above and from [webhooks](/docs/operate/webhooks).
 
 Streaming is forward-only from the moment you enable it. Dome does not backfill history. Your organization plan must include SIEM streaming.
 
-Connect Datadog or Grafana Loki under [Integrations](/operate/integrations) in the dashboard first. CLI and MCP can list connected instances, then enable and manage the stream.
+Connect Datadog or Grafana Loki under [Integrations](/docs/operate/integrations) in the dashboard first. CLI and MCP can list connected instances, then enable and manage the stream.
 
 ### Permissions
 
@@ -194,11 +194,11 @@ Delivery states include `active`, `erroring`, and `paused`. Dome can auto-pause 
 
 Resume without `--skip-to-now` is refused whenever the retained cursor has aged out, even if the stream never reached a recorded `retention_gap` pause. The refusal itself is authoritative; do not infer whether skipping is required only from `paused_reason`.
 
-Do not confuse this with [`dome audit stream`](/operate/observe), which is the live investigation tail in the dashboard or terminal.
+Do not confuse this with [`dome audit stream`](/docs/operate/observe), which is the live investigation tail in the dashboard or terminal.
 
 ## Map SIEM fields
 
-OCSF and CEF exports carry the request-origin fields from the audit envelope so SOC pivots by IP, user agent, or HTTP verb work without re-joining sources. Configuration events typically populate these fields. Many gateway decisions leave `request_surface` unset. Refer to [Audit events](/concepts/audit#why-attribution-differs-by-source) concept for why attribution differs by event type.
+OCSF and CEF exports carry the request-origin fields from the audit envelope so SOC pivots by IP, user agent, or HTTP verb work without re-joining sources. Configuration events typically populate these fields. Many gateway decisions leave `request_surface` unset. Refer to [Audit events](/docs/concepts/audit#why-attribution-differs-by-source) concept for why attribution differs by event type.
 
 | Audit envelope | OCSF (`ocsf`) | CEF (`cef`) |
 |----------------|---------------|-------------|
@@ -209,12 +209,12 @@ OCSF and CEF exports carry the request-origin fields from the audit envelope so 
 
 ## Ingest external audit events
 
-External systems push audit events into the unified trail via the REST ingestion endpoint, consolidating agent activity from systems outside the gateway. Refer to [Audit events](/operate/audit) to query ingested events.
+External systems push audit events into the unified trail via the REST ingestion endpoint, consolidating agent activity from systems outside the gateway. Refer to [Audit events](/docs/operate/audit) to query ingested events.
 
 ## Next steps
 
-- [Audit events](/concepts/audit) concept for the one trail every surface reads from
-- [Audit events](/operate/audit) how-to to query retained and ingested events
-- [Subscribe to Events](/operate/webhooks) how-to for near-real-time signed deliveries
-- [Event contracts](/reference/events/contracts) reference for the envelope and ingest routes
-- [Event catalog](/reference/events/catalog) reference for every event type you can export
+- [Audit events](/docs/concepts/audit) concept for the one trail every surface reads from
+- [Audit events](/docs/operate/audit) how-to to query retained and ingested events
+- [Subscribe to Events](/docs/operate/webhooks) how-to for near-real-time signed deliveries
+- [Event contracts](/docs/reference/events/contracts) reference for the envelope and ingest routes
+- [Event catalog](/docs/reference/events/catalog) reference for every event type you can export

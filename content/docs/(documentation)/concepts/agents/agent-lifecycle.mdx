@@ -63,7 +63,7 @@ Agents form hierarchies through the `parent_id` field (max depth: 10). Cascade b
 
 The parent must belong to the same tenant as the child. Cross-tenant hierarchies are not permitted.
 
-Hierarchy grants no access on its own. Each agent reaches only what you allow it. Refer to [Agents](/concepts/agents#lifecycle-and-hierarchy) concept and [External agents](/build/agents/external#hierarchy).
+Hierarchy grants no access on its own. Each agent reaches only what you allow it. Refer to [Agents](/docs/concepts/agents#lifecycle-and-hierarchy) concept and [External agents](/docs/build/agents/external#hierarchy).
 
 ### Heartbeat and staleness
 
@@ -76,7 +76,7 @@ The platform tracks `LastSeenAt` for every agent. It is updated on each request 
 
 With the agent lifecycle model in mind, continue with:
 
-- [Agents](/concepts/agents) concept for how agents are identified and authenticated
-- [Agent Identity](/concepts/agents/identity) concept for credentials and act-as claims
-- [Agents](/build/agents) to suspend, reactivate, revoke, and manage hierarchy
-- [Rules](/concepts/controls/rules) concept when authorization should also reference agent state
+- [Agents](/docs/concepts/agents) concept for how agents are identified and authenticated
+- [Agent Identity](/docs/concepts/agents/identity) concept for credentials and act-as claims
+- [Agents](/docs/build/agents) to suspend, reactivate, revoke, and manage hierarchy
+- [Rules](/docs/concepts/controls/rules) concept when authorization should also reference agent state

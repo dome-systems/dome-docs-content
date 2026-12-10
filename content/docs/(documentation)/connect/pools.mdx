@@ -10,16 +10,16 @@ import { modelPool } from '@/snippets/glossary';
 
 ## Overview
 
-A pool contains one or more [models](/connect/models). When an agent puts the pool name in a request's `model` field, Dome orders the members according to the routing strategy. Dome sends the request to the first eligible member. If that attempt fails, Dome can try the remaining eligible members.
+A pool contains one or more [models](/docs/connect/models). When an agent puts the pool name in a request's `model` field, Dome orders the members according to the routing strategy. Dome sends the request to the first eligible member. If that attempt fails, Dome can try the remaining eligible members.
 
 The typical workflow is:
 
-1. [Connect the models](/connect/models#add-model) that can serve the traffic.
+1. [Connect the models](/docs/connect/models#add-model) that can serve the traffic.
 2. [Create a pool](#create-pool).
 3. [Add the models as members](#add-member).
 4. Configure the pool's [routing strategy](#routing-strategies) and [failover](#failover).
 5. [Attach the pool to a gateway](#attach-to-a-gateway).
-6. Allow the gateway on the [external agent](/build/agents/external#allowed-resources).
+6. Allow the gateway on the [external agent](/docs/build/agents/external#allowed-resources).
 7. [Verify the pool](#verify-pool) with that agent's API key.
 
 ### Members
@@ -73,7 +73,7 @@ When a request reaches a gateway, Dome resolves its `model` value in this order:
 4. The first pool in the configured order whose `match_when` predicate matches
 5. The workspace default pool
 
-An exact pool or model name takes precedence over conditional routing. When the requested name does not match directly, a `match_when` condition can select a pool based on the request or verified identity (for example `prompt_tokens.gt`). The full `match_when` dialect is on the [Pools](/reference/resources/model-pools#pool-resolution) reference. You can set a condition when you [create a pool](#create-pool), [change it later](#change-request-routing), and [move the pool](#move-pool) to control evaluation order.
+An exact pool or model name takes precedence over conditional routing. When the requested name does not match directly, a `match_when` condition can select a pool based on the request or verified identity (for example `prompt_tokens.gt`). The full `match_when` dialect is on the [Pools](/docs/reference/resources/model-pools#pool-resolution) reference. You can set a condition when you [create a pool](#create-pool), [change it later](#change-request-routing), and [move the pool](#move-pool) to control evaluation order.
 
 ### Response caching
 
@@ -88,8 +88,8 @@ Pool records store a cache TTL and cache scope for reusing responses to identica
 Before you begin:
 
 - Authenticate to Dome and select a workspace
-- Connect at least one [model](/connect/models)
-- Have a [Gateway](/build/gateways) ready when you want the pool reachable
+- Connect at least one [model](/docs/connect/models)
+- Have a [Gateway](/docs/build/gateways) ready when you want the pool reachable
 
 ### Permissions
 
@@ -819,7 +819,7 @@ The result identifies dependent managed agents, agents granted the pool, and gat
 
 Read pool operational metrics from `GET /api/v1/metrics/pools/{pool_id}` (workspace-scoped; same time-range params as other metrics routes). The response includes `failover_served_calls`, `request_failures`, a `members` breakdown, and time-series buckets for the window.
 
-Use `failover_served_calls` to see how often traffic landed on a non-primary member after a failure. LLM audit events also carry `pool_id` so you can filter spend and denials by pool. Workspace and per-agent totals are on [Token usage and cost](/operate/observe#token-usage-and-cost).
+Use `failover_served_calls` to see how often traffic landed on a non-primary member after a failure. LLM audit events also carry `pool_id` so you can filter spend and denials by pool. Workspace and per-agent totals are on [Token usage and cost](/docs/operate/observe#token-usage-and-cost).
 
 ## Attach to a Gateway
 
@@ -878,7 +878,7 @@ If Dome cannot find the pool for the request, check the pool's gateway membershi
 
 ## Next steps
 
-- [Pools](/concepts/resources/model-pools) concept for how routing and failover work and [Pools](/reference/resources/model-pools) reference for strategies and `match_when`
-- [Connect more models](/connect/models) to add providers or failover capacity
-- Manage membership and grants in [Gateways](/build/gateways)
-- Configure model and pool spend limits in [Cost Quotas](/govern/quotas)
+- [Pools](/docs/concepts/resources/model-pools) concept for how routing and failover work and [Pools](/docs/reference/resources/model-pools) reference for strategies and `match_when`
+- [Connect more models](/docs/connect/models) to add providers or failover capacity
+- Manage membership and grants in [Gateways](/docs/build/gateways)
+- Configure model and pool spend limits in [Cost Quotas](/docs/govern/quotas)

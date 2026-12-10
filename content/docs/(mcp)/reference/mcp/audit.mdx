@@ -7,9 +7,9 @@ import { auditEvent } from '@/snippets/glossary';
 
 <p>{auditEvent}</p>
 
-Refer to [Audit events](/operate/audit) for how to query and export the trail. Refer to [Audit events](/concepts/audit) concept for how the trail is shaped.
+Refer to [Audit events](/docs/operate/audit) for how to query and export the trail. Refer to [Audit events](/docs/concepts/audit) concept for how the trail is shaped.
 
-Tool results render enum fields as short tokens (`governing`, `denied`, `gateway_mcp`), and filter arguments accept those same tokens. Refer to [Enum rendering](/reference/events/contracts#enum-rendering) reference.
+Tool results render enum fields as short tokens (`governing`, `denied`, `gateway_mcp`), and filter arguments accept those same tokens. Refer to [Enum rendering](/docs/reference/events/contracts#enum-rendering) reference.
 
 <Callout type="info">
   Audit reads are scoped to the active workspace. The server checks the workspace-level `audit.view` permission, so a workspace member can read their own workspace's audit even without a tenant role. Tenant- or org-scoped API keys reading without a workspace context fall back to the tenant-level `audit.view`.
@@ -35,7 +35,7 @@ Query audit events with optional filters. Returns events with type, agent, times
 | `primary_resource_id` | string | No | Primary resource ID |
 | `primary_resource_kind` | string | No | Primary resource kind |
 | `trace_id` | string | No | Every event for one request |
-| `activity_id` | string | No | Every event in one [activity chain](/reference/events/contracts#correlation) |
+| `activity_id` | string | No | Every event in one [activity chain](/docs/reference/events/contracts#correlation) |
 | `operation_id` | string | No | Multi-event operation ID |
 | `parent_event_id` | string | No | Children of a given event |
 | `actor_kind` | string | No | Actor kind |
@@ -146,7 +146,7 @@ Export audit events in a SIEM-friendly format for external processing or archiva
 
 Show LLM token consumption and a per-class estimated cost for the active workspace over the last 24 hours. Use it when an assistant needs to summarize workspace spend, build a budget guardrail, or confirm token attribution.
 
-This tool takes no parameters — it always reports the active workspace over the last 24 hours. For dimensional breakdowns (per-agent, per-API-key, per-identity, per-model), read the [REST query surface](/operate/observe#token-usage-and-cost) directly.
+This tool takes no parameters — it always reports the active workspace over the last 24 hours. For dimensional breakdowns (per-agent, per-API-key, per-identity, per-model), read the [REST query surface](/docs/operate/observe#token-usage-and-cost) directly.
 
 <Callout icon="key">Requires `audit.view`.</Callout>
 
@@ -172,7 +172,7 @@ Returns the workspace token summary as JSON:
 ```
 
 <Callout type="info">
-The estimated cost is a blended cross-model rate intended for trend-watching, not a billable figure. Refer to [Token Usage and Cost](/operate/observe#token-usage-and-cost) for the full token-class breakdown.
+The estimated cost is a blended cross-model rate intended for trend-watching, not a billable figure. Refer to [Token Usage and Cost](/docs/operate/observe#token-usage-and-cost) for the full token-class breakdown.
 </Callout>
 
 ## Catalog
@@ -238,8 +238,8 @@ Always interpret `enabled` and `state` together. A disabled stream retains its p
 
 Prefer the Operate how-tos for query patterns. This page is the tool surface:
 
-- [Audit events](/operate/audit)
-- [Stream Live Events](/operate/observe)
-- [Stream audit evidence to a SIEM](/manage/export#stream-audit-evidence-to-a-siem)
-- [Event catalog](/reference/events/catalog) reference
-- [Event contracts](/reference/events/contracts) reference
+- [Audit events](/docs/operate/audit)
+- [Stream Live Events](/docs/operate/observe)
+- [Stream audit evidence to a SIEM](/docs/manage/export#stream-audit-evidence-to-a-siem)
+- [Event catalog](/docs/reference/events/catalog) reference
+- [Event contracts](/docs/reference/events/contracts) reference
