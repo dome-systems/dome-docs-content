@@ -34,11 +34,15 @@ Hosted OpenAI-compatible providers share the OpenAI chat and embeddings wire sha
 | `anthropic` | No | Only adapter with upstream `count_tokens` |
 | `google` | Yes | Gemini `contents[]/parts[]`; Vertex `:predict` for embeddings. Workload identity on GCP |
 | `bedrock` | No | AWS Converse / ConverseStream. SigV4 via static keys or the default credential chain |
-| `azure_openai` | Yes | Auth header is `api-key`, not `Authorization`. Requires `endpoint`, `deployment`, and `api_version` |
+| `azure_openai` | Yes | Auth header is `api-key`, not `Authorization`. Requires `endpoint`, `deployment`, and `api_version`. Use `v1` for Azure OpenAI v1 or a supported dated version. |
 | `openai_compatible` | Yes | Auth is optional |
 | `custom` | N/A | Opaque passthrough. See [Custom passthrough](#custom-passthrough) |
 
 An unsupported gateway operation for the resolved provider returns HTTP `501` with a structured error.
+
+### Azure OpenAI output limits
+
+Azure OpenAI v1 uses `max_completion_tokens` for Chat Completions and `max_output_tokens` for Responses. Dome accepts OpenAI-shaped requests and chooses the provider-compatible output-limit field. Send the current upstream parameter for the endpoint you call. Do not send both token-limit fields for one request.
 
 ## Model rates
 

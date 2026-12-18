@@ -1,0 +1,86 @@
+---
+title: Code
+sidebarTitle: Code
+description: Connect GitHub repositories, map code to Apps, and investigate governed-agent findings
+---
+
+<PreviewBadge />
+
+Code reads the repositories that implement your agents and reports findings about how they are built: traffic that bypasses Dome, credentials, model-steerable tool calls, system prompts, data exposure, and loop limits. Repositories belong to a GitHub App installation for the organization and attach to Apps in a workspace.
+
+A repository can serve more than one App. Each App chooses the paths Code reads, checks it disables, and, when it has several agents, the part and system prompt that belongs to each agent.
+
+## Requirements
+
+- An organization administrator must install the Dome GitHub App and grant it the repositories to inspect.
+- Create the App whose agents the repository implements.
+- Select the workspace that owns the App. You need organization Code permissions to connect GitHub and manage repositories.
+
+### Permissions
+
+| Permission | Grants |
+| --- | --- |
+| `code.view` | List installations, repositories, scans, prompts, and reviewed findings. |
+| `code.manage` | Install, sync or unlink GitHub installations; attach, configure, or detach repositories; and mark or unmark prompts. |
+
+## Connect GitHub
+
+Start the installation flow, then choose the repositories to grant on GitHub:
+
+```bash
+dome code install
+```
+
+The command prints a one-time link. Open it while signed in to Dome and GitHub as the person who installed the GitHub App. Use `dome code installations list` to see linked installations, `sync <installation>` after changing the repositories granted on GitHub, and `delete <installation>` to unlink an installation and remove its repositories, attachments, and findings from Dome.
+
+## Attach a repository to an App
+
+Attach an organization repository to the App that its code serves. The first attachment starts a quick scan and schedules the in-depth review when the plan includes one.
+
+```bash
+dome code repos attach acme/support-agent \
+  --app support-chat \
+  --include 'apps/support/**' \
+  --exclude 'apps/support/fixtures/**'
+```
+
+Code skips test files unless an include path names them. Use `--disable-check` only when a check does not apply to this App; its findings remain part of the normal Code and audit workflow.
+
+## Map code to agents
+
+Configure the attachment when several App agents share the repository. Include and exclude globs determine the files the App reads. Bind each agent to the paths and system prompt that implement it.
+
+```bash
+dome code repos configure acme/support-agent \
+  --app support-chat \
+  --bind 'support-router=apps/router/**' \
+  --prompt 'support-router=apps/router/prompt.ts#1'
+```
+
+Use `dome code prompts list <repo>` to see prompts Code found. When a system prompt is not detected, preview the marked text with `--dry-run`, review it, then save it:
+
+```bash
+dome code prompts mark acme/support-agent apps/router/prompt.ts:12-24 --dry-run
+dome code prompts mark acme/support-agent apps/router/prompt.ts:12-24
+```
+
+Use `unmark` when a marked prompt is no longer part of the product.
+
+## Scan and investigate
+
+Code starts quick scans after relevant repository changes. Start a manual scan when you need current results:
+
+```bash
+dome code repos scan acme/support-agent
+dome code repos scans acme/support-agent
+dome code findings list --repo acme/support-agent
+```
+
+Quick scans focus on changed files. In-depth scans use a model to read the configured code on the plan schedule. `dome code repos scans` shows queued, running, completed, and no-change scans; `dome code findings list` shows the reviewed findings that are ready for people to act on. Use the repository details to distinguish an App-specific path configuration from organization-wide repository inventory.
+
+## Next steps
+
+- [`dome code`](/docs/cli/build/code) for CLI commands and scopes
+- [Code MCP tools](/docs/reference/mcp/code) for MCP automation
+- [Apps](/docs/build/apps) for App membership and effective reach
+- [Audit](/docs/operate/audit) to investigate the governed activity behind a finding

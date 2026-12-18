@@ -48,6 +48,8 @@ Every LLM call resolves to a disjoint partition across five token classes. The w
 
 Adapters normalize provider-specific usage records into this partition. Per-class pricing is applied at read time and surfaced as `estimated_cost_usd`.
 
+Managed-agent runs reuse eligible Anthropic prompt-cache entries. Inspect `llm_cache_read_tokens` and `llm_cache_write_tokens` alongside fresh input tokens when you investigate their cost and rate-limit behavior: cache reads are accounted separately from fresh input, and cache writes are accounted at their own rate.
+
 ### Usage cubes
 
 Token usage and call counts fan out across the workspace aggregate and four read-time **cubes** so you can attribute consumption by the dimension you care about.

@@ -839,9 +839,9 @@ The same repair is available through [`dome_tools_update`](/docs/reference/mcp/t
 
 ### Connect OAuth
 
-Connect OAuth to begin the admin consent flow. The response includes a one-shot URL valid for about ten minutes. Open it and complete consent at the upstream authorization server. Dome stores the resulting OAuth tokens.
+Connect OAuth to begin the consent flow. The response includes a one-shot URL valid for about ten minutes. Open it and complete consent at the upstream authorization server. Dome stores the resulting OAuth tokens.
 
-On a shared tool, those tokens serve every call. On a per-user tool, the flow attaches the calling administrator's own credential, which [Sync catalog](#sync-catalog) then reads to discover operations before agent traffic starts. End users still complete their own consent on their first call.
+On a shared tool, those tokens serve every call. On a per-user tool, the flow attaches the caller's own credential: when you authenticate with an API key, it is the API-key creator's account. Other users keep their own grants. End users can still complete consent automatically on their first call.
 
 <Callout icon="key">Requires `gateways.manage`. The tool must use `auth_method=oauth`.</Callout>
 
@@ -851,7 +851,7 @@ On a shared tool, those tokens serve every call. On a per-user tool, the flow at
     dome tools oauth-connect notion
     ```
 
-    The CLI and the MCP tool accept shared tools only. To attach an administrator's per-user credential, call the API with that administrator's act-as subject.
+    Use the same command for shared and per-user tools. On a per-user tool, it connects your account only.
 
     <Callout icon="terminal">Reference: [`dome tools oauth-connect`](/docs/cli/connect/tools#connect-oauth)</Callout>
   </Tab>
@@ -878,7 +878,7 @@ On a shared tool, those tokens serve every call. On a per-user tool, the flow at
     }
     ```
 
-    On a per-user tool, add `act_as_sub` to name the administrator whose credential this flow attaches. It defaults to the calling administrator's email, and it is required when the workspace's act-as verifier issues opaque subjects.
+    On a per-user tool, this connects the account represented by the request's authenticated identity. Use the CLI or MCP when you want to connect the API-key creator's own account.
 
     <Callout icon="code">Reference: [`BeginMCPServerOAuthConnect`](/docs/api/tag/tools/begin-mcp-server-oauth-connect)</Callout>
   </Tab>
@@ -892,7 +892,7 @@ On a shared tool, those tokens serve every call. On a per-user tool, the flow at
 
 ### Disconnect OAuth
 
-Disconnect shared OAuth to revoke its stored tokens. The OAuth client configuration remains, so you can reconnect without configuring the client again. Disconnecting an already disconnected tool has no effect.
+Disconnect OAuth to revoke stored tokens. On a shared tool, it disconnects the tool's account. On a per-user tool, it disconnects only your account. The OAuth client configuration remains, so you can reconnect without configuring the client again. Disconnecting an already disconnected grant has no effect.
 
 <Callout icon="key">Requires `gateways.manage`.</Callout>
 
@@ -931,8 +931,8 @@ Disconnect shared OAuth to revoke its stored tokens. The OAuth client configurat
   </Tab>
 
   <Tab value="Agent">
-    ```text title="Disconnect shared OAuth"
-    Disconnect shared OAuth credentials for the "notion" tool.
+    ```text title="Disconnect OAuth"
+    Disconnect my OAuth credentials for the "notion" tool.
     ```
   </Tab>
 </Tabs>

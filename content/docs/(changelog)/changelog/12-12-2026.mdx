@@ -1,0 +1,59 @@
+---
+title: December 12, 2026
+description: 'Code checks for agent repositories updates released December 12, 2026.'
+date: '2026-12-12'
+---
+
+## Code
+
+- Connect GitHub and attach repositories to a workspace so Code checks how your agents are built. Preview on all plans.
+- Find traffic that skips Dome, exposed credentials, tool calls a model can steer, and weak system prompts, each shown as an issue linked to the Probes testing that weakness.
+- Get quick scans started by pushes, spaced by your plan, and in-depth reviews that find what quick checks miss and dismiss issues that aren't real.
+- Run in-depth reviews on your plan's schedule, which can add reviews of what changed since the last one and a weekly full scan when anything changed.
+- Set the paths a repository's scans read when attaching it, so the first scan reads only what you keep, then confirm with Scan now for quick first results.
+- Count on in-depth reviews to read your agent's code and the code around it, skipping test files unless an include path names them.
+
+## Scans and issues
+
+- Check the Scans tab for upcoming scans first, what each scan reads and why, the commit it read, and the open issues it first raised.
+- See what each repository's last scan found in the Inventory column, and hover its Scan badge for the branch and commit it read.
+- The Check filter on a repository's Issues list is no longer cut off, and repository names get more room in Code's lists.
+- Verify with Probes now says "Test users need tokens" for an agent that checks its users with OIDC, linking to the run form.
+
+## CLI and MCP server
+
+- Link GitHub, attach repositories, queue scans, and list findings with `dome code` (`install`, `installations`, `repos`, `findings`) or the `dome_code_*` MCP tools.
+- Set paths and checks with `--include`, `--exclude`, and `--disable-check` on `dome code repos attach`, which prints when the in-depth review is scheduled.
+- Pass `include_paths`, `exclude_paths`, and `disabled_checks` to the `dome_code_repositories_attach` MCP tool.
+- See SCAN and OPEN ISSUES columns and the commit each scan read in `dome code repos scans`.
+
+## Apps
+
+- Put an agent in an App as you register it, from the dashboard, the CLI, MCP, or import and export. Preview on all plans.
+- Add every agent matching a search or a metadata label, such as `team=billing`, to an App in one step, with no limit on agents per App. Preview on all plans.
+- Use `--app <id|name>` on `dome agents register` and `dome managed-agents create`, and `--match key=value`, `--query`, or `--all` on `dome apps agents add`. Preview on all plans.
+- List only agents holding every given metadata pair with `dome agents list --metadata key=value`. Preview on all plans.
+- Make an App its workspace's default with Default for new agents, so agents created without choosing an App join it automatically. Preview on all plans.
+- Set the default with `--default` on `dome apps create` and `dome apps update`, or turn it off with `--default=false`; `dome apps list` shows a DEFAULT column. Preview on all plans.
+- See a Default badge on the default App in the Apps list and its header, and newly registered agents counted without a reload. Preview on all plans.
+
+## Code and Probes
+
+- Mark a system prompt Code missed by selecting its lines on the repository's Files tab, and Dome handles it like a prompt it found. Preview on all plans.
+- Keep a marked prompt attached to its code through edits; it shows Changed in code when its lines are gone. Preview on all plans.
+- Manage marked prompts with `dome code prompts list`, `mark <repo> <path>:<start>-<end>`, and `unmark`, and list scanned files with `dome code files`. Preview on all plans.
+- Make a marked prompt an agent's system prompt with `dome code repos configure --prompt agent=mark:<id>`. Preview on all plans.
+- Code now finds system prompts an agent assembles piece by piece, and each caller's prompt sent through a shared helper on its own. Preview on all plans.
+- Keep a prompt chosen for an agent when the code around it changes, such as a new prompt added above it in the same file. Preview on all plans.
+- An App's Probes tab now lists every monitor on its agents, including ones set up before the App existed. Preview on all plans.
+- Monitors now keep the App's saved test users and Separate chats setting; the New probe form marks typed test users kept for that run only. Preview on all plans.
+- A probe now runs with exactly the system prompt the form shows: the agent's prompt from code, your own text, or None. Preview on all plans.
+
+## Agent to Agent and routing
+
+- Make an agent callable by turning on Agent to Agent in the Add agent form or its Settings and entering its Agent Card URL. Turn it off to stop calls.
+- Intelligent Routing session locks now keep a session on the same model for every call through a Gateway, even when a different Gateway instance serves a later call.
+
+## Dashboard
+
+- Date range pickers now ring the first day you pick with a round highlight until you pick the second, instead of a half shape.

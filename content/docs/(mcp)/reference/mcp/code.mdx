@@ -1,0 +1,47 @@
+---
+title: Code
+description: MCP tools for GitHub installations, repository scans, prompts, and Code findings
+---
+
+<PreviewBadge />
+
+Code tools connect the organization's GitHub App, attach repositories to Apps, and inspect the reviewed findings that result. Repository attachment is App-scoped; a repository can serve more than one App, each with separate paths, checks, and agent bindings.
+
+Read tools require `code.view`; installation and repository changes plus prompt marking require `code.manage`. Code management operations act at organization scope.
+
+## GitHub installations
+
+| Tool | Use it to |
+| --- | --- |
+| `dome_code_github_install` | Start the GitHub App connection flow. |
+| `dome_code_installations_list` | List linked installations. |
+| `dome_code_installations_sync` | Refresh repositories granted to an installation. |
+| `dome_code_installations_delete` | Unlink an installation and remove its repositories, attachments, and findings. |
+
+## Repositories and scans
+
+| Tool | Use it to |
+| --- | --- |
+| `dome_code_repositories_list` | List workspace or organization repositories; filter by App. |
+| `dome_code_repositories_get` | Inspect a repository, attachments, inventory, scans, and findings. |
+| `dome_code_repositories_attach` | Attach a repository to an App and set initial path/check settings. |
+| `dome_code_repositories_configure` | Change App-specific paths, disabled checks, and agent bindings. |
+| `dome_code_repositories_detach` | Detach a repository from an App. |
+| `dome_code_repositories_scan` | Queue a quick or full scan. |
+| `dome_code_repositories_scans_list` | List queued, running, and completed scans. |
+| `dome_code_files_list` | List files read by the last scan. |
+
+An attachment needs the `app` argument. `include_paths` keeps matching repository paths; `exclude_paths` removes paths after include filtering; `disabled_checks` turns off checks for that App. Tests are skipped unless an include path explicitly names them.
+
+## Prompts and findings
+
+| Tool | Use it to |
+| --- | --- |
+| `dome_code_prompts_list` | List detected and manually marked system prompts. |
+| `dome_code_prompts_mark` | Validate or save a system prompt Code did not find. |
+| `dome_code_prompts_unmark` | Remove a manually marked prompt. |
+| `dome_code_findings_list` | List reviewed Code findings, optionally for one repository or severity. |
+
+Run `dome_code_prompts_mark` with `validate_only: true`, show the returned text for confirmation, and save only the intended lines. A marked prompt can be used as an App agent binding with its `mark:<id>` key.
+
+Refer to [Code](/docs/build/code) for the workflow, [`dome code`](/docs/cli/build/code) for CLI syntax, and the [Code API](/docs/api/tag/code) for the API contract.

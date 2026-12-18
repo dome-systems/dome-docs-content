@@ -138,7 +138,7 @@ Remove an MCP server connection from the active workspace. Marked destructive.
 
 ### dome_tools_oauth_connect
 
-Begin the shared-OAuth admin consent flow for a tool. Returns a one-shot URL the operator opens in a browser to consent at the upstream's authorization server. Only valid for `auth_method=oauth`, `credential_type=shared`. Per-user OAuth tools trigger consent automatically on each end user's first call.
+Begin the OAuth consent flow for a tool. Returns a one-shot URL the caller opens in a browser to consent at the upstream's authorization server. On a shared tool, it connects the shared account. On a per-user tool, it connects the caller's account, which is identified by the API key used for the MCP session. Per-user OAuth can still trigger consent automatically on an end user's first call.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -150,7 +150,7 @@ The response includes `oauth_connect_url` and `oauth_connect_expires_at`. Open t
 
 ### dome_tools_oauth_disconnect
 
-Disconnect (revoke) shared OAuth credentials. The OAuth client configuration is preserved, so re-running connect reuses the same client. Idempotent. Marked destructive.
+Disconnect (revoke) OAuth credentials. On a shared tool, this removes the shared grant. On a per-user tool, it removes only the caller's grant. The OAuth client configuration remains, so running connect again reuses the same client. Running disconnect again has no effect. This action is marked destructive.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|

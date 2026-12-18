@@ -165,9 +165,9 @@ dome tools gateways add notion prod-tools
 dome tools oauth-connect <name> [workspace-id-or-slug]
 ```
 
-Begin the shared-OAuth admin consent flow. Prints a one-shot URL valid for ~10 minutes. Open it in a browser to complete consent at the upstream's authorization server. After consent, Dome stores the tokens.
+Begin the OAuth consent flow. Prints a one-shot URL valid for ~10 minutes. Open it in a browser to complete consent at the upstream's authorization server. After consent, Dome stores the tokens.
 
-Only valid for `--auth-method=oauth --credential-type=shared` tools. Per-user OAuth tools trigger consent automatically on each end user's first call.
+Valid for `--auth-method=oauth` tools. On a shared tool, it connects the tool's one account. On a per-user tool, it connects only your account, which is identified by the API key you use. Per-user OAuth can still trigger consent automatically on an end user's first call.
 
 ```bash
 dome tools oauth-connect notion
@@ -179,7 +179,7 @@ dome tools oauth-connect notion
 dome tools oauth-disconnect <name> [workspace-id-or-slug]
 ```
 
-Revoke shared OAuth credentials. The OAuth client configuration is preserved, so a subsequent `oauth-connect` reuses the same client. Idempotent.
+Revoke OAuth credentials. On a shared tool, this removes the shared grant. On a per-user tool, it removes only your grant. The OAuth client configuration remains, so a later `oauth-connect` reuses the same client. Running the command again has no effect.
 
 ```bash
 dome tools oauth-disconnect notion

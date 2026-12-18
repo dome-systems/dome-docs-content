@@ -1,0 +1,48 @@
+---
+title: dome apps
+description: Create Apps, manage their agents, and inspect what their agents reach
+---
+
+<PreviewBadge />
+
+`dome apps` manages the product boundary around a workspace's agents. An App groups the agents, browser entry point, Probes setup, and Code repository paths for one product; it does not grant access or isolate resources.
+
+Read commands require `apps.view`; create, update, delete, and membership commands require `apps.manage`. `dome apps reach` also requires the corresponding read permission for the requested kind: `gateways.view`, `rules.view`, or `guards.view`.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `dome apps list` | List Apps in the active workspace. Use `--agent` to find the App containing one agent. |
+| `dome apps get <app>` | Inspect an App by name or ID. |
+| `dome apps create <name>` | Create an App, optionally with agents, a web address, and Probes instructions. |
+| `dome apps update <app>` | Change the name, description, web setup, Probes instructions, default-App setting, or request-rate limit. |
+| `dome apps delete <app>` | Delete an App and its test users; its agents remain. |
+| `dome apps agents add <app> [<agent>...]` | Add named agents, or select them with `--match`, `--query`, or `--all`. |
+| `dome apps agents remove <app> <agent>...` | Remove agents without deleting them. |
+| `dome apps reach <app>` | List the effective Gateways, resources, policies, quotas, and guards the App's agents reach. |
+
+## Create an App
+
+```bash
+dome apps create support-chat \
+  --description "Customer support chat for account questions." \
+  --agent support-router \
+  --address https://support.example.com/chat
+```
+
+For a web App, `--sign-in`, `--chat`, `--conversations one|separate`, and `--new-chat` describe how a Probe signs in, reaches the chat, and starts another conversation. `--default` makes later agents that are registered without an App join this one.
+
+## Inspect effective reach
+
+```bash
+dome apps reach support-chat --kind tool
+```
+
+Reach is an inspection of existing agent configuration. It never changes grants or policy. A shared resource is also reachable by an agent outside the App.
+
+## App-scoped commands
+
+Use `--app <name-or-id>` to narrow `dome agents list`, `dome callers list`, `dome suggestions list`, and `dome code repos list` to one App. Repository attachment is App-scoped: `dome code repos attach`, `configure`, and `detach` require `--app`.
+
+Refer to [Apps](/docs/build/apps) for the product workflow and [Apps MCP tools](/docs/reference/mcp/apps) for MCP automation.

@@ -1,0 +1,33 @@
+---
+title: Apps
+description: MCP tools for grouping agents into a product and inspecting their reach
+---
+
+<PreviewBadge />
+
+Apps group the agents, web setup, Probes setup, and Code repository paths for one product. They do not grant access: reach is derived from each member agent's existing configuration and policy.
+
+Read tools require `apps.view`; change tools require `apps.manage`. `dome_apps_reach_list` also requires the selected kind's read permission: `gateways.view`, `rules.view`, or `guards.view`.
+
+## Read Apps
+
+| Tool | Use it to |
+| --- | --- |
+| `dome_apps_list` | List Apps. Filter by `agent` or request a summary. |
+| `dome_apps_get` | Inspect one App by name or ID. |
+| `dome_apps_reach_list` | Inspect the Gateways, resources, rules, quotas, and guards reached by an App's agents. |
+
+## Manage Apps
+
+| Tool | Use it to |
+| --- | --- |
+| `dome_apps_create` | Create an App with its description, agents, web address, Probes setup, default-App setting, and rate limit. |
+| `dome_apps_update` | Change fields supplied in the request. |
+| `dome_apps_delete` | Delete an App and its test users; its agents remain. |
+| `dome_apps_agents_add` | Add named agents to an App. |
+| `dome_apps_agents_add_matching` | Add agents selected by metadata, query, or all agents. |
+| `dome_apps_agents_remove` | Remove agents from an App without deleting them. |
+
+An agent can belong to one App. When an agent already belongs to another App, a matching add leaves it there. Use the App on `dome_code_repositories_attach`, `dome_code_repositories_configure`, and `dome_code_repositories_detach` to choose which product's code configuration changes.
+
+Refer to [Apps](/docs/build/apps) for the workflow, [`dome apps`](/docs/cli/build/apps) for CLI syntax, and the [Apps API](/docs/api/tag/apps) for the API contract.

@@ -205,6 +205,8 @@ Point an OpenAI or Anthropic client at the gateway. Set `model` to a Dome pool o
 
     The same base supports `/chat/completions`, `/responses`, `/embeddings`, `/moderations`, and `/models`. Provider support can vary for embeddings, moderation, and Responses API calls.
 
+    For current OpenAI and Azure Chat Completions models, use `max_completion_tokens` for the output limit. Use `max_output_tokens` on Responses requests. Dome governs the requested output limit regardless of the accepted field. Avoid sending both fields for one request.
+
     `POST /v1/embeddings` honors OpenAI's `encoding_format` on the request body. With `float` (or omitted), the response is a JSON array of floats. With `base64`, the response is little-endian IEEE-754 float32 bytes as a string. The gateway always fetches float vectors upstream and re-encodes for the caller. Token accounting is unchanged. Any other value returns HTTP `400`. Ingress routes are on the [LLM gateway](/docs/concepts/gateways/llm-gateway#endpoints) concept.
 
     Stream Chat Completions by setting `stream=True`:
