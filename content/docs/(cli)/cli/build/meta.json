@@ -1,6 +1,8 @@
 {
   "pages": [
     "agents",
+    "apps",
+    "code",
     "managed-agents",
     "compute",
     "gateway",

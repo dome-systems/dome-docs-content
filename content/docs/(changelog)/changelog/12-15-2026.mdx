@@ -1,0 +1,36 @@
+---
+title: December 15, 2026
+description: 'Per-user tools and reasoning models updates released December 15, 2026.'
+date: '2026-12-15'
+---
+
+## Per-user tools
+
+- Disconnect and reconnect your own account on a per-user tool from the dashboard, the CLI, or MCP, leaving everyone else's sign-ins as they are.
+- Run `dome tools oauth-connect` or `dome tools oauth-disconnect` on a per-user OAuth tool to change only your own account. With an API key, it changes the key creator's account.
+- Use the `dome_tools_oauth_connect` and `dome_tools_oauth_disconnect` MCP tools the same way. `dome models oauth-*` stays shared-only.
+- Connect again when asked after a tool's address or sign-in settings change. Each person is now asked to reconnect.
+- A sign-in whose renewal has failed now shows as not connected instead of Connected, and the agents activity chart opens on token usage when an agent made no tool calls.
+
+## Models and managed agents
+
+- Run managed agents and Anthropic-format Gateway calls on OpenAI and Azure OpenAI reasoning models, GPT-6.1 Sol included, with tool calls through OpenAI's Responses API.
+- Connect Azure OpenAI on Azure's v1 API, now the default for new connections, with `"api_version":"v1"` in `dome models add --provider-config`. The dashboard pre-fills `v1`.
+- Send `max_completion_tokens` on OpenAI-format requests. The Gateway uses the larger of it and `max_tokens` as the request's token cap.
+- A managed run now fails with a clear error when a turn uses its whole output limit before answering, instead of ending with an empty answer.
+- Spend less on managed-agent runs on Anthropic models, which now reuse Anthropic's prompt cache across turns. Per-run token and spend caps count cached tokens at their own rates.
+- Read `cache_creation_input_tokens` and `cache_read_input_tokens` in the Gateway's Anthropic-format responses when the upstream is Anthropic.
+- Choose Anthropic's Claude Mythos 5.2, 5.1, and 5 and OpenAI's GPT-6.3 Astra in the models picker, with usage priced at each vendor's published rates.
+
+## Gateway and workspaces
+
+- Read the specification of Dome's A2A end-user extension, linked from Agent Cards served through a Dome Gateway, to learn how to name the end user a call acts for.
+- See the extension listed in the Gateway's `A2A-Extensions` response when a caller activates it. The Gateway now reads a caller's `A2A-Extensions` from every header line.
+- Find the extension's declared URI on Dome's API host, where it serves the specification.
+- Deleting a workspace now stops its agents' credentials at the gateway right away, rather than once the workspace's data cleanup finishes.
+
+## Local tools and Apps
+
+- Commands a managed agent runs with local tools on E2B or Vercel Compute can no longer use `sudo`. Agents still run on E2B sandboxes as before. Preview on all plans.
+- Create an App first when attaching repositories to a workspace without one, instead of seeing repositories you can't attach. Preview on all plans.
+- Choose repositories in a GitHub popup that remembers your pick when you reopen the form, with a Refresh button for repositories just added. Preview on all plans.

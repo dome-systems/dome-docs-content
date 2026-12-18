@@ -3,6 +3,7 @@
   "defaultOpen": true,
   "pages": [
     "agents",
+    "apps",
     "managed-agents",
     "triggers",
     "callers",

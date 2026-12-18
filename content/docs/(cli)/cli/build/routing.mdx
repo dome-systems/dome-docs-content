@@ -3,7 +3,19 @@ title: dome routers and dome classifiers
 description: Configure gateway routing and the classifiers used by intelligent rules
 ---
 
-`dome routers` manages the ordered routing policy that a gateway uses to choose a model or pool. `dome classifiers` manages the classifiers that intelligent routing rules consult. Begin with [Gateway routing](/docs/build/gateways/routing) for evaluation order, migration, and audit behavior.
+`dome routers` manages the ordered routing policy that a gateway uses to choose a model or pool. `dome classifiers` manages the classifiers that intelligent routing rules consult. Begin with [Gateway routing](/docs/build/gateways/routing) for evaluation order, migration, session locks, and audit behavior.
+
+## Session locks
+
+Define `session_lock` in the router file to keep a session on the model or pool that served its first call. The lock evaluates before deterministic and intelligent routing. It may key by `agent`, `end_user`, or a request `header`; set `idle_ttl_seconds` to bound how long an inactive session remains locked.
+
+```yaml
+session_lock:
+  key: agent
+  idle_ttl_seconds: 900
+```
+
+For `key: header`, include the header name in the definition. A lock applies only while the destination remains eligible; it never bypasses gateway membership or Cedar policy.
 
 ## Router commands
 

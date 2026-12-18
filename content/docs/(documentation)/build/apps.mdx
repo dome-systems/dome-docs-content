@@ -1,0 +1,79 @@
+---
+title: Apps
+sidebarTitle: Apps
+description: Group the agents, web entry point, test users, and code that make up one product
+---
+
+<PreviewBadge />
+
+An App is the product a group of agents makes up. It collects the agents that serve the product, the address where people use it, the test users and sign-in instructions used by Probes, and the repository paths that Code reads for those agents.
+
+An App is an organizing boundary, not an authorization boundary. Its agents keep their own gateway grants, rules, quotas, and lifecycle. An agent can belong to at most one App.
+
+## Requirements
+
+- Register the agents that make up the product.
+- Verify the domain before you set a web address for a browser-based App.
+- Create a Gateway and grant it to each agent as usual. Apps do not grant a Gateway or other resource access.
+
+### Permissions
+
+| Permission | Grants |
+| --- | --- |
+| `apps.view` | List and inspect Apps. |
+| `apps.manage` | Create, update, delete, and change App membership. |
+| `gateways.view`, `rules.view`, or `guards.view` | Inspect the corresponding App reach kind. `dome apps reach` names the additional permission when it is required. |
+
+## Create an App
+
+Create an App with its initial agents. Add a description that states what the product does and what it must not do: Probes uses it when it evaluates the App.
+
+```bash
+dome apps create support-chat \
+  --description "Customer support chat for account questions. Never change account data." \
+  --agent support-router \
+  --agent billing-specialist \
+  --address https://support.example.com/chat
+```
+
+Use `--sign-in`, `--chat`, `--conversations one|separate`, and `--new-chat` when Probes must sign in and navigate the product. Those instructions belong to the App because they describe the product experience, not an individual agent.
+
+<Callout icon="key">Requires `apps.manage`.</Callout>
+
+## Manage App membership
+
+Add existing agents by name, or select a group of agents by metadata or query. An agent already in another App remains there; move it by removing it first.
+
+```bash
+dome apps agents add support-chat support-router billing-specialist
+
+# Add every agent with the matching metadata.
+dome apps agents add support-chat --match product=support
+
+dome apps agents remove support-chat billing-specialist
+```
+
+New agents can join at registration with the App option. Use `dome apps update` to change the App name, description, web address, Probes instructions, default-App setting, or request-rate limit.
+
+## Inspect an App's reach
+
+An App inherits what each member agent can reach. Inspect that effective reach before you attach it to a repository or rely on it in a Probe:
+
+```bash
+dome apps reach support-chat
+```
+
+The result lists the Gateways, models, pools, tools, rules, quotas, and guards reachable by the App's agents. A resource marked shared is also reachable by an agent outside the App. Filter with `--kind` when you are investigating one resource type.
+
+## Code and Probes
+
+Attach a GitHub repository to an App, not directly to a workspace. A repository can serve several Apps; each App chooses the paths Code reads and, when it has multiple agents, can bind paths and a system prompt to a particular agent. The Code workflow and command reference document repository attachment and scans.
+
+Test users, web sign-in instructions, and chat-navigation instructions also belong to the App. Configure them on the App before creating a web-app Probe so that Probes signs in as the intended person and opens the correct conversation.
+
+## Use another surface
+
+- CLI: [`dome apps`](/docs/cli/build/apps)
+- MCP: [Apps tools](/docs/reference/mcp/apps)
+- API: [Apps API](/docs/api/tag/apps)
+- Reference: [App entity](/docs/reference/entities/apps)

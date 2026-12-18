@@ -16,7 +16,7 @@ The `dome_routers_*` tools create, deploy, inspect, test, parse, and roll back r
 | `dome_routers_parse` | Parse and validate a routing expression. |
 | `dome_routers_test` | Evaluate a router against a sample request. |
 
-Each router evaluates deterministic rules first, intelligent classifier rules second, and its fallback last. A router does not bypass gateway membership or Cedar authorization; every destination it can select must be available through the gateway.
+Each router evaluates an optional session lock first, deterministic rules second, intelligent classifier rules third, and its fallback last. A session lock keeps a key (`agent`, `end_user`, or a request header) on the model or pool that served its first call until its idle timeout. Configure it in the router definition sent to the `dome_routers_*` tools with `session_lock`, `key`, and `idle_ttl_seconds`; header locks also name the header. A lock never bypasses gateway membership or Cedar authorization, and the router continues to later stages if the locked destination is no longer eligible.
 
 ## Classifiers
 
@@ -26,7 +26,7 @@ Classifier invocation is governed as the `classifier:invoke` action. Use the [Ru
 
 ## Gateway assignment and audit
 
-Use the gateway tools to assign a deployed router to the gateway that receives model requests. Inspect the resulting model-call audit record to see the router version, stage, and rule that selected the destination.
+Use the gateway tools to assign a deployed router to the gateway that receives model requests. Inspect the resulting model-call audit record to see the router version, stage, and rule that selected the destination. A session-lock selection records the `session_lock` stage and has no rule.
 
 For the API, use the [Router API](/docs/api/tag/routers) and [Classifier API](/docs/api/tag/classifiers). For shell automation, use [`dome routers`](/docs/cli/build/routing).
 

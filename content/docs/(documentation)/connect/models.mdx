@@ -36,6 +36,20 @@ Dome supplies a base URL for hosted providers that have a default. For Google, A
 
 Discover valid provider and model ids from the same catalog the dashboard picker uses: [`dome models providers`](/docs/cli/connect/models#list-providers) or [`dome_models_providers`](/docs/reference/mcp/models#dome_models_providers). Curated lists exist for providers with stable public ids (OpenAI, Anthropic, Google) and always include a default. Other providers return an empty model list and accept any model string the upstream accepts. A model your upstream supports but the catalog does not list is still valid — pass it as `--model <id>`.
 
+### Azure OpenAI v1
+
+For Azure OpenAI's v1 API, set `api_version` to `v1` with the Azure endpoint and deployment in `provider_config`:
+
+```json
+{
+  "endpoint": "https://my-resource.openai.azure.com",
+  "deployment": "gpt-5-prod",
+  "api_version": "v1"
+}
+```
+
+Dated Azure API versions remain supported. With v1 and current dated Azure APIs, Dome maps the Chat Completions output limit to `max_completion_tokens`. Responses API calls use `max_output_tokens`. Use the current parameter expected by the upstream API rather than sending both.
+
 ### Credentials
 
 Agent API keys authenticate inbound requests to Dome. Model credentials authenticate Dome's outbound requests to the provider, and agents never receive them.

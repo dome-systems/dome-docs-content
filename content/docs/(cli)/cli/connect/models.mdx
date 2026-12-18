@@ -199,7 +199,7 @@ Register an LLM model upstream. The shared API key, when supplied, is stored und
 | `--credential-type` | string | No | `shared` | `none`, `shared`, `per-user` |
 | `--api-key` | string | No | — | API key (use with `--auth-method=api-key --credential-type=shared`) |
 | `--oauth-*` | various | No | — | OAuth client configuration. Includes endpoints, client origin and ID, scopes, token endpoint authentication, and the post-consent return URL. |
-| `--provider-config` | JSON | No | — | Full `provider_config` as JSON; merges with `--model`/`--endpoint` |
+| `--provider-config` | JSON | No | — | Full `provider_config` as JSON. It merges with `--model`/`--endpoint`. Azure OpenAI uses `deployment`, `endpoint`, and `api_version` (`v1` or a supported dated version). |
 | `--attributes` | JSON | No | — | Cedar attributes as JSON object |
 | `--filter-window-bytes` | uint32 | No | `0` | Outbound filter window in bytes for this connection. `0` inherits the workspace floor; the engine takes the max of workspace, connection, and per-request. |
 | `--filter-window-tokens` | uint32 | No | `0` | Outbound filter window in tokens for this connection. `0` inherits the workspace floor. |
@@ -226,7 +226,7 @@ dome models add gpt-4o \
   --model gpt-4o \
   --endpoint https://my-resource.openai.azure.com \
   --api-key "$AZURE_OPENAI_KEY" \
-  --provider-config '{"api_version":"2024-08-01-preview","deployment":"gpt-4o-prod"}'
+  --provider-config '{"api_version":"v1","deployment":"gpt-4o-prod"}'
 ```
 
 ### Update connection

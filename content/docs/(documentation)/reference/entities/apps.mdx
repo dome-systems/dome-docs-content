@@ -1,0 +1,40 @@
+---
+title: Apps
+sidebarTitle: Apps
+description: App ownership, membership, web setup, and effective reach
+---
+
+<PreviewBadge />
+
+An App represents one product in a workspace. It groups the agents that provide the product with its web entry point, Probes configuration, and Code repository attachments. It is not an authorization boundary: each agent retains its own identity, grants, rules, quotas, and lifecycle.
+
+| Field | Description |
+| --- | --- |
+| `id` | Stable App identifier. |
+| `workspace_id` | Workspace that owns the App and its members. |
+| `name` | Display name, unique within the workspace. |
+| `description` | Product purpose and constraints. Probes uses it as product context. |
+| `agent_count` | Number of agents currently in the App. An agent belongs to at most one App. |
+| `web.url` | Verified-domain URL where people use a browser-based App. |
+| `sign_in_instructions` | Steps a Probe follows to sign in as a test user. |
+| `chat_instructions` | Steps a Probe follows to reach the product's chat. |
+| `conversations` | Whether a person holds one conversation or separate concurrent conversations. |
+| `new_conversation_instructions` | Steps a Probe follows to start another conversation. |
+| `default_for_new_agents` | Whether agents registered without an App join this App. Only one App can be the default. |
+| `requests_per_minute_limit` | Optional App-level request rate limit. |
+| `created_at`, `updated_at` | Creation and most-recent update timestamps. |
+
+## Membership and deletion
+
+Adding an agent to an App does not change its access. An agent in another App must be removed before it can join this one. Deleting an App deletes its test users and web/Probes setup, but leaves its agents intact and removes their App membership.
+
+## Reach
+
+App reach is a derived view of the resources and controls its agents can use: Gateways, models, pools, tool connections, rules, quotas, and guards. A reach row can identify a resource as shared when agents outside the App can reach it too. It is an inspection result, not a grant.
+
+## Related references
+
+- [Apps](/docs/build/apps) for setup and operations
+- [`dome apps`](/docs/cli/build/apps) CLI commands
+- [Apps MCP tools](/docs/reference/mcp/apps)
+- [Apps API](/docs/api/tag/apps)

@@ -1,0 +1,49 @@
+---
+title: dome code
+description: Connect GitHub, attach repositories to Apps, scan code, and inspect findings
+---
+
+<PreviewBadge />
+
+`dome code` connects organization GitHub installations and inspects repositories through an App in the active workspace. Code findings are reviewed before they appear to people.
+
+`code.view` permits reading installations, repositories, scans, prompts, and findings. `code.manage` permits installation and repository changes plus prompt marking. Code management operations act at organization scope.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `dome code install` | Print the one-time GitHub App connection link. |
+| `dome code installations list` | List linked GitHub App installations. |
+| `dome code installations sync <installation>` | Refresh the repositories granted to an installation. |
+| `dome code installations delete <installation>` | Unlink an installation and remove its repositories, attachments, and findings. |
+| `dome code repos list` | List repositories attached through the active workspace; add `--org` for organization scope. Use `--app` to narrow to one App. |
+| `dome code repos get <repo>` | Inspect repository inventory, App attachments, scans, and findings. |
+| `dome code repos attach <repo> --app <app>` | Attach a repository to an App and start its initial scan. |
+| `dome code repos configure <repo> --app <app>` | Change paths, disabled checks, and agent bindings for an App attachment. |
+| `dome code repos detach <repo> --app <app>` | Detach a repository from an App. |
+| `dome code repos scan <repo>` | Queue a quick scan; use `--full` to read every configured file. |
+| `dome code repos scans <repo>` | List quick and in-depth scans, including scheduled work. |
+| `dome code files <repo>` | List the files the last scan read. |
+| `dome code prompts list|mark|unmark` | Inspect or maintain detected and marked system prompts. |
+| `dome code findings list` | List reviewed Code findings. Use `--repo` or `--severity` to narrow the results. |
+
+## Attach and configure
+
+`--app` is required for attachment, configuration, and detachment. A repository can attach to multiple Apps, and each attachment has its own paths, disabled checks, and agent bindings.
+
+```bash
+dome code repos attach acme/support-agent \
+  --app support-chat \
+  --include 'apps/support/**' \
+  --exclude 'apps/support/fixtures/**'
+
+dome code repos configure acme/support-agent \
+  --app support-chat \
+  --bind 'support-router=apps/router/**' \
+  --prompt 'support-router=apps/router/prompt.ts#1'
+```
+
+Paths are repository globs. `*` matches within one directory, `**` crosses directories, and a pattern with no slash matches at any depth. Tests are skipped unless an include path names them. Pass an empty include, exclude, or disabled-check value to clear that list.
+
+Use `dome code --help` and the subcommand help for the installed CLI's complete flags and permissions. Refer to [Code](/docs/build/code) for the setup and investigation workflow.

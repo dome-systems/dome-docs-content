@@ -1,0 +1,20 @@
+---
+title: December 11, 2026
+description: 'Apps, API-key, and Compute updates released December 11, 2026.'
+date: '2026-12-11'
+---
+
+## Apps
+
+- Group a workspace's agents into Apps, one per product, under Build → Apps, and see each App's usage, what its agents reach, and open issues. Preview on all plans.
+- Keep an App's code, Probes test users, and web app sign-in steps on the App, with each App reading its own paths in a repository. Preview on all plans.
+- Attach repositories to an App rather than a workspace, and add Probes test users again on an App's Probes tab, as the workspace no longer keeps them.
+- Create and manage Apps with `dome apps`, the `dome_apps_*` MCP tools, or `/v1/apps`, and list what an App's agents reach with `dome apps reach`. Preview on all plans.
+- Narrow `dome agents list`, `dome callers list`, `dome suggestions list`, and `dome code repos list` to one App with `--app`. Preview on all plans.
+- Pass `--app` (MCP: `app`) to `dome code repos attach`, `configure`, and `detach`, now required; `--agent` and `agent_ids` are gone from attach and configure.
+- Say which part of a repository is each of the App's agents with `--bind`, `--prompt`, and `--unbind` on `dome code repos configure`. Preview on all plans.
+
+## API keys and Compute
+
+- Revoking an agent's API key now takes effect at every gateway within seconds, even when the key was created or rotated moments before.
+- First managed agent runs on your own Compute no longer fail with a rejected key; they retry for a few seconds until it's recognized. Preview on all plans.
