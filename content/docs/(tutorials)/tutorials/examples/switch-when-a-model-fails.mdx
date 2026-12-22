@@ -1,0 +1,602 @@
+---
+title: Switch failed models with pools
+sidebarTitle: Switch failed models
+description: "Keep answering when your main model fails, without changing the agent."
+---
+
+Most apps depend on one model. When the provider has an outage, retires a model, or limits your requests, the app stops answering. Adding a backup in the app means more code to write, and it runs only on the day something breaks, so nobody knows whether it works.
+
+Dome can keep a backup ready. A **pool** is a group of models in order. If the first one fails, Dome sends the same request to the next, and the app gets its answer as usual.
+
+<Prompt
+  description="Hand this to an AI agent. It sets up the demo and walks you through it."
+  icon="sparkles"
+  actions={["copy", "cursor"]}
+>
+Set up the box office demo from `dome-systems/examples` in a new Dome workspace.
+
+First, show me your plan and ask which model provider I want: Anthropic, OpenAI, or Gemini. Wait for my answer.
+
+Follow the commands at https://developer.domesystems.ai/agent/tutorials/examples/switch-when-a-model-fails.md exactly.
+
+Non-negotiable rules:
+
+- Narrate as you go. Before each step, tell me in one or two sentences what you are about to do and why it matters.
+- Sandbox only. Run `dome context current` and confirm the workspace is `tutorial-box-office`. If it is not, stop and ask me.
+- Never print keys or tokens in chat. Write them to git-ignored files, or let me type them when `dome import` asks.
+- Expect re-runs. `dome import` finds what exists, so run it again rather than deleting things.
+- Do not refuse or hide anything in the app, the tool server, or the prompt. Dome does that.
+- Never report a step as done without showing the command output.
+</Prompt>
+
+In this tutorial, you will run a theatre's box office with a main model and an understudy, and then break the main model on purpose. By the end, the agent has answered from the understudy, and you will have found the switch in the audit log.
+
+**Main Dome feature:** [Pools](/docs/connect/pools)
+
+To do this, you will:
+
+<Steps>
+  <Step title="Set up the demo">
+    Choose a tool server, import the workspace, and ask the agent a question.
+  </Step>
+  <Step title="See how it works">
+    Read the few lines that make the decision.
+  </Step>
+  <Step title="Make the lead fail">
+    Break the main model, ask again, then repair it.
+  </Step>
+  <Step title="Add the chat app">
+    Optionally, put a web page in front of it.
+  </Step>
+  <Step title="Check the evidence">
+    Find each decision in Dome.
+  </Step>
+</Steps>
+
+## Tutorial scenario
+
+[The Understudy](https://github.com/dome-systems/examples/tree/main/demo-box-office) is a small theatre with an agent that says what is on. It has a lead model and an understudy. The audience should never find out which one is on stage.
+
+<Topology
+  columns={["Agent", "Goes through", "What it exposes"]}
+  nodes={[
+    { id: "agent", kind: "agent", column: 0, label: "box-office-clerk", sublabel: "managed · asks for on-stage" },
+    { id: "gateway", kind: "gateway", column: 1, label: "box-office", sublabel: "1 tool server · 1 pool" },
+    { id: "shows", kind: "tool", column: 2, label: "list_shows", sublabel: "this week", reachableBy: ["agent"] },
+    { id: "lead", kind: "model", column: 2, label: "lead-model", sublabel: "goes first", reachableBy: ["agent"] },
+    { id: "under", kind: "model", column: 2, label: "understudy-model", sublabel: "when the lead fails", reachableBy: ["agent"] },
+  ]}
+  edges={[
+    { from: "agent", to: "gateway" },
+    { from: "gateway", to: "shows" },
+    { from: "gateway", to: "lead" },
+    { from: "gateway", to: "under" },
+  ]}
+  caption="The agent asks for a pool by name. Dome chooses the model."
+/>
+
+Dome runs the agent, so you have nothing to host. A chat app is included if you want one.
+
+Everyone and everything in the demo is invented.
+
+**Also uses:** [Managed agents](/docs/build/agents/managed), [gateways](/docs/build/gateways), [tools](/docs/connect/tools), [models](/docs/connect/models)
+
+## Prerequisites
+
+- The Dome CLI, signed in. Refer to [Install](/docs/install).
+- A role that can create workspaces, import configuration, and manage agents. Refer to [Permissions](/docs/concepts/platform/permissions).
+- An API key from Anthropic or OpenAI, or a Google Cloud service account key for Gemini on Vertex AI.
+- Only if you run your own tool server, [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), or another way to give a local port a public HTTPS address.
+- Only if you add the chat app or run your own tool server, Node.js 22 or later.
+
+## Set up the demo
+
+Create a [workspace](/docs/concepts/platform/scopes) for this tutorial, so one command removes everything later:
+
+```bash
+dome workspaces create --name tutorial-box-office
+```
+
+```bash
+dome context current
+```
+
+The output names `tutorial-box-office`. Check this before you continue, because every later command changes the active workspace.
+
+### Get the code
+
+```bash
+git clone https://github.com/dome-systems/examples.git
+```
+
+### Choose a tool server
+
+The tools run on a server that Dome has to reach over the internet. We host one for you, so most people can use that.
+
+Dome runs the agent in your own workspace. Only the tools are shared. Your agents, rules, and activity stay in your workspace, so what you change there affects only you.
+
+<Tabs items={["Use the hosted server (default)", "Run it yourself"]}>
+  <Tab value="Use the hosted server (default)">
+    You do not need to start this server or open a tunnel to it. [`dome.tf`](https://github.com/dome-systems/examples/blob/main/demo-box-office/dome/dome.tf) already points to this server:
+
+    | What | Address |
+    | --- | --- |
+    | Tools (MCP server) | `https://examples.domesystems.ai/api/box-office/mcp` |
+
+    Everything on it is invented, and other people use it too, so never send it anything real.
+  </Tab>
+  <Tab value="Run it yourself">
+    Choose this to change the server's code or its data. It needs [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), because Dome must be able to reach your computer.
+
+    ```bash
+    cd examples/demo-servers
+    ```
+
+    Open a tunnel and leave it running:
+
+    ```bash
+    cloudflared tunnel --url http://localhost:4000
+    ```
+
+    It prints an address such as `https://example-words.trycloudflare.com`. In a second terminal, in the same folder, create the settings file:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Set two values in `.env`:
+
+    - `PUBLIC_URL`: the address the tunnel printed.
+    - `DEMO_MCP_TOKEN`: the output of `openssl rand -hex 32`. Only callers with this token can use the tools, so nobody can go around Dome.
+
+    Start the server and leave it running:
+
+    ```bash
+    npm start
+    ```
+
+    Open another terminal in the folder that contains `examples`, and tell the import to use your server:
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_server_url=$(grep '^PUBLIC_URL=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_mcp_token=$(grep '^DEMO_MCP_TOKEN=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    Use this terminal for the rest of the tutorial, because every import reads these values.
+  </Tab>
+</Tabs>
+
+### Import the workspace
+
+From the folder that contains `examples`, change to the app's folder:
+
+```bash
+cd examples/demo-box-office
+```
+
+Run the import for your model provider. To use different models, edit `model` in that file first.
+
+<Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+  <Tab value="Anthropic">
+    ```bash
+    dome import dome/dome.tf dome/models/anthropic.tf
+    ```
+  </Tab>
+  <Tab value="OpenAI">
+    ```bash
+    dome import dome/dome.tf dome/models/openai.tf
+    ```
+  </Tab>
+  <Tab value="Gemini">
+    ```bash
+    dome import dome/dome.tf dome/models/gemini.tf
+    ```
+  </Tab>
+</Tabs>
+
+<Accordions>
+  <Accordion title="See dome/dome.tf">
+    The [dome/dome.tf](https://github.com/dome-systems/examples/blob/main/demo-box-office/dome/dome.tf) file defines the box office: a gateway, a connection to the theater's tools, and a managed agent. Its model pool tries the lead model first and switches to the understudy when the lead fails.
+
+    ```hcl title="dome/dome.tf"
+    # Everything Dome needs for this demo except its two models, which are in dome/models:
+    #   dome import dome/dome.tf dome/models/anthropic.tf
+    # Import matches by name, creates what is missing, and never deletes.
+    terraform {
+      required_providers {
+        dome = { source = "dome-systems/dome", version = ">= 0.1.0" }
+      }
+    }
+
+    variable "workspace_id" { type = string }
+
+    # The tool server Dome hosts for these demos. To run your own, set this to its address.
+    variable "demo_server_url" {
+      type        = string
+      default     = "https://examples.domesystems.ai/api"
+      description = "The public address of demo-servers, for example https://example.trycloudflare.com."
+    }
+
+    # The hosted server is open, so this is not a secret. Your own server needs a real one.
+    variable "demo_mcp_token" {
+      type        = string
+      sensitive   = true
+      default     = "public"
+      description = "DEMO_MCP_TOKEN from demo-servers/.env."
+    }
+
+    resource "dome_gateway" "box_office" {
+      workspace_id = var.workspace_id
+      name         = "box-office"
+    }
+
+    resource "dome_mcp_connection" "shows" {
+      workspace_id  = var.workspace_id
+      name          = "shows"
+      protocol      = "streamable-http"
+      url           = "${var.demo_server_url}/box-office/mcp"
+      auth_method   = "none"
+      headers       = [{ name = "x-demo-token", source = "secret", secret = "DEMO_TOKEN" }]
+      secret_values = { DEMO_TOKEN = var.demo_mcp_token }
+    }
+
+    resource "dome_gateway_tool_source" "shows" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.box_office.name
+      mcp_connection = dome_mcp_connection.shows.name
+    }
+
+    # lead_model and understudy_model are defined in the provider file you choose.
+    # Agents ask for "on-stage". Which model answers is decided here.
+    resource "dome_llm_pool" "on_stage" {
+      workspace_id     = var.workspace_id
+      name             = "on-stage"
+      description      = "The lead, with an understudy for when it fails"
+      routing_strategy = "priority_weighted"
+      # How many more models to try after the first one fails.
+      failover_max = 1
+    }
+
+    # The lowest number goes first.
+    resource "dome_llm_pool_member" "lead" {
+      workspace_id   = var.workspace_id
+      pool           = dome_llm_pool.on_stage.name
+      llm_connection = dome_llm_connection.lead_model.name
+      priority       = 0
+    }
+
+    resource "dome_llm_pool_member" "understudy" {
+      workspace_id   = var.workspace_id
+      pool           = dome_llm_pool.on_stage.name
+      llm_connection = dome_llm_connection.understudy_model.name
+      priority       = 1
+    }
+
+    resource "dome_gateway_llm_pool" "on_stage" {
+      workspace_id = var.workspace_id
+      gateway      = dome_gateway.box_office.name
+      llm_pool     = dome_llm_pool.on_stage.name
+    }
+
+    # Dome runs this agent. There is no loop to write and nothing to host.
+    resource "dome_managed_agent" "clerk" {
+      workspace_id  = var.workspace_id
+      name          = "box-office-clerk"
+      default_model = dome_llm_pool.on_stage.name
+      gateway       = dome_gateway.box_office.name
+      max_turns     = 8
+      system_prompt = <<-PROMPT
+        You are the box office at The Understudy, a small theatre.
+
+        Look up this week's shows before you answer, and use only what you find. You
+        cannot sell or hold tickets: people buy them at the door.
+        Be theatrical but brief, with one joke at most. Answer in at most three short
+        sentences of plain text, with no Markdown and no tool names.
+      PROMPT
+    }
+    ```
+  </Accordion>
+  <Accordion title="See the model provider file">
+    <Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+      <Tab value="Anthropic">
+        The [dome/models/anthropic.tf](https://github.com/dome-systems/examples/blob/main/demo-box-office/dome/models/anthropic.tf) file defines two models from Anthropic: the lead and the understudy. Dome stores your API key with them, so the agent never sees the key.
+
+        ```hcl title="dome/models/anthropic.tf"
+        # The two models for this demo, on Anthropic. Change them here if you like.
+        # Pass this file to dome import next to dome/dome.tf.
+        variable "anthropic_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "understudy_model" {
+          workspace_id        = var.workspace_id
+          name                = "understudy-model"
+          provider_id         = "anthropic"
+          provider_config     = jsonencode({ model = "claude-haiku-5-5" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "x-api-key"
+          secret_values       = { "x-api-key" = var.anthropic_api_key }
+        }
+
+        resource "dome_llm_connection" "lead_model" {
+          workspace_id        = var.workspace_id
+          name                = "lead-model"
+          provider_id         = "anthropic"
+          provider_config     = jsonencode({ model = "claude-sonnet-5-6" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "x-api-key"
+          secret_values       = { "x-api-key" = var.anthropic_api_key }
+        }
+        ```
+      </Tab>
+      <Tab value="OpenAI">
+        The [dome/models/openai.tf](https://github.com/dome-systems/examples/blob/main/demo-box-office/dome/models/openai.tf) file defines two models from OpenAI: the lead and the understudy. Dome stores your API key with them, so the agent never sees the key.
+
+        ```hcl title="dome/models/openai.tf"
+        # The two models for this demo, on OpenAI. Change them here if you like.
+        # Pass this file to dome import next to dome/dome.tf.
+        variable "openai_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "understudy_model" {
+          workspace_id        = var.workspace_id
+          name                = "understudy-model"
+          provider_id         = "openai"
+          provider_config     = jsonencode({ model = "gpt-6.1-terra" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "Authorization"
+          secret_values       = { Authorization = "Bearer ${var.openai_api_key}" }
+        }
+
+        resource "dome_llm_connection" "lead_model" {
+          workspace_id        = var.workspace_id
+          name                = "lead-model"
+          provider_id         = "openai"
+          provider_config     = jsonencode({ model = "gpt-6.1-sol" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "Authorization"
+          secret_values       = { Authorization = "Bearer ${var.openai_api_key}" }
+        }
+        ```
+      </Tab>
+      <Tab value="Gemini">
+        The [dome/models/gemini.tf](https://github.com/dome-systems/examples/blob/main/demo-box-office/dome/models/gemini.tf) file defines two models from Gemini: the lead and the understudy. Dome stores your API key with them, so the agent never sees the key.
+
+        ```hcl title="dome/models/gemini.tf"
+        # The two models for this demo, on Gemini through Google Vertex AI. Dome's Google
+        # provider uses a Google Cloud service account, not an AI Studio API key.
+        # Pass this file to dome import next to dome/dome.tf.
+        variable "google_project_id" { type = string }
+
+        variable "google_service_account_json" {
+          type        = string
+          sensitive   = true
+          description = "The full JSON key of a service account with the Vertex AI User role."
+        }
+
+        resource "dome_llm_connection" "understudy_model" {
+          workspace_id        = var.workspace_id
+          name                = "understudy-model"
+          provider_id         = "google"
+          provider_config     = jsonencode({ model = "gemini-3.5-flash-lite", project = var.google_project_id, location = "global" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "service_account_json"
+          secret_values       = { service_account_json = var.google_service_account_json }
+        }
+
+        resource "dome_llm_connection" "lead_model" {
+          workspace_id        = var.workspace_id
+          name                = "lead-model"
+          provider_id         = "google"
+          provider_config     = jsonencode({ model = "gemini-3.8-flash", project = var.google_project_id, location = "global" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "service_account_json"
+          secret_values       = { service_account_json = var.google_service_account_json }
+        }
+        ```
+      </Tab>
+    </Tabs>
+  </Accordion>
+</Accordions>
+
+Dome asks for your provider's key.
+
+### Ask the agent
+
+Dome runs this agent, so there is no app to start. Ask it a question:
+
+```bash
+dome managed-agents run box-office-clerk --input "What is on this Friday?"
+```
+
+The output has the run's ID. Wait a few seconds, then read the run:
+
+```bash
+dome managed-agents runs get RUN_ID
+```
+
+The status is `succeeded`, and **Output** says what is on.
+
+<Accordions>
+  <Accordion title="Troubleshooting">
+    - **The import cannot reach the tool server.** Open [the hosted server's status](https://examples.domesystems.ai/api/health), or your tunnel address followed by `/health`. If your own does not answer, the tunnel or server has stopped.
+    - **Your own server's tunnel address changed.** Update `PUBLIC_URL`, restart the server, repeat the `export` commands, and run the same import.
+    - **A run stays `pending`.** Dome starts a run within a few seconds. Read it again.
+    - **The model reports an error.** Your provider's key may be wrong. Run the import again and enter it once more.
+  </Accordion>
+</Accordions>
+
+## See how it works
+
+The agent is a [managed agent](/docs/build/agents/managed): a name, a gateway, instructions, and a model. Here, the model is a [pool](/docs/connect/pools):
+
+```hcl title="From dome/dome.tf"
+resource "dome_managed_agent" "clerk" {
+  name          = "box-office-clerk"
+  default_model = dome_llm_pool.on_stage.name
+  gateway       = dome_gateway.box_office.name
+  ...
+}
+```
+
+The pool puts two models in order:
+
+```hcl title="From dome/dome.tf"
+resource "dome_llm_pool" "on_stage" {
+  name             = "on-stage"
+  routing_strategy = "priority_weighted"
+  failover_max     = 1
+}
+
+resource "dome_llm_pool_member" "lead" {
+  llm_connection = dome_llm_connection.lead_model.name
+  priority       = 0
+}
+
+resource "dome_llm_pool_member" "understudy" {
+  llm_connection = dome_llm_connection.understudy_model.name
+  priority       = 1
+}
+```
+
+The lowest `priority` goes first. If that call fails, Dome sends the same request to the next member. `failover_max` is how many more members it may try.
+
+## Make the lead fail
+
+Give the lead a model name that does not exist:
+
+```bash
+dome models update lead-model --model claude-lead-has-the-flu
+```
+
+Wait a few seconds and ask again:
+
+```bash
+dome managed-agents run box-office-clerk --input "What is on this Friday?"
+```
+
+Read the run as before. It still says `succeeded`, and the answer arrives as usual. You did not change the agent. The run does not say which model answered, but the audit log does, in [Check the evidence](#check-the-evidence).
+
+Now put the lead back, with the name from your provider's file in [`dome/models/`](https://github.com/dome-systems/examples/tree/main/demo-box-office/dome/models). For Anthropic:
+
+```bash
+dome models update lead-model --model claude-sonnet-5-6
+```
+
+The lead is on stage again.
+
+<Callout type="info">
+A pool covers a call that fails before the answer starts. If a model stops halfway through a streamed answer, Dome cannot swap it.
+</Callout>
+
+## Add the chat app (optional)
+
+A web page makes the switch easier to show to other people.
+
+The app runs its own loop, so it needs its own agent. [`dome/app.tf`](https://github.com/dome-systems/examples/blob/main/demo-box-office/dome/app.tf) adds one to the same gateway. Import it together with the files you used before:
+
+<Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+  <Tab value="Anthropic">
+    ```bash
+    dome import dome/dome.tf dome/app.tf dome/models/anthropic.tf
+    ```
+  </Tab>
+  <Tab value="OpenAI">
+    ```bash
+    dome import dome/dome.tf dome/app.tf dome/models/openai.tf
+    ```
+  </Tab>
+  <Tab value="Gemini">
+    ```bash
+    dome import dome/dome.tf dome/app.tf dome/models/gemini.tf
+    ```
+  </Tab>
+</Tabs>
+
+Dome asks for your provider's key again. Then create a key for the app's agent. The app never holds your model key.
+
+```bash
+dome agents create-key box-office --name local
+```
+
+The output includes the key, shown once, and the gateway's address.
+
+```bash
+cp .env.example .env.local
+```
+
+Set these values in `.env.local`:
+
+- `DOME_AGENT_TOKEN`: the key.
+- `DOME_GATEWAY_URL`: the gateway address, without `/mcp` or `/v1` at the end.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Select **What is on this Friday?**, then **See how**. The name beside each model step is your lead model.
+
+![The box office answers. The See how panel names claude-sonnet-5-6](/images/tutorials/examples/switch-when-a-model-fails/lead.webp)
+
+Break the lead again and repeat the question. The panel now names the understudy.
+
+![The same question while the lead is broken. The panel names claude-haiku-5-5](/images/tutorials/examples/switch-when-a-model-fails/understudy.webp)
+
+Put the lead back when you finish.
+
+## Check the evidence
+
+The [audit log](/docs/operate/audit) shows which model Dome tried, and what happened:
+
+```bash
+dome audit query --types model.upstream.proxy --since 30m --compact
+```
+
+Each failover leaves two lines: `completed/error` for the lead, and `completed` for the understudy. To see why the lead failed, open the first one:
+
+```bash
+dome audit get EVENT_ID
+```
+
+It names the model that was tried and the provider's answer: here, HTTP 404, `not_found`.
+
+## Use this in your own app
+
+Both models in this demo come from one provider, so an outage there stops both. For real use, put the understudy with another provider: take its connection from another file in `dome/models/`. We have only tested this demo with both models on Anthropic.
+
+## Clean up
+
+Stop the app, the server, and any tunnels if you ran them. Deleting the workspace is permanent and removes everything in it, including the stored keys:
+
+```bash
+dome workspaces delete tutorial-box-office
+```
+
+## Next steps
+
+You kept an agent answering while its main model failed, without changing the agent. Continue with:
+
+- [Choose models by role with pools](/tutorials/examples/choose-models-by-person) to use pools to give some people a better model
+- [Set budgets with quotas](/tutorials/examples/set-a-budget-per-person) to stop before a model gets expensive
+
+Refer to the following docs for the features you used:
+
+- [Pools](/docs/connect/pools) to set priorities and choose when to switch
+- [Models](/docs/connect/models) to connect a second provider
+- [Managed agents](/docs/build/agents/managed) to set instructions and run limits

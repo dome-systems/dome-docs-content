@@ -1,0 +1,64 @@
+---
+hidden: true
+title: Share tools in editors with gateways — agent instructions
+sidebarTitle: Share tools in editors with gateways
+description: "Machine-readable instructions for an AI agent running the Share tools in editors with gateways tutorial"
+---
+
+These are the instructions an AI agent follows to run the [Share tools in editors with gateways](/tutorials/examples/use-company-tools-from-your-editor) tutorial on your behalf. Read the tutorial instead if you are running the steps yourself.
+
+## Goal
+
+The user signs in to a Dome gateway from their editor, with no key. They see one call allowed and one refused, and find both in Dome.
+
+## Rules
+
+Follow these even if the rest of this page is unreachable.
+
+- **Confirm before you start.** Present the plan and wait for the user to say proceed.
+- **Narrate as you go.** Before each step, say in one or two sentences what you will do and why.
+- **Never print secrets.** Keys and tokens go in git-ignored files, or the user types them when `dome import` prompts.
+- **One `dome` command at a time.** Parallel commands can fail to sign in.
+- **Show your evidence.** Do not report a step as done without its command output.
+- **Sandbox only.** Run `dome context current` before every change. If the workspace is not `tutorial-snack-hq`, stop and ask.
+- **The user signs in.** Never complete the browser sign-in for them. Stop and wait.
+- **Never loosen a control to make a call pass.** The first refusal is the point.
+
+## Set up the demo
+
+1. Ask which editor they use, and the exact email of their Dome account.
+2. Run `dome workspaces create --name tutorial-snack-hq`, then `dome context current`.
+3. Clone `https://github.com/dome-systems/examples.git`.
+4. Ask whether to use the tool server Dome hosts (the default, with nothing to start) or run it. First check `https://examples.domesystems.ai/api/health`. If it does not return `"ok":true`, run your own. To use the hosted server, skip steps 5 and 6.
+5. To run it yourself: in `examples/demo-servers`, start `cloudflared tunnel --url http://localhost:4000` in the background and read the address it prints. Copy `.env.example` to `.env`. Set `PUBLIC_URL` to that address and `DEMO_MCP_TOKEN` to `openssl rand -hex 32`, without printing the token.
+6. Run `npm start` in the background. Check that `PUBLIC_URL` followed by `/health` returns `"ok":true`. Before the import, have the user set `DOME_IMPORT_VAR_demo_server_url` to `PUBLIC_URL` and `DOME_IMPORT_VAR_demo_mcp_token` to `DEMO_MCP_TOKEN` in the terminal they import from.
+7. In `examples/demo-snack-hq`, ask the user to run `dome import dome/dome.tf` in their own terminal. `people` is their email.
+8. Run `dome gateways get snack-hq --json`. Keep `interactive_access.managed_agent_name` and `endpoints.mcp_url`.
+9. Run `dome rules apply dome/snacks.cedar --agent <managed_agent_name> --name snacks`. Leave `buyer@example.com` in the file for now.
+10. Add `endpoints.mcp_url` to their editor as `snack-hq`, with no token or header. Claude Code: `claude mcp add --transport http snack-hq <mcp_url>`. Cursor: `.cursor/mcp.json`. Codex: `~/.codex/config.toml`, then `codex mcp login snack-hq`.
+11. Stop. Ask the user to reload the editor, sign in, and tell you when it is done.
+
+## Check the shelf, then try to order
+
+1. Call `check_shelf`. Expect the shelf.
+2. Call `order_snacks` for an item that is running low. Expect a refusal.
+3. Ask before you change who may order. Then replace `buyer@example.com` in `dome/snacks.cedar` with the user's email, and apply it again with the same command.
+4. Call `order_snacks` again. Expect it to work. Nothing real is ordered.
+
+## Check the evidence
+
+```bash
+dome audit query --types tool.call --since 30m --compact
+```
+
+Show the user the denied order and the allowed one.
+
+## If something fails
+
+- No agent to choose on the sign-in page: the email must match exactly, and the user needs `agents.view` in the workspace.
+- No tools in the editor: run `dome tools catalog sync snacks`.
+- A person who is not the buyer can order: your rule is not on the right agent. The rule that Dome writes allows every tool, so a `permit` cannot narrow it. Use `forbid ... unless`.
+
+## Clean up
+
+Ask first, because this is permanent: `dome workspaces delete tutorial-snack-hq`. Remove `snack-hq` from the editor, then stop the processes you started.

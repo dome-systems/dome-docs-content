@@ -1,0 +1,538 @@
+---
+title: Choose models by role with pools
+sidebarTitle: Choose models by role
+description: "Send people to different models by role, without changing your app."
+---
+
+Most apps send everyone to the same model. A careful one costs more and takes longer, even for people who only need a quick answer. A quick one lets down the people who need more. Choosing in the app means writing model names and role checks into code, and releasing it again whenever a model changes.
+
+Dome can choose the model for each person. A **pool** is a group of models, and Dome picks the pool from the role in the person's sign-in. The app asks for one name and never learns which model answered.
+
+<Prompt
+  description="Hand this to an AI agent. It sets up the demo and walks you through it."
+  icon="sparkles"
+  actions={["copy", "cursor"]}
+>
+Set up the recipe studio demo from `dome-systems/examples` in a new Dome workspace.
+
+First, show me your plan and ask which model provider I want: Anthropic, OpenAI, or Gemini. Wait for my answer.
+
+Follow the commands at https://developer.domesystems.ai/agent/tutorials/examples/choose-models-by-person.md exactly.
+
+Non-negotiable rules:
+
+- Narrate as you go. Before each step, tell me in one or two sentences what you are about to do and why it matters.
+- Sandbox only. Run `dome context current` and confirm the workspace is `tutorial-recipe-studio`. If it is not, stop and ask me.
+- Never print keys or tokens in chat. Write them to git-ignored files, or let me type them when `dome import` asks.
+- Expect re-runs. `dome import` finds what exists, so run it again rather than deleting things.
+- Do not refuse or hide anything in the app, the tool server, or the prompt. Dome does that.
+- Never report a step as done without showing the command output.
+</Prompt>
+
+In this tutorial, you will run a recipe assistant for a home cook and a head chef, and give each a different model. By the end, the same question reaches a quick model for one and a careful model for the other, and you will have changed a model without touching the app.
+
+**Main Dome feature:** [Pools](/docs/connect/pools)
+
+To do this, you will:
+
+<Steps>
+  <Step title="Set up the demo">
+    Choose a tool server, import the workspace, and run the app.
+  </Step>
+  <Step title="See how it works">
+    Read the few lines that make the decision.
+  </Step>
+  <Step title="Switch cooks">
+    Ask the same question as two people and compare the model.
+  </Step>
+  <Step title="Check the evidence">
+    Find each decision in Dome.
+  </Step>
+</Steps>
+
+## Tutorial scenario
+
+[Whisk & Tell](https://github.com/dome-systems/examples/tree/main/demo-recipe-studio) suggests dinner from what is in the pantry. Bea is a home cook and gets a quick model. Otis is the head chef and gets a careful one.
+
+<Topology
+  columns={["Agent", "Goes through", "Which model answers"]}
+  nodes={[
+    { id: "agent", kind: "agent", column: 0, label: "recipe-studio", sublabel: "asks for \"recipes\"" },
+    { id: "gateway", kind: "gateway", column: 1, label: "recipe-studio", sublabel: "2 pools · 1 tool server" },
+    { id: "quick", kind: "model", column: 2, label: "everyday", sublabel: "quick model · everyone else", reachableBy: ["agent"] },
+    { id: "careful", kind: "model", column: 2, label: "test-kitchen", sublabel: "careful model · head chefs", reachableBy: ["agent"] },
+    { id: "pantry", kind: "tool", column: 2, label: "look_in_pantry", reachableBy: ["agent"] },
+  ]}
+  edges={[
+    { from: "agent", to: "gateway" },
+    { from: "gateway", to: "quick" },
+    { from: "gateway", to: "careful" },
+    { from: "gateway", to: "pantry" },
+  ]}
+  caption="One request, two possible models."
+/>
+
+Everyone and everything in the demo is invented.
+
+**Also uses:** [Callers](/docs/connect/callers), [agents](/docs/build/agents), [gateways](/docs/build/gateways), [tools](/docs/connect/tools), [models](/docs/connect/models)
+
+## Prerequisites
+
+- The Dome CLI, signed in. Refer to [Install](/docs/install).
+- A role that can create workspaces, import configuration, and manage agents. Refer to [Permissions](/docs/concepts/platform/permissions).
+- Node.js 22 or later.
+- An API key from Anthropic or OpenAI, or a Google Cloud service account key for Gemini on Vertex AI.
+- Only if you run your own tool server, [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), or another way to give a local port a public HTTPS address.
+
+## Set up the demo
+
+Create a [workspace](/docs/concepts/platform/scopes) for this tutorial, so one command removes everything later:
+
+```bash
+dome workspaces create --name tutorial-recipe-studio
+```
+
+```bash
+dome context current
+```
+
+The output names `tutorial-recipe-studio`. Check this before you continue, because every later command changes the active workspace.
+
+### Get the code
+
+```bash
+git clone https://github.com/dome-systems/examples.git
+```
+
+### Choose a tool server
+
+The tools and the practice sign-in page run on a server that Dome has to reach over the internet. We host one for you, so most people can use that.
+
+You run the app on your own computer, and it connects to your own Dome workspace. Only the tools and the practice sign-in page are shared. Your agents, rules, and activity stay in your workspace, so what you change there affects only you.
+
+<Tabs items={["Use the hosted server (default)", "Run it yourself"]}>
+  <Tab value="Use the hosted server (default)">
+    You do not need to start this server or open a tunnel to it. `dome.tf` and `.env.example` already point to this server:
+
+    | What | Address |
+    | --- | --- |
+    | Tools (MCP server) | `https://examples.domesystems.ai/api/pantry/mcp` |
+    | Practice sign-in | `https://examples.domesystems.ai/oidc` |
+
+    Everything on it is invented, and other people use it too, so never send it anything real.
+  </Tab>
+  <Tab value="Run it yourself">
+    Choose this to change the server's code or its data. It needs [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), because Dome must be able to reach your computer.
+
+    ```bash
+    cd examples/demo-servers
+    ```
+
+    Open a tunnel and leave it running:
+
+    ```bash
+    cloudflared tunnel --url http://localhost:4000
+    ```
+
+    It prints an address such as `https://example-words.trycloudflare.com`. In a second terminal, in the same folder, create the settings file:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Set two values in `.env`:
+
+    - `PUBLIC_URL`: the address the tunnel printed.
+    - `DEMO_MCP_TOKEN`: the output of `openssl rand -hex 32`. Only callers with this token can use the tools, so nobody can go around Dome.
+
+    Start the server and leave it running:
+
+    ```bash
+    npm start
+    ```
+
+    Open another terminal in the folder that contains `examples`, and tell the import to use your server:
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_server_url=$(grep '^PUBLIC_URL=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_mcp_token=$(grep '^DEMO_MCP_TOKEN=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    Use this terminal for the rest of the tutorial, because every import reads these values.
+  </Tab>
+</Tabs>
+
+### Import the workspace
+
+From the folder that contains `examples`, change to the app's folder:
+
+```bash
+cd examples/demo-recipe-studio
+```
+
+Run the import for your model provider. To use different models, edit `model` in that file first.
+
+<Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+  <Tab value="Anthropic">
+    ```bash
+    dome import dome/dome.tf dome/models/anthropic.tf
+    ```
+  </Tab>
+  <Tab value="OpenAI">
+    ```bash
+    dome import dome/dome.tf dome/models/openai.tf
+    ```
+  </Tab>
+  <Tab value="Gemini">
+    ```bash
+    dome import dome/dome.tf dome/models/gemini.tf
+    ```
+  </Tab>
+</Tabs>
+
+<Accordions>
+  <Accordion title="See dome/dome.tf">
+    The [dome/dome.tf](https://github.com/dome-systems/examples/blob/main/demo-recipe-studio/dome/dome.tf) file defines the recipe studio: a gateway, a connection to the pantry's tools, and an agent that needs a signed-in person. Its two model pools give head chefs the careful model and everyone else the quick one.
+
+    ```hcl title="dome/dome.tf"
+    # Everything Dome needs for this demo except its two models, which are in dome/models:
+    #   dome import dome/dome.tf dome/models/anthropic.tf
+    # Import matches by name, creates what is missing, and never deletes.
+    terraform {
+      required_providers {
+        dome = { source = "dome-systems/dome", version = ">= 0.1.0" }
+      }
+    }
+
+    variable "workspace_id" { type = string }
+
+    # The tool server Dome hosts for these demos. To run your own, set this to its address.
+    variable "demo_server_url" {
+      type        = string
+      default     = "https://examples.domesystems.ai/api"
+      description = "The public address of demo-servers, for example https://example.trycloudflare.com."
+    }
+
+    # The hosted server is open, so this is not a secret. Your own server needs a real one.
+    variable "demo_mcp_token" {
+      type        = string
+      sensitive   = true
+      default     = "public"
+      description = "DEMO_MCP_TOKEN from demo-servers/.env."
+    }
+
+    resource "dome_gateway" "recipe_studio" {
+      workspace_id = var.workspace_id
+      name         = "recipe-studio"
+    }
+
+    resource "dome_mcp_connection" "pantry" {
+      workspace_id  = var.workspace_id
+      name          = "pantry"
+      protocol      = "streamable-http"
+      url           = "${var.demo_server_url}/pantry/mcp"
+      auth_method   = "none"
+      headers       = [{ name = "x-demo-token", source = "secret", secret = "DEMO_TOKEN" }]
+      secret_values = { DEMO_TOKEN = var.demo_mcp_token }
+    }
+
+    resource "dome_gateway_tool_source" "pantry" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.recipe_studio.name
+      mcp_connection = dome_mcp_connection.pantry.name
+    }
+
+    # quick_model and careful_model are defined in the provider file you choose.
+    # Everyone gets this pool, unless another one matches them first.
+    resource "dome_llm_pool" "everyday" {
+      workspace_id     = var.workspace_id
+      name             = "everyday"
+      description      = "Quick recipes for home cooks"
+      routing_strategy = "priority_weighted"
+      is_default       = true
+    }
+
+    resource "dome_llm_pool_member" "everyday_quick" {
+      workspace_id   = var.workspace_id
+      pool           = dome_llm_pool.everyday.name
+      llm_connection = dome_llm_connection.quick_model.name
+      priority       = 0
+    }
+
+    # Chosen for head chefs, from the role in their sign-in token.
+    resource "dome_llm_pool" "test_kitchen" {
+      workspace_id     = var.workspace_id
+      name             = "test-kitchen"
+      description      = "The careful model, with the quick one as a spare"
+      routing_strategy = "priority_weighted"
+      match_when       = jsonencode({ "principal.act_as.roles" = { contains = "head-chef" } })
+      # One pool at a time: creating both at once can fail.
+      depends_on = [dome_llm_pool.everyday]
+    }
+
+    resource "dome_llm_pool_member" "kitchen_careful" {
+      workspace_id   = var.workspace_id
+      pool           = dome_llm_pool.test_kitchen.name
+      llm_connection = dome_llm_connection.careful_model.name
+      priority       = 0
+    }
+
+    # Used only when the careful model fails.
+    resource "dome_llm_pool_member" "kitchen_spare" {
+      workspace_id   = var.workspace_id
+      pool           = dome_llm_pool.test_kitchen.name
+      llm_connection = dome_llm_connection.quick_model.name
+      priority       = 1
+    }
+
+    resource "dome_gateway_llm_pool" "everyday" {
+      workspace_id = var.workspace_id
+      gateway      = dome_gateway.recipe_studio.name
+      llm_pool     = dome_llm_pool.everyday.name
+    }
+
+    resource "dome_gateway_llm_pool" "test_kitchen" {
+      workspace_id = var.workspace_id
+      gateway      = dome_gateway.recipe_studio.name
+      llm_pool     = dome_llm_pool.test_kitchen.name
+    }
+
+    # "required" refuses any call that does not carry a signed-in person's token.
+    resource "dome_agent" "recipe_studio" {
+      workspace_id     = var.workspace_id
+      name             = "recipe-studio"
+      allowed_gateways = [dome_gateway.recipe_studio.name]
+      act_as = {
+        method   = "oidc"
+        required = true
+        # Sign-in is at the root of the server, even when the tools are under /api.
+        oidc_discovery_url     = "${trimsuffix(var.demo_server_url, "/api")}/oidc"
+        oidc_expected_audience = "recipe-studio"
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="See the model provider file">
+    <Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+      <Tab value="Anthropic">
+        The [dome/models/anthropic.tf](https://github.com/dome-systems/examples/blob/main/demo-recipe-studio/dome/models/anthropic.tf) file defines two models from Anthropic: a quick one and a careful one. Dome stores your API key with them, so the app never sees the key.
+
+        ```hcl title="dome/models/anthropic.tf"
+        # The two models for this demo, on Anthropic. Change them here if you like.
+        # Pass this file to dome import next to dome/dome.tf.
+        variable "anthropic_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "quick_model" {
+          workspace_id        = var.workspace_id
+          name                = "quick-model"
+          provider_id         = "anthropic"
+          provider_config     = jsonencode({ model = "claude-haiku-5-5" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "x-api-key"
+          secret_values       = { "x-api-key" = var.anthropic_api_key }
+        }
+
+        resource "dome_llm_connection" "careful_model" {
+          workspace_id        = var.workspace_id
+          name                = "careful-model"
+          provider_id         = "anthropic"
+          provider_config     = jsonencode({ model = "claude-sonnet-5-6" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "x-api-key"
+          secret_values       = { "x-api-key" = var.anthropic_api_key }
+        }
+        ```
+      </Tab>
+      <Tab value="OpenAI">
+        The [dome/models/openai.tf](https://github.com/dome-systems/examples/blob/main/demo-recipe-studio/dome/models/openai.tf) file defines two models from OpenAI: a quick one and a careful one. Dome stores your API key with them, so the app never sees the key.
+
+        ```hcl title="dome/models/openai.tf"
+        # The two models for this demo, on OpenAI. Change them here if you like.
+        # Pass this file to dome import next to dome/dome.tf.
+        variable "openai_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "quick_model" {
+          workspace_id        = var.workspace_id
+          name                = "quick-model"
+          provider_id         = "openai"
+          provider_config     = jsonencode({ model = "gpt-6.1-terra" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "Authorization"
+          secret_values       = { Authorization = "Bearer ${var.openai_api_key}" }
+        }
+
+        resource "dome_llm_connection" "careful_model" {
+          workspace_id        = var.workspace_id
+          name                = "careful-model"
+          provider_id         = "openai"
+          provider_config     = jsonencode({ model = "gpt-6.1-sol" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "Authorization"
+          secret_values       = { Authorization = "Bearer ${var.openai_api_key}" }
+        }
+        ```
+      </Tab>
+      <Tab value="Gemini">
+        The [dome/models/gemini.tf](https://github.com/dome-systems/examples/blob/main/demo-recipe-studio/dome/models/gemini.tf) file defines two models from Gemini: a quick one and a careful one. Dome stores your API key with them, so the app never sees the key.
+
+        ```hcl title="dome/models/gemini.tf"
+        # The two models for this demo, on Gemini through Google Vertex AI. Dome's Google
+        # provider uses a Google Cloud service account, not an AI Studio API key.
+        # Pass this file to dome import next to dome/dome.tf.
+        variable "google_project_id" { type = string }
+
+        variable "google_service_account_json" {
+          type        = string
+          sensitive   = true
+          description = "The full JSON key of a service account with the Vertex AI User role."
+        }
+
+        resource "dome_llm_connection" "quick_model" {
+          workspace_id        = var.workspace_id
+          name                = "quick-model"
+          provider_id         = "google"
+          provider_config     = jsonencode({ model = "gemini-3.5-flash-lite", project = var.google_project_id, location = "global" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "service_account_json"
+          secret_values       = { service_account_json = var.google_service_account_json }
+        }
+
+        resource "dome_llm_connection" "careful_model" {
+          workspace_id        = var.workspace_id
+          name                = "careful-model"
+          provider_id         = "google"
+          provider_config     = jsonencode({ model = "gemini-3.8-flash", project = var.google_project_id, location = "global" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "service_account_json"
+          secret_values       = { service_account_json = var.google_service_account_json }
+        }
+        ```
+      </Tab>
+    </Tabs>
+  </Accordion>
+</Accordions>
+
+Dome asks for your provider's key.
+
+### Run the app
+
+Create a key for the assistant. The app never holds your model key.
+
+```bash
+dome agents create-key recipe-studio --name local
+```
+
+The output includes the key, shown once, and the gateway's address.
+
+```bash
+cp .env.example .env.local
+```
+
+Set these values in `.env.local`:
+
+- `DOME_AGENT_TOKEN`: the key.
+- `DOME_GATEWAY_URL`: the gateway address, without `/mcp` or `/v1` at the end.
+- `OIDC_ISSUER`: leave it as it is for the hosted server. For your own, use your tunnel address followed by `/oidc`.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Sign in as **Bea** and select **What can I make tonight with what is in the pantry?**. When the answer arrives, select **See how**. The panel names the model that answered.
+
+![Bea’s recipe. The See how panel names claude-haiku-5-5](/images/tutorials/examples/choose-models-by-person/home-cook.webp)
+
+<Accordions>
+  <Accordion title="Troubleshooting">
+    - **The import cannot reach the tool server.** Open [the hosted server's status](https://examples.domesystems.ai/api/health), or your tunnel address followed by `/health`. If your own does not answer, the tunnel or server has stopped.
+    - **Your own server's tunnel address changed.** Update `PUBLIC_URL` and `OIDC_ISSUER`, restart the server and the app, repeat the `export` commands, and run the same import.
+    - **Every call is refused after you sign in.** Check that `OIDC_ISSUER` ends in `/oidc`, with nothing after it, and matches the address you gave the import.
+    - **The app shows a 401.** Check `DOME_AGENT_TOKEN`. A key made moments ago can take a minute or two to work.
+    - **The model reports an error.** Your provider's key may be wrong. Run the import again and enter it once more.
+  </Accordion>
+</Accordions>
+
+## See how it works
+
+A [pool](/docs/connect/pools) is a group of models that Dome can choose from. One pool is the default. The other is for a role:
+
+```hcl title="From dome/dome.tf"
+resource "dome_llm_pool" "test_kitchen" {
+  name       = "test-kitchen"
+  match_when = jsonencode({ "principal.act_as.roles" = { contains = "head-chef" } })
+  ...
+}
+```
+
+The app asks for a model called `recipes`. Nothing has that name, so Dome looks for a pool that matches the person, then falls back to the default. The role comes from the sign-in token, so a home cook cannot ask for the better model by claiming to be a chef.
+
+The test kitchen also has a spare. If the careful model fails, Dome tries the quick one.
+
+## Switch cooks
+
+Switch to **Otis** and ask the same question. **See how** names the other model.
+
+![Otis asks the same question. The See how panel names claude-sonnet-5-6](/images/tutorials/examples/choose-models-by-person/head-chef.webp)
+
+| Provider | Bea gets | Otis gets |
+| --- | --- | --- |
+| Anthropic | `claude-haiku-5-5` | `claude-sonnet-5-6` |
+| OpenAI | `gpt-6.1-terra` | `gpt-6.1-sol` |
+| Gemini | `gemini-3.5-flash-lite` | `gemini-3.8-flash` |
+
+### Change a model without touching the app
+
+Open the file you imported in `dome/models/`, change `model` under `careful_model`, and run the same import again. Leave the app running. Ask as Otis once more, and the panel shows the new model. The change can take a minute to arrive.
+
+## Check the evidence
+
+**See how** shows what the app received. The [audit log](/docs/operate/audit) shows what Dome decided:
+
+```bash
+dome audit query --types model.call --since 30m --compact
+```
+
+Add `--act-as-sub wt-otis` to see only the head chef's calls. For the full record of one, including its model, pass its ID to `dome audit get`.
+
+## Use this in your own app
+
+Ask for a name that describes the work, such as `support` or `recipes`, and never a model's own name. A request that names a real model or pool goes straight to it, whatever the person's role.
+
+## Clean up
+
+Stop the app, and the server and any tunnels if you ran them. Deleting the workspace is permanent and removes everything in it, including the stored keys:
+
+```bash
+dome workspaces delete tutorial-recipe-studio
+```
+
+## Next steps
+
+You sent people to different models by role, and the app never named a model. Continue with:
+
+- [Set budgets with quotas](/tutorials/examples/set-a-budget-per-person) to limit how much each person can use
+- [Switch failed models with pools](/tutorials/examples/switch-when-a-model-fails) to keep answering when a model fails
+
+Refer to the following docs for the features you used:
+
+- [Pools](/docs/connect/pools) to group models and decide how requests are shared
+- [Models](/docs/connect/models) to connect another provider

@@ -1,10 +1,13 @@
 ---
 title: Govern an agent nobody is watching
-sidebarTitle: Scheduled agent
+sidebarTitle: Build background jobs
 description: "Run a read-only GitHub report in Python, TypeScript, or Go, governed by Dome."
 ---
 
 An interactive agent trades messages with a person, the way a support bot does. A non-interactive agent has no back and forth. Nothing prompts it, nobody reads its output while it works, and there is no one to ask mid-run, so everything it may use has to be decided before it starts. The agent in this tutorial summarizes a developer's recent GitHub activity on a schedule by reading two GitHub tools and calling one model, and it cannot do anything else.
+
+**Main Dome feature:** [Agents](/docs/build/agents)<br />
+**Also uses:** [Rules](/docs/govern/rules), [gateways](/docs/build/gateways), [tools](/docs/connect/tools), [models](/docs/connect/models)
 
 <Prompt
   description="Hand this to an AI agent. It will set up an agent in Dome that generates a report on a developer's recent GitHub activity."
@@ -52,12 +55,12 @@ To do this, you will:
 
 ## Tutorial scenario
 
-This tutorial uses [github-activity-report](https://github.com/dome-systems/examples/tree/main/github-activity-report), an agent that lists a developer's recent issues and pull requests, then asks a model to summarize them. You do not give it a GitHub token or a model key. The agent reaches both through a [Gateway](/docs/build/gateways), so what it can do is decided by what you register in Dome. Even though GitHub publishes its whole catalog on the connection, including tools that merge pull requests and open issues, this agent can only access the `list_issues`, `search_pull_requests` calls due to the Dome rules you set.
+This tutorial uses [github-activity-report](https://github.com/dome-systems/examples/tree/main/github-activity-report), an agent that lists a developer's recent issues and pull requests, then asks a model to summarize them. You do not give it a GitHub token or a model key. The agent reaches both through a [gateway](/docs/build/gateways), so what it can do is decided by what you register in Dome. Even though GitHub publishes its whole catalog on the connection, including tools that merge pull requests and open issues, this agent can only access the `list_issues`, `search_pull_requests` calls due to the Dome rules you set.
 
 The agent acts only as itself, which Dome calls **standing identity** and is the usual choice for work that is not a person's. Refer to [Identity patterns](/docs/concepts/identity-patterns) for the full comparison.
 
 <Topology
-  columns={["agents", "Admitted to", "What it exposes"]}
+  columns={["Agents", "Admitted to", "What it exposes"]}
   nodes={[
     {
       id: "report",
@@ -387,7 +390,7 @@ If the simulation cannot name the tool, the gateway has not published it. Inspec
 dome tools catalog list GitHub
 ```
 
-Then read the decisions the run actually produced, each attributed to the agent rather than to your shell.
+Then read the decisions the run actually produced, each attributed to the agent rather than to your shell. Continue with:
 
 ```bash
 dome audit query --limit 20
@@ -453,14 +456,14 @@ dome workspaces delete studio-activity-report
 
 ## Next steps
 
-You fixed a scheduled agent's entire permitted surface before its first run, confirmed the write tools were refused without making a write call, and read the decisions back attributed to the agent rather than to your shell.
+You fixed a scheduled agent's entire permitted surface before its first run, confirmed the write tools were refused without making a write call, and read the decisions back attributed to the agent rather than to your shell. Continue with:
 
 - [Deploy an event-driven agent](/tutorials/production/deploy-your-agent/event-driven) to move this off cron and onto a managed trigger
+- [Build interactive apps](/tutorials/examples/interactive-agent) for the same workflow with a person in the loop
 
-Refer to the following docs for topics covered in this lab.
+Refer to the following docs for the features you used:
 
 - [Agents](/docs/cli/build/agents) to register identities and mint keys
 - [Identity patterns](/docs/concepts/identity-patterns) to see where standing identity is and is not appropriate
 - [Authorize Access](/docs/govern/rules) to write and deploy Cedar rules directly
 - [Audit and Export](/docs/operate/audit) to stream these decisions to your own tooling
-- [Interactive app](/tutorials/examples/interactive-agent) for the same workflow with a person in the loop

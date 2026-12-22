@@ -83,6 +83,22 @@ List the workspace configuration. Set workspace config key "audit.retention_days
 
 Every write emits a `workspace.config.update` event with previous and new values. Sensitive values use `<redacted>` in the audit payload.
 
+## Sensitive content storage
+
+Sensitive content storage is off until an organization administrator enables it. When enabled, Dome stores supported sensitive values encrypted, including tool-call arguments retained for escalation judgments. People need `sensitive_content.read` to reveal retained arguments.
+
+An organization enables or disables storage for all of its children. A tenant or workspace can turn storage off for itself, but it cannot turn it on when the organization has it off.
+
+```bash
+dome orgs sensitive-content set --enabled
+dome tenant sensitive-content set --disabled
+dome workspaces sensitive-content set --disabled
+```
+
+Use `get` at each scope to inspect the effective setting. A scoped administrator must make the corresponding change.
+
+MCP exposes the same controls through `dome_orgs_sensitive_content_get|set`, `dome_tenant_sensitive_content_get|set`, and `dome_workspaces_sensitive_content_get|set`. Those tools manage the setting only. They do not reveal stored sensitive content.
+
 ## Review changes
 
 Query configuration changes before and after a rollout.

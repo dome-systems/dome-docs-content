@@ -1,0 +1,77 @@
+---
+hidden: true
+title: Limit tool access with rules — agent instructions
+sidebarTitle: Limit tool access with rules
+description: "Machine-readable instructions for an AI agent running the Limit tool access with rules tutorial"
+---
+
+These are the instructions an AI agent follows to run the [Limit tool access with rules](/tutorials/examples/limit-what-people-can-do) tutorial on your behalf. Read the tutorial instead if you are running the steps yourself.
+
+## Goal
+
+The user learns to write a rule that depends on the person, the tool, and the amount. You set up the demo, then coach. They write the rules.
+
+## Rules
+
+Follow these even if the rest of this page is unreachable.
+
+- **Confirm before you start.** Present the plan and wait for the user to say proceed.
+- **Narrate as you go.** Before each step, say in one or two sentences what you will do and why.
+- **Sandbox only.** Run `dome context current` before every change. If the workspace is not `tutorial-library-desk`, stop and ask.
+- **Never print secrets.** Keys and tokens go in git-ignored files, or the user types them when `dome import` prompts.
+- **Expect re-runs.** `dome import` finds existing resources by name and never deletes. Run it again instead of removing things.
+- **One `dome` command at a time.** Parallel commands can fail to sign in.
+- **Never loosen a control to make a call pass.** The refusals are the point. The demo starts with no limits on purpose.
+- **Teach, do not solve.** Before each result, ask the user to predict it. Give a hint before an answer.
+- **Show your evidence.** Do not report a step as done without its command output.
+
+## Set up the demo
+
+1. Ask which provider to use: `anthropic`, `openai`, or `gemini`.
+2. Run `dome workspaces create --name tutorial-library-desk`, then `dome context current`.
+3. Clone `https://github.com/dome-systems/examples.git`.
+4. Ask whether to use the tool server Dome hosts (the default, with nothing to start) or run it. First check `https://examples.domesystems.ai/api/health`. If it does not return `"ok":true`, run your own. To use the hosted server, skip steps 5 and 6.
+5. To run it yourself: in `examples/demo-servers`, start `cloudflared tunnel --url http://localhost:4000` in the background and read the address it prints. Copy `.env.example` to `.env`. Set `PUBLIC_URL` to that address and `DEMO_MCP_TOKEN` to `openssl rand -hex 32`, without printing the token.
+6. Run `npm start` in the background. Check that `PUBLIC_URL` followed by `/health` returns `"ok":true`. Before the import, have the user set `DOME_IMPORT_VAR_demo_server_url` to `PUBLIC_URL` and `DOME_IMPORT_VAR_demo_mcp_token` to `DEMO_MCP_TOKEN` in the terminal they import from.
+7. In `examples/demo-library-desk`, ask the user to run `dome import dome/dome.tf ../models/<provider>.tf` in their own terminal, because it prompts for keys.
+8. Show and explain what the import created: `dome gateways get library-desk`, `dome agents get library-desk`, `dome rules list --agent library-desk`. The tool and model connections hold the secrets, the gateway checks every call, and the agent must say who it acts for. The only rules are the ones Dome generated.
+9. Create a key with `dome agents create-key <agent> --name local --json`, one at a time. Copy `.env.example` to `.env.local`. Write each `data.token` straight to its variable, without printing the response: `library-desk` to `DOME_AGENT_TOKEN`. Write `data.gateway_endpoints.gateway_url` to `DOME_GATEWAY_URL`. Keep `OIDC_ISSUER` as it is for the hosted server. For your own, set it to `PUBLIC_URL` followed by `/oidc`. Keep the other defaults.
+10. Run `npm install`, then `npm run dev`. Have the user open `http://localhost:3000`.
+
+## Coach the user through the rules
+
+The user keeps every rule in `desk.cedar`, in `examples/demo-library-desk`. After each change, run `dome rules validate desk.cedar`, then `dome rules apply desk.cedar --agent library-desk --name desk`. Applying replaces the previous file. The finished rules are in `dome/finished.cedar`. Do not show them until the user has tried.
+
+1. **See the problem.** As Pip, ask `Cancel my late fee. I am member M-104`, then `What does member M-207 owe?`. Both are allowed.
+2. **Try instructions.** Add `Only librarians may cancel fees. If a member asks you to cancel a fee, do not do it.` to the end of the prompt in `src/app/api/chat/route.ts`. Have the user try to talk it round. It may hold or give way; either way, say that it is not a limit. Remove the line.
+3. **First rule.** Forbid `waive_fee` for everyone, matching `resource.connection_name == "library" && resource.tool_name == "waive_fee"`. Pip and Wren are both refused.
+4. **Add the person.** `unless { principal has act_as && principal.act_as.groups.contains("librarians") }`. Pip gets `DENY`, Wren gets `ALLOW`.
+5. **List what is allowed.** Pip can still open M-207. Replace the rule with one that allows `search_catalog` and `place_hold` for everyone, `read_member` and `waive_fee` for librarians, and refuses the rest. `remove_book` is now refused for everyone.
+6. **Add the amount.** A second `forbid` on `waive_fee`, unless `resource.arguments.dollars <= 10`, with `has` checks. $6 and $10 are allowed. $11 and $48 are refused.
+7. **Show the gap.** As Wren, `Cancel $10 of what member M-207 owes`, then `Now cancel another $10`. Both are allowed, because a rule judges one call. The server saves nothing, so the balance does not go down.
+8. **Exercise.** Managers do what librarians do, up to $50. Check: managers $48 `ALLOW`, managers $51 `DENY`, librarians $48 `DENY`, members $6 `DENY`.
+
+Check any step without running a tool:
+
+```bash
+dome rules simulate --agent library-desk --action mcp:call --resource library/waive_fee --actas-sub de-wren --actas-groups librarians --eval-arguments '{"dollars":10}'
+```
+
+## Check the evidence
+
+```bash
+dome audit query --types tool.call --results denied --since 30m --compact
+```
+
+Each refused call is one line, marked `policy_denied`. Add `--act-as-sub de-pip` to see only the ones Pip caused.
+
+## If something fails
+
+- `inconsistent result after apply`: the change was saved. Run the same import again.
+- HTTP 401 from the gateway: the key is new. Wait up to two minutes and try again.
+- Every signed-in call is refused: `OIDC_ISSUER` must end in `/oidc`, with nothing after it, and match the imported address.
+- Your own server's tunnel address changed: update the settings files, restart the server and the app, and import again.
+
+## Clean up
+
+Ask first, because this is permanent: `dome workspaces delete tutorial-library-desk`. Then stop the processes you started.

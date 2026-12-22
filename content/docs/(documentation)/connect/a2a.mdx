@@ -19,8 +19,9 @@ The called agent receives a Dome caller token, not the calling agent's credentia
 | Identity | Dome carries the verified end user and agent chain across every hop. The called agent never receives the caller's API key. |
 | Quotas | `agent_call` quotas can limit calls at the workspace, caller, called-agent, or end-user boundary. |
 | Audit | `agent.call` and the downstream model and tool events share an activity chain. |
+| Push notifications | The called agent holds a Dome push URL and token, never the caller's webhook. Dome rechecks and records every push before it relays it. |
 
-<Callout icon="info">A2A proxies JSON-RPC and HTTP+JSON calls for A2A 0.3 and 1.0. gRPC and push notifications are not proxied. Long-running work should be polled because a streaming connection is limited to 300 seconds.</Callout>
+<Callout icon="info">A2A proxies JSON-RPC and HTTP+JSON calls for A2A 0.3 and 1.0, including push notifications. gRPC is not proxied. A streaming connection is limited to 300 seconds, so for long-running work, poll or register a push notification config.</Callout>
 
 ## Before you begin
 
@@ -97,6 +98,8 @@ The equivalent MCP tool is `dome_agents_card`; the API operation is `InspectAgen
 
 Give callers the A2A URL in the returned served card. Do not call the registered agent URL directly: a direct call bypasses Dome's policy, identity, quota, and audit path.
 
+The served card declares Dome's [A2A end-user extension](https://api.domesystems.ai/a2a/extensions/end-user/v1). A caller names the end user a call acts for in `X-Dome-Act-As`, and the extension's page specifies the header, what the called agent receives, and how it verifies the call.
+
 ## Govern agent calls
 
 Calls are authorized separately from ordinary tool or model calls. Permit discovery when a caller should see an agent and permit the call when it may invoke that agent.
@@ -132,6 +135,22 @@ dome rules simulate \
 ```
 
 The Dashboard's rule simulator offers the same **Called by** field. See [Rules](/docs/govern/rules) for policy workflow and [A2A caller tokens](/docs/develop/a2a-caller-tokens#write-rules-on-the-chain) for rules that apply after the called agent starts model or tool work.
+
+## Receive push notifications
+
+Register a push notification config through the Gateway as A2A defines it: inline on the message that starts a task, or with the push notification config methods on an existing task. In A2A 0.3, use `tasks/pushNotificationConfig/{set,get,list,delete}`. In A2A 1.0, use the corresponding `Create`, `Get`, `List`, and `DeleteTaskPushNotificationConfig` operations. Dome registers its own push URL and a Dome push token with the called agent in place of your webhook, and relays each push to your webhook.
+
+Push configs remain A2A resources on the called agent. Create, read, list, and delete them through the A2A protocol; there is no Dome CLI, MCP, Dashboard, or SDK resource for them.
+
+- Your webhook must be an HTTPS URL the Gateway can reach under its outbound-destination guard.
+- Each push is checked as if the caller made the call at that moment: the calling agent must still be active, its API key not revoked, and its rules must still permit `agent:call`. A refused push never reaches your webhook. Every push is recorded as an `agent.call` with operation `push`.
+- Dome delivers each push once, with a 10-second timeout and no redirect follow. Your webhook receives the A2A task-update payload, the Dome push token in `X-A2A-Notification-Token`, and any credentials you configured in `Authorization`. Validate the token before accepting the update. If your webhook does not accept it, the called agent gets the failure and may retry.
+- A config stops working when you delete it, register another under the same ID, after a push that ends its task (completed, failed, canceled, or rejected) is delivered, or after 30 days with no push or read of it.
+- A config created without an ID gets one: the task's ID, or a new ID for a config sent with the message that starts a task. Read or delete it by the ID in the answer.
+
+To rotate a config's token, register a second config, then delete the first.
+
+The called agent sees only Dome's relay URL and sealed token. It never receives your webhook URL or your configured credentials.
 
 ## Limit and investigate calls
 

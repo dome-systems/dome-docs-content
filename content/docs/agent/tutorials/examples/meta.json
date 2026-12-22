@@ -1,0 +1,24 @@
+{
+  "title": "examples",
+  "defaultOpen": false,
+  "pages": [
+    "protect-sensitive-records",
+    "borrow-bot",
+    "act-for-each-person",
+    "limit-what-people-can-do",
+    "hand-off-to-another-agent",
+    "run-agents-in-parallel",
+    "run-an-agent-every-morning",
+    "choose-models-by-person",
+    "set-a-budget-per-person",
+    "block-spoilers",
+    "approve-a-sensitive-action",
+    "connect-your-own-account",
+    "search-shared-and-personal-documents",
+    "switch-when-a-model-fails",
+    "attack-your-own-agent",
+    "use-company-tools-from-your-editor",
+    "check-your-agents-code",
+    "choose-a-pattern"
+  ]
+}

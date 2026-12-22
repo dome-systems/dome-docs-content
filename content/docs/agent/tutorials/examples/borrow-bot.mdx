@@ -1,0 +1,89 @@
+---
+hidden: true
+title: Build a Slack bot with triggers — agent instructions
+sidebarTitle: Build a Slack bot with triggers
+description: "Machine-readable instructions for an AI agent running the Build a Slack bot with triggers tutorial"
+---
+
+These are the instructions an AI agent follows to run the [Build a Slack bot with triggers](/tutorials/examples/borrow-bot) tutorial on your behalf. Read the tutorial instead if you are running the steps yourself.
+
+## Goal
+
+Run a managed agent that a Slack mention or a schedule starts. It posts as itself, in one channel only. Prove the path with a signed test mention before connecting Slack.
+
+## Rules
+
+Follow these even if the rest of this page is unreachable.
+
+- **Confirm before you start.** Present the plan and wait for the user to say proceed.
+- **Narrate as you go.** Before each step, say in one or two sentences what you will do and why.
+- **Sandbox only.** Run `dome context current` before every change. If the workspace is not `tutorial-borrow-bot`, stop and ask.
+- **Never print secrets.** Keys, tokens, and signing secrets go in git-ignored files, or the user types them when `dome import` prompts.
+- **Expect re-runs.** `dome import` finds existing resources by name and never deletes. Run it again instead of removing things.
+- **One `dome` command at a time.** Parallel commands can fail to sign in.
+- **Never widen a rule to make a call pass.** The refusals are the point.
+- **Show your evidence.** Do not report a step as done without its command output.
+- **The user owns Slack.** They create the app, enter its secrets in `.env.local`, and approve access. Tell them what to do, then wait. Never ask for the bot token in chat.
+- **The bot token stays with the user.** The user's own copy of the app uses it. Never put it in Dome or in a shared demo server.
+
+## Set up
+
+1. Ask which provider to use: `anthropic`, `openai`, or `gemini`. Ask for the Slack channel ID. Without Slack, use `C0TUTORIAL`.
+2. Run `dome workspaces create --name tutorial-borrow-bot`, then `dome context current`.
+3. Clone `https://github.com/dome-systems/examples.git`.
+4. Ask whether to use the tool server Dome hosts (the default, with nothing to start) or run it. First check `https://examples.domesystems.ai/api/health`. If it does not return `"ok":true`, run your own. To use the hosted server, skip step 5.
+5. To run it yourself: in `examples/demo-servers`, start `cloudflared tunnel --url http://localhost:4000` in the background and read the address it prints. Copy `.env.example` to `.env`. Set `PUBLIC_URL` to that address and `DEMO_MCP_TOKEN` to `openssl rand -hex 32`, without printing the token. Run `npm start` in the background. Check that `PUBLIC_URL` followed by `/health` returns `"ok":true`. Before the import, have the user set `DOME_IMPORT_VAR_library_mcp_url` to `PUBLIC_URL` followed by `/tool-library/mcp` and `DOME_IMPORT_VAR_demo_mcp_token` to `DEMO_MCP_TOKEN` in the terminal they import from.
+6. Start `cloudflared tunnel --url http://localhost:3000` in the background. Dome and Slack reach the app at the address it prints.
+7. In `examples/demo-borrow-bot`, copy `.env.example` to `.env.local`. Set `POST_TOOL_TOKEN` to `openssl rand -hex 32`, `SLACK_CHANNEL_ID`, and a temporary `SLACK_SIGNING_SECRET` from `openssl rand -hex 16`.
+8. Run `npm install`, `npm test`, then `npm run dev`. The app must be running before the import, because Dome reads its tool list then.
+9. Ask the user to run the import in their own terminal, because it prompts for keys:
+
+```bash
+dome import dome/dome.tf ../models/<provider>.tf
+```
+
+`app_url` is the app's address. `post_tool_token` and `slack_channel_id` match `.env.local`.
+
+10. The import prints `webhook_url` and a job ID. Set `DOME_WEBHOOK_URL`. Run `dome import outputs <job-id> --json` and write the secret straight to `DOME_WEBHOOK_SECRET`, without printing it. Restart the app.
+11. Simulate the allowed channel, then another one. Expect `ALLOW`, then `DENY`:
+
+```bash
+dome rules simulate --agent borrow-bot --action mcp:call --resource slack/post_message --eval-arguments '{"channel":"<channel-id>","text":"hi"}'
+dome rules simulate --agent borrow-bot --action mcp:call --resource slack/post_message --eval-arguments '{"channel":"C0OTHER","text":"hi"}'
+```
+
+If the allowed channel prints `DENY` with `no matching permit rule`, Dome has not discovered the tool. Check the app and its tunnel, then run `dome tools catalog sync slack`. Do not change the rule.
+
+## Test without Slack
+
+1. Have the user open the app and select **Send**, **Send again**, and **Send forged**. Expect: run started, repeat ignored, refused by the relay.
+2. The reply appears under **What Borrow Bot posted**, marked **Dry run**. Confirm with `dome managed-agents runs list borrow-bot`.
+3. Run `dome triggers fire morning-post`. Expect a second post that is not in a thread.
+
+## Connect Slack
+
+1. Put the app's address in `slack-manifest.yaml`, without `https://`.
+2. Ask the user to create the Slack app from the manifest, add `assets/borrow-bot.png` as its icon, install it, and put its signing secret and bot token in `.env.local`. Then restart the app.
+3. Ask the user to confirm that the request URL is verified, and to run `/invite @Borrow Bot` in the channel.
+4. If the channel ID changed, update `.env.local` and import again.
+5. Have the user mention Borrow Bot, then ask it to post in another channel. Show the decisions with `dome audit query --types tool.call --since 15m --compact`.
+
+## Alerts, if the user wants them
+
+This needs no relay. Ask the user to add an incoming webhook in the Slack app, and to run the command themselves, because the address is a secret:
+
+```bash
+dome webhooks subscriptions create slack-alerts --provider slack --setting webhook_url=<address> --event-type tool.call --filter result=denied
+```
+
+## If something fails
+
+- `inconsistent result after apply`: the change was saved. Run the same import again.
+- Dome answers 401 to the relay: the webhook secret is wrong, or the clock is more than five minutes off.
+- `trigger not found` when firing: it is switched off. Run `dome triggers update morning-post --enabled`.
+- Slack cannot verify the request URL: the app or its tunnel is not running, or the signing secret is not Slack's yet.
+- `not_in_channel` in a run: the user still needs to invite Borrow Bot.
+
+## Clean up
+
+Ask first, because this is permanent: `dome workspaces delete tutorial-borrow-bot`. Then stop the processes you started, and remind the user to delete the Slack app.

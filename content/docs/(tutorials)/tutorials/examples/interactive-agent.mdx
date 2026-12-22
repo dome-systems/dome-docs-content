@@ -1,10 +1,13 @@
 ---
 title: Build an interactive app with two identities
-sidebarTitle: Interactive app
+sidebarTitle: Build interactive apps
 description: "Run a chess app with two agents, a coach that acts for the signed-in player and an opponent that acts as itself."
 ---
 
 An interactive agent trades messages with a person, so somebody is always on the other end of what it does. The app in this tutorial has two of them. The coach agent answers questions about the position on the board, which a player asked for. The opponent agent plays black, which is its own move to make.
+
+**Main Dome feature:** [Agents](/docs/build/agents)<br />
+**Also uses:** [Callers](/docs/connect/callers), [rules](/docs/govern/rules), [pools](/docs/connect/pools), [gateways](/docs/build/gateways), [tools](/docs/connect/tools), [models](/docs/connect/models)
 
 <Prompt
   description="Hand this to an AI agent. It will set up a chess app in Dome with a coach that acts for the signed-in player and an opponent that acts as itself."
@@ -59,14 +62,14 @@ This tutorial uses [demo-chess](https://github.com/dome-systems/examples/tree/ma
 1. a coach that answers questions about the position on the board. Dome authorizes and records what it does as the player who asked for it, which is **delegated identity**.
 1. an opponent that plays black at one of three strengths. Dome authorizes and records what it does as the agent itself, which is **standing identity**.
 
-Refer to [Identity patterns](/docs/concepts/identity-patterns) for the full comparison. You do not give either agent a model key, and neither one calls the engine directly. Both reach every tool and model through a [Gateway](/docs/build/gateways), so what each can do is decided by what you register in Dome.
+Refer to [Identity patterns](/docs/concepts/identity-patterns) for the full comparison. You do not give either agent a model key, and neither one calls the engine directly. Both reach every tool and model through a [gateway](/docs/build/gateways), so what each can do is decided by what you register in Dome.
 
 The chess engine both agents call is served by the app itself, at `/mcp`, and Dome calls back into it. So this one project is both the host the agents run in and a tool they reach through the gateway.
 
 Both agents reach that engine, and all four model pools resolve to the same `claude-sonnet`, so nothing in the model itself separates coaching from play. The pool each agent may use is the separation. Select an agent to see the split.
 
 <Topology
-  columns={["agents", "Admitted to", "What it exposes"]}
+  columns={["Agents", "Admitted to", "What it exposes"]}
   nodes={[
     {
       id: "coach",
@@ -263,7 +266,7 @@ Both features answer with the same model, so register one connection and attach 
 ```bash
 dome models add claude-sonnet \
   --provider anthropic \
-  --model claude-sonnet-4-6 \
+  --model claude-sonnet-5-6 \
   --api-key "$ANTHROPIC_API_KEY" \
   --gateway Default
 ```
@@ -400,7 +403,7 @@ DOME_OPPONENT_POOL_MASTER=pool/chess-strong
 EOF
 ```
 
-Add the gateway URL and both tokens to the same file, taking the host and ID from `create-key` or `gateway get`. Do not paste the tokens into chat or commit them.
+Add the gateway URL and both tokens to the same file, taking the host and ID from `create-key` or `dome gateways get`. Do not paste the tokens into chat or commit them.
 
 ```bash title=".env.local"
 DOME_GATEWAY_URL=https://GATEWAY_HOST/gateways/DEFAULT_GATEWAY_ID
@@ -422,18 +425,20 @@ The browser receives none of them. Only the app's server routes call Dome.
 
 The coach should coach and the opponent should play, and neither should be able to do the other's job. Simulation runs the same evaluator as the gateway with no side effects, so you can confirm that without making either call.
 
-Start with the coach's own pool, which should be allowed.
+Start with the coach's own pool, which should be allowed. The coach only works for a signed-in player, so the command names one. Without `--actas-sub`, Dome denies the call.
 
 ```bash
 dome rules simulate --agent chess-coach --action llm:invoke \
-  --resource pool/coach --resource-type llm_pool
+  --resource pool/coach --resource-type llm_pool \
+  --actas-sub alex --actas-groups players,club
 ```
 
 Expect `ALLOW`. Now ask for a pool that belongs to the opponent.
 
 ```bash
 dome rules simulate --agent chess-coach --action llm:invoke \
-  --resource pool/chess-strong --resource-type llm_pool
+  --resource pool/chess-strong --resource-type llm_pool \
+  --actas-sub alex --actas-groups players,club
 ```
 
 Expect `DENY`. Run the inverse pair against the opponent, which should reach a play pool and be refused the coach's.
@@ -451,7 +456,7 @@ Now exercise the app at [http://localhost:3000](http://localhost:3000):
 
 | In the app | Who acts | What to notice |
 |---|---|---|
-| Sign in as `alex` / `alex` and ask the coach | `chess-coach` acting as Alex | Terse, tactical advice. The voice comes from the agent's `prompt.club` metadata because Alex is in the `club` group. |
+| Sign in as `alex` / `alex` and ask the coach | `chess-coach` acting as Alex | Terse, tactical advice. The voice comes from `prompt.club` in `config/coach-metadata.json`, because Alex is in the `club` group. |
 | Sign in as `sam` / `sam` and ask the coach | `chess-coach` acting as Sam | Plain language, same agent and same pool. Only the person changed. |
 | Play a move at any skill | `opponent-stockfish`, no act-as | The move is the agent's own action, so no player is named on it. |
 
@@ -488,7 +493,7 @@ function authHeaders(
     "Content-Type": "application/json",
   };
   if (actAs) {
-    const secret = process.env.DOME_ACTAS_SECRET?.trim();
+    const secret = setting("DOME_ACTAS_SECRET")?.trim();
     if (!secret) {
       throw new Error("DOME_ACTAS_SECRET required for act-as calls");
     }
@@ -561,7 +566,8 @@ Because the person is on the request, a spend cap can be set per player. When on
 
     ```bash
     dome rules simulate --agent chess-coach --action llm:invoke \
-      --resource pool/coach --resource-type llm_pool
+      --resource pool/coach --resource-type llm_pool \
+      --actas-sub alex --actas-groups players,club
     ```
 </Accordion>
 </Accordions>
@@ -581,10 +587,10 @@ Rotate the act-as secret anywhere you copied it. It signs identity assertions, s
 You learned how to declare two agents for one application, give one of them delegated authority over a signed-in person's identity, and separate their model access with pools rather than application logic. Continue with:
 
 - [Govern per end user](/tutorials/get-started/govern-per-end-user) to authorize from the person in more depth
+- [Build background jobs](/tutorials/examples/noninteractive-agent) for the same workflow without a person in the loop
 
-Refer to the following docs for topics covered in this lab:
+Refer to the following docs for the features you used:
 
 - [Agents](/docs/cli/build/agents) to register identities, require act-as, and mint keys
 - [Identity patterns](/docs/concepts/identity-patterns) to choose between standing and delegated identity
 - [Set Usage Limits](/docs/govern/quotas) to cap spend per agent or per person
-- [Scheduled agent](/tutorials/examples/noninteractive-agent) for the same workflow without a person in the loop

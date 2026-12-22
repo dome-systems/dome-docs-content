@@ -1,0 +1,75 @@
+---
+hidden: true
+title: Switch failed models with pools — agent instructions
+sidebarTitle: Switch failed models with pools
+description: "Machine-readable instructions for an AI agent running the Switch failed models with pools tutorial"
+---
+
+These are the instructions an AI agent follows to run the [Switch failed models with pools](/tutorials/examples/switch-when-a-model-fails) tutorial on your behalf. Read the tutorial instead if you are running the steps yourself.
+
+## Goal
+
+Keep answering when your main model fails, without changing the agent. The user sees the same question answered by each model, and finds the switch in Dome.
+
+## Rules
+
+Follow these even if the rest of this page is unreachable.
+
+- **Confirm before you start.** Present the plan and wait for the user to say proceed.
+- **Narrate as you go.** Before each step, say in one or two sentences what you will do and why.
+- **Sandbox only.** Run `dome context current` before every change. If the workspace is not `tutorial-box-office`, stop and ask.
+- **Never print secrets.** Keys and tokens go in git-ignored files, or the user types them when `dome import` prompts.
+- **Expect re-runs.** `dome import` finds existing resources by name and never deletes. Run it again instead of removing things.
+- **One `dome` command at a time.** Parallel commands can fail to sign in.
+- **Never loosen a control to make a call pass.** The refusals are the point.
+- **Always restore the lead model.** Do it even if a later step fails.
+- **Show your evidence.** Do not report a step as done without its command output.
+
+## Set up the demo
+
+1. Ask which provider to use: `anthropic`, `openai`, or `gemini`.
+2. Run `dome workspaces create --name tutorial-box-office`, then `dome context current`.
+3. Clone `https://github.com/dome-systems/examples.git`.
+4. Ask whether to use the tool server Dome hosts (the default, with nothing to start) or run it. First check `https://examples.domesystems.ai/api/health`. If it does not return `"ok":true`, run your own. To use the hosted server, skip steps 5 and 6.
+5. To run it yourself: in `examples/demo-servers`, start `cloudflared tunnel --url http://localhost:4000` in the background and read the address it prints. Copy `.env.example` to `.env`. Set `PUBLIC_URL` to that address and `DEMO_MCP_TOKEN` to `openssl rand -hex 32`, without printing the token.
+6. Run `npm start` in the background. Check that `PUBLIC_URL` followed by `/health` returns `"ok":true`. Before the import, have the user set `DOME_IMPORT_VAR_demo_server_url` to `PUBLIC_URL` and `DOME_IMPORT_VAR_demo_mcp_token` to `DEMO_MCP_TOKEN` in the terminal they import from.
+7. In `examples/demo-box-office`, ask the user to run `dome import dome/dome.tf dome/models/<provider>.tf` in their own terminal, because it prompts for keys.
+8. Run `dome managed-agents run box-office-clerk --input "What is on this Friday?"`. Dome runs this agent, so there is no app to start. Read the run with `dome managed-agents runs get <run-id>` every few seconds until it finishes. Expect `succeeded` and an answer.
+9. Tell the user that a chat app is included, and that it is optional. Offer it at the end, not now.
+
+## Make the lead fail
+
+1. Run `dome models update lead-model --model claude-lead-has-the-flu` and wait a few seconds.
+2. Run `dome managed-agents run box-office-clerk --input "What is on this Friday?"` again. Expect `succeeded` and an answer.
+3. Restore the name from the chosen file in `dome/models/`, with `dome models update lead-model --model <name>`.
+
+## Check the evidence
+
+```bash
+dome audit query --types model.upstream.proxy --since 30m --compact
+```
+
+Each failover leaves two lines: `completed/error` for the lead, and `completed` for the understudy. To see why the lead failed, open the first one:
+
+```bash
+dome audit get EVENT_ID
+```
+
+It names the model that was tried and the provider's answer: here, HTTP 404, `not_found`.
+
+## Add the chat app, if the user wants it
+
+1. In `examples/demo-box-office`, ask the user to run `dome import dome/dome.tf dome/app.tf dome/models/<provider>.tf` in their own terminal. It asks for the provider's key again.
+2. Run `dome agents create-key box-office --name local --json`. Copy `.env.example` to `.env.local`. Write `data.token` straight to `DOME_AGENT_TOKEN`, without printing the response, and `data.gateway_endpoints.gateway_url` to `DOME_GATEWAY_URL`. Keep the other defaults.
+3. Run `npm install`, then `npm run dev`. Have the user open `http://localhost:3000`.
+4. Have them ask `What is on this Friday?`. Expect the lead model's name in **See how**.
+
+## If something fails
+
+- `inconsistent result after apply`: the change was saved. Run the same import again.
+- HTTP 401 from the gateway: the key is new. Wait up to two minutes and try again.
+- Your own server's tunnel address changed: update the settings files, restart the server and the app, and import again.
+
+## Clean up
+
+Ask first, because this is permanent: `dome workspaces delete tutorial-box-office`. Then stop the processes you started.

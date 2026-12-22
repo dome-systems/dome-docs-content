@@ -31,6 +31,9 @@ dome rules apply rules.cedar [flags]
 |------|------|-------------|
 | `--agent` | string | agent name or ID — deploy rules scoped to this agent |
 | `--name` | string | Friendly name for the rule bundle |
+| `--base-bundle` | string | Bundle ID loaded before this edit, or `none` when you started without one. Refuses a deploy if the active bundle changed. |
+
+Use `--base-bundle` when you edit a bundle that someone else may change. The deploy refuses a stale base instead of replacing a newer rule bundle. Deploy also refuses rules that can never match or that allow every request without an effective restriction.
 
 After a successful deploy, `apply` prints advisory `warning:` lines to
 stderr for any `Dome::MCPTool` reference that does not match a tool in

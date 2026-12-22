@@ -1,8 +1,30 @@
 {
   "pages": [
-    "index",
+    "---Build an agentic app---",
     "interactive-agent",
     "noninteractive-agent",
-    "governed-sandboxes"
+    "borrow-bot",
+    "---Control access---",
+    "act-for-each-person",
+    "limit-what-people-can-do",
+    "protect-sensitive-records",
+    "approve-a-sensitive-action",
+    "---Use personal accounts---",
+    "connect-your-own-account",
+    "search-shared-and-personal-documents",
+    "use-company-tools-from-your-editor",
+    "---Work with several agents---",
+    "hand-off-to-another-agent",
+    "run-agents-in-parallel",
+    "governed-sandboxes",
+    "run-an-agent-every-morning",
+    "---Control models and spending---",
+    "choose-models-by-person",
+    "switch-when-a-model-fails",
+    "set-a-budget-per-person",
+    "block-spoilers",
+    "---Test before you launch---",
+    "attack-your-own-agent",
+    "check-your-agents-code"
   ]
 }

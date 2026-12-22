@@ -76,7 +76,9 @@ dome code repos scans acme/support-agent
 dome code findings list --repo acme/support-agent
 ```
 
-Quick scans focus on changed files. In-depth scans use a model to read the configured code on the plan schedule. `dome code repos scans` shows queued, running, completed, and no-change scans; `dome code findings list` shows the reviewed findings that are ready for people to act on. Use the repository details to distinguish an App-specific path configuration from organization-wide repository inventory.
+Quick scans focus on changed files. In-depth scans use a model to read the configured code on the plan schedule. `dome code repos scans` shows queued, running, `reviewing_changes`, and `no_changes` scans. `dome code findings list` shows reviewed findings that are ready for people to act on and reports when a review is still running.
+
+Code also reports provider-run tools, including remote MCP servers, in the repositories it reads. Those findings explain whether the request reaches Dome and what the Gateway does with it.
 
 ## Next steps
 

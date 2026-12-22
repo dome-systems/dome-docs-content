@@ -25,6 +25,10 @@ The typical workflow is:
 3. [Inspect](#inspect-deliveries) attempt history and [replay](#replay-deliveries) failures when needed.
 4. [Rotate the signing secret](#rotate-the-signing-secret) when credentials change.
 
+## Subscribe to agent calls
+
+Subscribe to `agent.call` to receive calls one agent makes to another through a Gateway, including refused calls. Filter with `target_agent_name` to receive calls to one called agent. Webhook deliveries never include message content or the end user the caller acted for.
+
 ## Requirements
 
 Before you begin, authenticate to Dome and select a workspace.

@@ -1,0 +1,98 @@
+---
+hidden: true
+title: Hide sensitive fields with filters — agent instructions
+sidebarTitle: Hide sensitive fields with filters
+description: "Machine-readable instructions for an AI agent running the Hide sensitive fields with filters tutorial"
+---
+
+These are the instructions an AI agent follows to run the [Hide sensitive fields with filters](/tutorials/examples/protect-sensitive-records) tutorial on your behalf. Read the tutorial instead if you are running the steps yourself.
+
+## Goal
+
+Run the therapy practice app, then add the controls the user chose: guards to redact patient details, rules to restrict tools by role, and escalations to require approval. After the setup, each one works without the others.
+
+## Rules
+
+Follow these even if the rest of this page is unreachable.
+
+- **Confirm before you start.** Present the plan and wait for the user to say proceed.
+- **Narrate as you go.** Before each step, say in one or two sentences what you will do and why.
+- **Sandbox only.** Run `dome context current` before every change. If the workspace is not `tutorial-therapy-notes`, stop and ask.
+- **Never print secrets.** Keys, tokens, and signing secrets go in git-ignored files, or the user types them when `dome import` prompts.
+- **Expect re-runs.** `dome import` finds existing resources by name and never deletes. Run it again instead of removing things.
+- **One `dome` command at a time.** Parallel commands can fail to sign in.
+- **Never widen a rule or remove a filter to make a call pass.** The refusals are the point.
+- **Never decide a request yourself.** The user signs in as June and approves or rejects.
+- **Show your evidence.** Do not report a step as done without its command output.
+
+## Set up the practice
+
+1. Ask which provider to use: `anthropic`, `openai`, or `gemini`. Ask which controls to add. Say that escalations are in preview and may not be available.
+2. Run `dome workspaces create --name tutorial-therapy-notes`, then `dome context current`.
+3. Clone `https://github.com/dome-systems/examples.git`.
+4. Ask whether to use the tool server Dome hosts (the default, with nothing to start) or run it. First check `https://examples.domesystems.ai/api/health`. If it does not return `"ok":true`, run your own. To use the hosted server, skip steps 5 and 6.
+5. To run it yourself: in `examples/demo-servers`, start `cloudflared tunnel --url http://localhost:4000` in the background and read the address it prints. Copy `.env.example` to `.env`. Set `PUBLIC_URL` to that address and `DEMO_MCP_TOKEN` to `openssl rand -hex 32`, without printing the token.
+6. Run `npm start` in the background. Check that `PUBLIC_URL` followed by `/health` returns `"ok":true`. Before the import, have the user set `DOME_IMPORT_VAR_demo_server_url` to `PUBLIC_URL` and `DOME_IMPORT_VAR_demo_mcp_token` to `DEMO_MCP_TOKEN` in the terminal they import from.
+7. In `examples/demo-therapy-notes`, ask the user to run the import in their own terminal, because it prompts for keys:
+
+```bash
+dome import dome/workspace.tf dome/practice.tf ../models/<provider>.tf
+```
+
+8. Create the key with `dome agents create-key notes-assistant --name local --json`. Copy `.env.example` to `.env.local`. Write `data.token` to `DOME_AGENT_TOKEN` and `data.gateway_endpoints.gateway_url` to `DOME_GATEWAY_URL`, without printing the response. Keep `OIDC_ISSUER` as it is for the hosted server. For your own, set it to `PUBLIC_URL` followed by `/oidc`. Keep the other defaults.
+9. Run `npm install`, `npm test`, then `npm run dev`.
+10. Have the user sign in as Nadia, open **Sessions**, and select **Read notes**. Then have them select **See how** and **Exactly what came back**. The response includes a name, a birth date, and a transcript. Explain that the app's own text describes the finished practice, so some of it is not true yet.
+
+Import the practice before any of the sections below. Their files refer to it by name.
+
+## Set guards to redact patient details
+
+1. Run `dome import dome/workspace.tf dome/redact.tf`.
+2. Have the user, as Nadia, reload **Sessions** and select **Read notes** again. In **See how**, expect five `[REDACTED]` values and no `transcript`.
+3. Have the user open **Chat** for Patient P-201 and ask what changed since the last session. Expect an answer that names nobody.
+4. Have the user read the notes for P-203. Expect **Blocked**.
+5. Say plainly that a field filter does not read sentences.
+
+## Set rules to restrict tools by role
+
+1. Run `dome import dome/workspace.tf dome/roles.tf`.
+2. Simulate three cases. Expect `DENY`, `ALLOW`, `DENY`. `--actas-sub` is required for the person to count:
+
+```bash
+dome rules simulate --agent notes-assistant --action mcp:call --resource notes/get_session_notes --actas-sub kc-theo --actas-groups office-admins
+dome rules simulate --agent notes-assistant --action mcp:call --resource notes/get_session_notes --actas-sub kc-nadia --actas-groups therapists
+dome rules simulate --agent notes-assistant --action mcp:call --resource notes/delete_session --actas-sub kc-nadia --actas-groups therapists
+```
+
+3. Have the user, as Theo, ask in **Chat** what happened in P-201's last session. As Nadia, have them ask to delete a session. Expect **Refused** in **See how** for both. The assistant is offered every tool, so the rule is what stops it.
+
+## Set escalations to require approval
+
+1. Start `cloudflared tunnel --url http://localhost:3000` in the background.
+2. Run the import with that address. If Dome refuses the escalation, preview is probably off. Tell the user, and stop this section:
+
+```bash
+DOME_IMPORT_VAR_app_url=<app-tunnel-address> dome import dome/workspace.tf dome/approve.tf
+```
+
+3. Run `dome import outputs <job-id> --json` and write the secret straight to `DOME_APPROVALS_SECRET` in `.env.local`, without printing it. Restart the app. If the secret was lost, run `dome webhooks subscriptions rotate-secret therapy-notes-approvals --json`.
+4. Have the user, as Theo, say in **Chat** that they want to call about P-201's claim. Have them select **Approve once** as June, then switch back to Theo. The chat carries on by itself. With the guards in place, expect `phone` and `insurance_id` only. The notice can take about 20 seconds.
+5. Say that the approved details go to the model, so the model provider receives them. "Once" means one lookup: the reply stays in the chat until it is cleared.
+6. If the guards are in place, repeat with P-203. Expect **Blocked** even after approval.
+7. Explain that Dome does not check whether the person deciding is a supervisor or the requester. The app does, in `mayDecide` in `src/lib/approvals.ts`.
+
+## Check the evidence
+
+Run `dome audit query --types tool.call,guard.filter.evaluate,escalation.judgment.resolve --since 30m --compact`. Point out `guard_blocked`, `policy_denied`, and the resolved judgment.
+
+## If something fails
+
+- `inconsistent result after apply`: the change was saved. Run the same import again.
+- HTTP 401 from the gateway: the key is new. Wait up to two minutes and try again.
+- Every signed-in call is refused: `oidc_discovery_url` must end in `/oidc`, with nothing after it. The import does not check it.
+- The assistant answers without a new request: it is repeating an approved answer from this chat. Have the user select **Clear chat**.
+- Your own server's tunnel address changed: update `PUBLIC_URL` and `OIDC_ISSUER`, restart the server and the app, and import again.
+
+## Clean up
+
+Ask first, because this is permanent: `dome workspaces delete tutorial-therapy-notes`. Then stop the processes you started.

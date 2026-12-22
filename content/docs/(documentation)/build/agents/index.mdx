@@ -24,7 +24,7 @@ Dome has three agent types:
 - A **managed agent** runs on Dome. Configure its prompt, model, gateway, and triggers on [Managed agents](/docs/build/agents/managed).
 - An **interactive agent** is system-provisioned for signed-in human gateway traffic. Configure it through [Interactive access](/docs/build/gateways/interactive-mcp-access).
 
-External and managed agents use the same agent identity, gateway grants, rules, lifecycle, and audit trail. Choose between them based on where the worker should run, not on the permissions it needs.
+External and managed agents use the same agent identity, gateway grants, rules, lifecycle, and audit trail. To decide between them, refer to [Choose between managed and external](#choose-between-managed-and-external).
 
 <Cards>
   <Card title="External agent" href="/docs/build/agents/external">
@@ -36,6 +36,30 @@ External and managed agents use the same agent identity, gateway grants, rules, 
 </Cards>
 
 For external and managed agents, configure [delegated identity](/docs/build/agents/delegated) only when access must depend on the person the agent acts for. Interactive agents receive the signed-in person's identity through interactive access. When one agent spawns others, set a [parent](#hierarchy) at registration time.
+
+## Choose between managed and external
+
+Start with a managed agent when the agent does a job by itself. Use an external agent when people chat with it live, or when it needs your own code.
+
+The main difference is how the answer gets back to you:
+
+| | External agent | Managed agent |
+| --- | --- | --- |
+| Where the agent runs | In your app or service | On Dome |
+| How work starts | Your code calls a model or tool through the gateway | A manual run, a schedule, or a signed webhook |
+| How the answer comes back | On the same call, so your app can show it as it is written | Separately: read the run's output, or have the agent post it with a tool |
+| Conversation | Your app keeps it and sends it with each message | Each run starts from its input, so include any earlier messages the agent needs |
+| Acting for a person | Your app sends the person's identity with each call | A signed webhook carries the person's identity for the whole run |
+
+An external agent is like a phone call: you get the answer on the same line. A managed agent is like leaving a message: the work gets done, and the answer arrives separately.
+
+For example:
+
+- **A support chat in your app:** use an external agent. Someone is watching the screen and waiting for a reply.
+- **A Slack bot:** use a managed agent. A Slack message starts a run through a webhook, and the agent posts its answer to Slack with a tool.
+- **A morning report:** use a managed agent with a [schedule](/docs/build/triggers#create-schedule).
+
+Needing a signed-in person does not rule out a managed agent. Start the run from a signed webhook that carries the person's identity, because manual runs and schedules have no person attached. Refer to [Run as the webhook caller](/docs/build/agents/managed#run-as-the-webhook-caller).
 
 ## Allowed resources
 

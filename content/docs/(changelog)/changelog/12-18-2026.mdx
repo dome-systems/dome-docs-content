@@ -1,0 +1,66 @@
+---
+title: December 18, 2026
+description: 'Multi-factor authentication, Responses API, and rules updates released December 18, 2026.'
+date: '2026-12-18'
+---
+
+## Sign-in security and rules
+
+- Protect your Dome sign-in with an authenticator app by turning on Multi-factor authentication on the Security page, opened from the user menu.
+- Manage your authenticator app with `dome auth mfa status`, `enable`, and `disable` (`--code`). `enable` needs an interactive terminal. MCP adds the read-only `dome_auth_mfa_status`.
+- Manage MFA through the API at `/v1/identity/mfa`, and find `user.mfa.set` and `user.mfa.unset` in audit.
+- See everywhere you're signed in, across every organization and workspace, on the Security page, which replaces workspace Settings' Sessions tab. Sign out buttons are no longer cut off.
+- Rename an agent, connection, model, classifier, router, or identity provider without breaking the rules that name it.
+- Deploying now refuses a change that would point a rule at something else since you loaded it. Use `dome rules apply --base-bundle <id|none>` or MCP `dome_rules_deploy`.
+- Deploying now also refuses rules that could never match or would allow everything, naming each reference and why.
+- Rename a tool connection with `dome tools update --name`, and give it custom attributes with `--attributes` on `dome tools add` and `update`, which rules read as `resource.<key>`.
+- Rule simulation now matches live enforcement for tool names and classifiers.
+- Let Dome store sensitive content encrypted, such as the tool-call arguments an escalation is judged on, by turning it on in organization Settings. It's off until an organization admin does.
+- Turn sensitive content storage off for a tenant or workspace in its Settings, beneath an organization that allows it.
+- Change it with `dome orgs sensitive-content set --enabled`, `dome tenant sensitive-content set --disabled`, or `dome workspaces sensitive-content set --disabled`, with `get` at each level.
+- Follow single sign-on setup with each step's button on its own line under the step's text. Team and Enterprise plans.
+
+## Gateway, models, and Agent to Agent
+
+- Send requests to the Gateway's Responses endpoint on any model provider, with the same guards, rules, usage tracking, quotas, and audit as Chat Completions.
+- Requests go as is where the provider serves the Responses API and are translated otherwise. Ones needing a Responses upstream, such as `previous_response_id`, go only to providers serving it.
+- Requests that hand the model a remote MCP server are refused with 403, and `model.call` audit events list the built-in tools a request offered in `provider_tools`.
+- `/v1/responses` errors now follow Chat Completions: an upstream 5xx, 401, 403, or 404 returns 502 with Dome's error envelope, `X-Request-Id` is Dome's, and the body limit is 20 MiB.
+- Send Claude's thinking blocks back on your next turn, now included signed and in order in Anthropic Messages replies. Read the `text` block, since a thinking block may come first.
+- Carry reasoning between turns across API formats: Claude through the Responses endpoint with `reasoning.encrypted_content`, and OpenAI and Azure OpenAI reasoning models through Anthropic Messages.
+- Let agents called over A2A through a Dome Gateway send push notifications to the caller's webhook. Dome rechecks the caller's rules and guards on every push and records it.
+- Use push configs on JSON-RPC and HTTP+JSON for A2A 0.3 and 1.0, including inline on a send. A config stops working as soon as it's deleted or replaced.
+- Subscribe webhooks to the Agent Called event to hear each call one agent makes to another through a Gateway, refused calls included, and filter by calling or called agent.
+- Match the called agent by name with the `target_agent_name` filter field. Message content and the end user the caller acted for are never delivered.
+- The Gateway now refuses A2A requests and agent answers that spell a field other than by its A2A JSON name, so each side reads what Dome checked.
+- An answer that names another caller's task now returns 502 `dome.task_scope_violation` instead of 503 `dome.unavailable`.
+- Tool Called deliveries without `connection_id` or `tool_name`, such as a call refused before Dome read it, now validate against the published schema, which requires only `agent_id`.
+- Assign a router to a Gateway to carry its pools and models there without adding them to the Gateway. The Gateway page lists them under Through routers.
+- See what a router reaches when you assign, deploy, or roll it back, including with `dome gateways routers add`, `dome routers deploy`, and `rollback`.
+- List the routers sending to a model or pool with `dome models usage`, and see each rule's ID in `dome routers get`.
+- A rule that sends a request `as_requested` now falls back when the Gateway can't reach the requested model.
+- Read and edit router rules in their own boxes, each showing how its conditions combine (AND, OR, or NOR) and ending in a sentence saying where a match goes.
+- Add Intelligent rule signals in a guided form with templates, and edit or remove each saved signal from its short summary. A dragged rule now keeps its shape.
+- Managed agents now see the contents of files and documents that tools return inline, such as GitHub file reads, instead of only the tool's summary line.
+- See naming errors in the Name field as you type when adding or renaming a tool, and get a valid name filled in when you pick a catalog service.
+- Choose Meta's Muse Ember 1.1 in the models picker, with usage priced at its own rate.
+- Adding an OpenRouter model now suggests `openai/gpt-6-luna` in place of `openai/gpt-4o-mini`, which OpenAI retires on January 14, 2027.
+
+## Code, Probes, and the Dome Assistant
+
+- Use chat, Suggestions, and Code issues without a setup step: the Dome Assistant is on in every workspace by default. Workspace admins can turn it off or delete its data.
+- Once turned off, the assistant stays off until an admin turns it back on, and `dome suggestions list` says when it's off.
+- Ask the Dome Assistant to walk you through Tensorlake, E2B, and Vercel Compute connections, including what each needs and why external Compute needs a Dome-hosted gateway. Preview on all plans.
+- Find tools your agents ask the model provider to run itself, such as web search or code execution, flagged as high-severity Code issues. Preview on all plans.
+- Each such issue says whether those requests go through Dome and what the Gateway does with them. Preview on all plans.
+- Scans now also find provider-run tools and remote MCP servers in Go code. Preview on all plans.
+- See Code issues once the Dome Assistant is on. The Issues tab says when it's still reviewing or the first in-depth scan is due. Preview on all plans.
+- `dome code findings` prints a line while the review continues, and its `--json` output and MCP `dome_code_findings_list` carry `reviewing`. Preview on all plans.
+- Scan names on the Scans tab now show in full, automatic scans are labeled System, and each scan shows when it ran or is due. Preview on all plans.
+- Severity tips now say they count new issues found, and long lines in code previews stay inside their card. Preview on all plans.
+- Pushes that change nothing Code reads no longer add scans. They show as Reviewing changes, then as one No changes row later pushes keep current. Preview on all plans.
+- Scan history now keeps the last 500 scans, plus older scans with open issues, and `dome code repos scans` shows the `reviewing_changes` and `no_changes` states. Preview on all plans.
+- Connecting GitHub now works when your GitHub account already linked a different GitHub organization to another Dome organization, instead of stopping at an error. Preview on all plans.
+- Set a requests per minute limit for each App's Probes web-app runs. Probes sends at most 20 by default. Preview on all plans.
+- Use `--rpm-limit` (1 to 120) on `dome apps create` and `update`, or 0 on `update` to reset it to 20. MCP takes `requests_per_minute_limit`. Preview on all plans.
+- When an app stops answering, Probes now waits and tries again instead of marking the rest of the run Couldn't test. Preview on all plans.

@@ -3,16 +3,111 @@ title: Examples
 description: Working agents you can clone and adapt
 ---
 
-Complete applications rather than walkthroughs. Clone one, point it at your own workspace, and change the parts you need.
+Complete applications and repeatable control flows. Start with the outcome you
+need, build it in a dedicated workspace, and verify the behavior the tutorial
+promises.
+
+## Build an agentic app
+
+Start from a complete app that you can run and change.
 
 <IconCards>
-  <IconCard icon="message-square" title="Interactive app" href="/tutorials/examples/interactive-agent">
+  <IconCard icon="message-square" title="Build interactive apps" href="/tutorials/examples/interactive-agent">
     A chess coach that acts for each signed-in player, beside a standing opponent.
   </IconCard>
-  <IconCard icon="calendar-clock" title="Scheduled agent" href="/tutorials/examples/noninteractive-agent">
+  <IconCard icon="calendar-clock" title="Build background jobs" href="/tutorials/examples/noninteractive-agent">
     A nightly GitHub report that cannot merge, comment, or file. Python, TypeScript, or Go.
   </IconCard>
-  <IconCard icon="boxes" title="Governed Sandboxes" href="/tutorials/examples/governed-sandboxes">
-    One managed agent fanned out across six retailers in your own Tensorlake sandboxes. One site is refused.
+  <IconCard icon="message-square" title="Build a Slack bot with triggers" href="/tutorials/examples/borrow-bot">
+    A Slack bot that answers mentions, posts each morning, and stays in one channel.
+  </IconCard>
+</IconCards>
+
+Building something else? [Choose a pattern](/tutorials/examples/choose-a-pattern)
+matches what you want to the Dome resources it needs.
+
+## Control access
+
+Decide what each person and each agent can reach.
+
+<IconCards>
+  <IconCard icon="person" title="Keep data personal with rules" href="/tutorials/examples/act-for-each-person">
+    A running coach that opens your training log and nobody else’s.
+  </IconCard>
+  <IconCard icon="puzzle" title="Limit tool access with rules" href="/tutorials/examples/limit-what-people-can-do">
+    A library desk where members, librarians, and nobody at all each get different tools.
+  </IconCard>
+  <IconCard icon="fingerprint" title="Hide sensitive fields with filters" href="/tutorials/examples/protect-sensitive-records">
+    A therapy practice where fields, roles, and approvals decide what each person gets.
+  </IconCard>
+  <IconCard icon="shield-check" title="Add a human in the loop with escalations" href="/tutorials/examples/approve-a-sensitive-action">
+    A museum where the curator approves every loan of a mildly haunted object.
+  </IconCard>
+</IconCards>
+
+## Use personal accounts
+
+Work with what belongs to one person, without sharing a key.
+
+<IconCards>
+  <IconCard icon="plug" title="Connect personal accounts with tools" href="/tutorials/examples/connect-your-own-account">
+    A dinner planner that reads your calendar, once you connect it.
+  </IconCard>
+  <IconCard icon="library" title="Search personal files with callers" href="/tutorials/examples/search-shared-and-personal-documents">
+    A bakery helper that knows the handbook, and your own file.
+  </IconCard>
+  <IconCard icon="terminal" title="Share tools in editors with gateways" href="/tutorials/examples/use-company-tools-from-your-editor">
+    Sign in from Cursor or Claude Code, and check the snack shelf.
+  </IconCard>
+</IconCards>
+
+## Work with several agents
+
+Give each agent its own job, key, and rules.
+
+<IconCards>
+  <IconCard icon="waypoints" title="Hand off tasks with A2A" href="/tutorials/examples/hand-off-to-another-agent">
+    A trip planner that asks a second agent to hold the room.
+  </IconCard>
+  <IconCard icon="network" title="Run agents in parallel" href="/tutorials/examples/run-agents-in-parallel">
+    Three festival scouts work at once, each with one tool.
+  </IconCard>
+  <IconCard icon="boxes" title="Fan out agents with governed sandboxes" href="/tutorials/examples/governed-sandboxes">
+    Fan one managed agent out across six isolated sandboxes and refuse an unapproved site.
+  </IconCard>
+  <IconCard icon="calendar-clock" title="Schedule agents with triggers" href="/tutorials/examples/run-an-agent-every-morning">
+    A greenhouse keeper that waters the plants at 7am and knows when to stop.
+  </IconCard>
+</IconCards>
+
+## Control models and spending
+
+Decide which model answers, what it may see, and how much each person can use.
+
+<IconCards>
+  <IconCard icon="route" title="Choose models by role with pools" href="/tutorials/examples/choose-models-by-person">
+    Home cooks get the quick model, and the head chef gets the careful one.
+  </IconCard>
+  <IconCard icon="route" title="Switch failed models with pools" href="/tutorials/examples/switch-when-a-model-fails">
+    A theatre box office where the understudy steps in.
+  </IconCard>
+  <IconCard icon="dashboard" title="Set budgets with quotas" href="/tutorials/examples/set-a-budget-per-person">
+    A bedtime story writer that stops when your budget does.
+  </IconCard>
+  <IconCard icon="book-open" title="Block protected words with guards" href="/tutorials/examples/block-spoilers">
+    A game guide that cannot give away the ending, even by accident.
+  </IconCard>
+</IconCards>
+
+## Test before you launch
+
+Find the weak spots first. Probes, Dome apps, and code scanning are in preview.
+
+<IconCards>
+  <IconCard icon="bug" title="Find weaknesses with probes" href="/tutorials/examples/attack-your-own-agent">
+    A hotel concierge that says yes to everything, until you fix it.
+  </IconCard>
+  <IconCard icon="code" title="Find ungoverned calls with code scanning" href="/tutorials/examples/check-your-agents-code">
+    Scan a repository for calls that go around Dome.
   </IconCard>
 </IconCards>
