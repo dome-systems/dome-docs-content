@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://developer.domesystems.ai/help
+    about: How-to questions and help with Dome itself. The Help page has our Discord.
+  - name: Get account or billing support
+    url: https://developer.domesystems.ai/help
+    about: Contact support privately. Don't post account details in an issue.
+  - name: Report a security problem
+    url: https://developer.domesystems.ai/help
+    about: Email security@domesystems.ai. Please don't open a public issue.
