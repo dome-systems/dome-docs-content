@@ -99,7 +99,7 @@ Register the public demo server and attach it to the Default gateway:
 ```bash
 dome tools add \
   --name demo-hr \
-  --url https://demo-mcp.domesystems.ai/mcp \
+  --url https://examples.domesystems.ai/api/hr/mcp \
   --protocol streamable-http \
   --auth-method none \
   --gateway Default
@@ -260,7 +260,7 @@ Expect a `tool.call` event naming `demo-hr/hr/list_employees` (or whichever tool
 
   - Calls succeed but time out.
 
-    The demo server is public and unauthenticated, so a timeout usually means egress restrictions on your network. Confirm you can reach `https://demo-mcp.domesystems.ai/mcp` directly.
+    The demo server is public and unauthenticated, so a timeout usually means egress restrictions on your network. Confirm you can reach `https://examples.domesystems.ai/api/hr/mcp` directly.
 </Accordion>
 </Accordions>
 

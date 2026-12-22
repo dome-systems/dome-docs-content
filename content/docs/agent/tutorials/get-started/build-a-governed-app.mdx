@@ -11,7 +11,7 @@ These are the instructions an AI agent follows to run the [Build a governed app]
 
 Run the HR application so the user sees the **gold path**: a model + tool agent loop through Dome (Chat), then the explicit allow / redact / deny clicks on tools. Before running, walk through the generic agent flow and the app files that implement each step (with the relevant code from the tutorial). Name the control responsible for each tool outcome.
 
-Use the Vite + Hono reference app at https://github.com/dome-systems/demo-hr-desk. There is no Python path in this tutorial.
+Use the Vite + Hono reference app in demo-hr-desk at https://github.com/dome-systems/examples. There is no Python path in this tutorial.
 
 ## Rules
 
@@ -96,8 +96,8 @@ dome gateways list
 The gateway URL must include the `/gateways/<id>` segment and must **not** include `/mcp` or `/v1`.
 
 ```bash
-git clone https://github.com/dome-systems/demo-hr-desk.git
-cd demo-hr-desk
+git clone https://github.com/dome-systems/examples.git
+cd examples/demo-hr-desk
 npm install
 cp .env.example .env
 ```
@@ -158,5 +158,7 @@ dome audit query --results denied --limit 10
 Point out completed `model.call` events for Chat, completed `tool.call` events for allowed tools, `guard.filter.evaluate` for the employee lookup, and the payroll `tool.call` with `result=denied` — all attributed to `hr-assistant`. Link the console audit view: `<Server>/audit/events`.
 
 ### 7. Offer the exit
+
+Before they launch an app of their own, tell the user about [probes](/tutorials/examples/attack-your-own-agent), which attack an agent to find weak spots, and [code scanning](/tutorials/examples/check-your-agents-code), which finds calls that skip Dome. Both are in preview. Do not run either here.
 
 Point the user at [Govern per end user](/tutorials/get-started/govern-per-end-user) next. Keep the `studio-get-started` workspace and the `hr-assistant` credentials — the next tutorial builds on them. Do not tear the workspace down. Leave the `service` key in place unless the user asks to revoke it.

@@ -119,7 +119,7 @@ Attach the public demo backend as `internal-desk` on the Default [gateway](/docs
 ```bash
 dome tools add \
   --name internal-desk \
-  --url https://demo-mcp.domesystems.ai/mcp \
+  --url https://examples.domesystems.ai/api/hr/mcp \
   --protocol streamable-http \
   --auth-method none \
   --gateway Default
@@ -605,7 +605,7 @@ The order that holds up in production is: publish the provider, cut one agent ov
 
   - Tools appear but calls time out.
 
-    The demo backend is public and unauthenticated, so a timeout usually points at network egress. Confirm you can reach `https://demo-mcp.domesystems.ai/mcp` directly.
+    The demo backend is public and unauthenticated, so a timeout usually points at network egress. Confirm you can reach `https://examples.domesystems.ai/api/hr/mcp` directly.
 </Accordion>
 </Accordions>
 

@@ -15,7 +15,7 @@ With [standing identity](/docs/concepts/identity-patterns), the agent acts as it
 >
 Set up a Dome agent with **delegated identity** (`delegated-hr`) so each end user's permissions apply, then show me the same application returning different answers for Eva Martinez (HR), Alice Johnson (self), and Carol Williams (peer). Contrast this with standing identity on `hr-assistant` from earlier tutorials.
 
-Use the Vite + Hono reference app at https://github.com/dome-systems/demo-hr-desk.
+Use the Vite + Hono reference app in demo-hr-desk at https://github.com/dome-systems/examples.
 
 First, show me this plan and ask me to confirm before running anything:
 
@@ -23,7 +23,7 @@ First, show me this plan and ask me to confirm before running anything:
 2. Explain standing (`hr-assistant`) vs delegated (`delegated-hr`), then register `delegated-hr` with act-as required
 3. Deploy Cedar: directory open to everyone, get_employee for HR or self (act_as.sub == employee_id), get_salary HR-only, plus the pool llm rule for Chat
 4. Simulate Eva, Alice (self on E001), and Carol (denied on E001) before any live call
-5. Point the application at delegated-hr: switch to the main branch, put the token and OIDC_ISSUER in the server's .env, run it, and explain how the app gets each person's ID token and forwards it as X-Dome-Act-As
+5. Point the application at delegated-hr: get the latest version, put the token and OIDC_ISSUER in the server's .env, run it, and explain how the app gets each person's ID token and forwards it as X-Dome-Act-As
 6. Walk me through signing in as Eva, Alice, and Carol on Tools (Who is E001? and salary). Same buttons, different outcomes
 7. Show me the decisions in the audit trail, each naming the end user
 
@@ -91,7 +91,7 @@ For this tutorial, you will need:
 
 - [Govern your first agent](/tutorials/get-started/govern-your-first-agent) completed, with its workspace still active. This tutorial reuses that workspace, its `demo-hr` connection, and its Default gateway.
 - [Call a model through a pool](/tutorials/get-started/call-a-model-through-a-pool) completed if you want **Chat** under `delegated-hr` (the `employee-summary` pool).
-- [Build a governed app](/tutorials/get-started/build-a-governed-app) completed, or the [demo-hr-desk](https://github.com/dome-systems/demo-hr-desk) repo cloned as below.
+- [Build a governed app](/tutorials/get-started/build-a-governed-app) completed, or the [demo-hr-desk](https://github.com/dome-systems/examples/tree/main/demo-hr-desk) repo cloned as below.
 - Node.js 18 or later.
 
 Confirm the workspace before you start:
@@ -109,13 +109,13 @@ dome context current
 Clone the reference app if you do not already have it from the previous tutorial:
 
 ```bash
-git clone https://github.com/dome-systems/demo-hr-desk.git
-cd demo-hr-desk
+git clone https://github.com/dome-systems/examples.git
+cd examples/demo-hr-desk
 npm install
 cp .env.example .env
 ```
 
-If you already cloned it for [Build a governed app](/tutorials/get-started/build-a-governed-app), just `cd` into that directory. You will switch to its `main` branch when you add sign-in.
+If you already cloned it for [Build a governed app](/tutorials/get-started/build-a-governed-app), just `cd` into `examples/demo-hr-desk`. If your copy came from the older `demo-hr-desk` repo, clone this one instead.
 
 > This tutorial runs entirely in a workspace. In a production workspace, the identity provider is wired once by an operator, and the rules that read its claims are owned by security.
 
@@ -156,6 +156,8 @@ dome agents create-key delegated-hr --name delegated-hr-service
 ## Write rules about the person
 
 Cedar sees the end user as `principal.act_as`, a record carrying `sub`, `email`, `roles`, `groups`, and any custom `claims` the verified identity provided. Rules can read those the same way they read anything else.
+
+Rules are one use for that identity. Dome can also use it to [choose a model](/tutorials/examples/choose-models-by-person), [set a budget](/tutorials/examples/set-a-budget-per-person), or [open the person's own account](/tutorials/examples/connect-your-own-account) in another service.
 
 This policy does four things:
 
@@ -344,12 +346,9 @@ The gateway authenticates the agent with `Authorization: Bearer AGENT_TOKEN` and
 
 This is the same split as [Build a governed app](/tutorials/get-started/build-a-governed-app#how-this-application-implements-it), with sign-in added.
 
-Switch to the `main` branch, which has sign-in:
+From `examples/demo-hr-desk`, make sure that you have the latest version:
 
 ```bash
-cd demo-hr-desk
-git fetch origin
-git checkout main
 git pull
 npm install
 ```
@@ -449,7 +448,7 @@ If your app has no identity provider, it can vouch for people itself with a shar
 
   - **Sign in** does not appear.
 
-    `OIDC_ISSUER` is missing from `.env`, or you are not on the `main` branch. Fix it, then restart `npm run dev`.
+    `OIDC_ISSUER` is missing from `.env`, or your copy of the app is out of date. Add it, run `git pull`, then restart `npm run dev`.
 
   - `This sign-in expired`.
 
@@ -542,5 +541,15 @@ You learned how to require verified end-user identity, authorize from the person
 - [Build interactive apps with callers](/tutorials/examples/interactive-agent) to see an app with one agent that acts for the person and one that acts as itself
 - [Keep data personal with rules](/tutorials/examples/act-for-each-person) to let each person reach only their own data
 - [Govern callers with OIDC](/tutorials/production/govern-callers-with-oidc) to use your own identity provider
+
+Explore what else you can do for each person:
+
+- [Connect personal accounts with tools](/tutorials/examples/connect-your-own-account) to let people use their own calendar or inbox
+- [Search personal files with callers](/tutorials/examples/search-shared-and-personal-documents) to search shared and private documents together
+- [Set budgets with quotas](/tutorials/examples/set-a-budget-per-person) to give each person their own limit
+- [Create your own agentic app](/tutorials/examples/choose-a-pattern) to pick the parts for something new
+
+Refer to the following docs for topics covered in this lab:
+
 - [Delegated agents](/docs/build/agents/delegated) to configure verification providers and act-as
 - [Simulate Rules](/docs/govern/rules/simulate) to probe Act-As decisions before deploy

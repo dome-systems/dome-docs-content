@@ -13,7 +13,7 @@ Tool calls and inference are what an agent actually does. The application puts b
 >
 Build a small governed HR application that runs a model + tool agent loop through Dome, then hand me the Chat and tools walks that prove it.
 
-Use the Vite + Hono reference app at https://github.com/dome-systems/demo-hr-desk.
+Use the Vite + Hono reference app in demo-hr-desk at https://github.com/dome-systems/examples.
 
 First, show me this plan and ask me to confirm before running anything:
 
@@ -47,7 +47,7 @@ Then offer to run `dome audit query --results denied --limit 10` so I can see th
 
 In this tutorial, you will run a small HR application against the gateway you already set up. The model calls `employee-summary` and may invoke tools. Dome governs every allow, redact, and deny, and records each step in the audit trail.
 
-The walkthrough uses the Vite + Hono [demo-hr-desk](https://github.com/dome-systems/demo-hr-desk) reference app.
+The walkthrough uses the Vite + Hono [demo-hr-desk](https://github.com/dome-systems/examples/tree/main/demo-hr-desk) reference app.
 
 To do this, you will:
 
@@ -110,8 +110,8 @@ The token is shown once. Copy the `Token: dome_…` value. Both keys resolve to 
 Clone the reference HR application, change into the directory, create a new `.env` file, then install the dependencies.
 
 ```bash
-git clone https://github.com/dome-systems/demo-hr-desk.git
-cd demo-hr-desk
+git clone https://github.com/dome-systems/examples.git
+cd examples/demo-hr-desk
 cp .env.example .env
 npm install
 ```
@@ -146,9 +146,11 @@ Any app that puts a model and tools behind Dome follows the same shape. **The fr
 
 Dome manages authorization, filtering, and audit. Your application manages the agent loop: what to ask the model, which tools to attempt, and how to show the results.
 
+You write this loop yourself because someone is waiting for the reply. When nobody is, such as for a nightly report, a [managed agent](/docs/build/agents/managed) runs the loop for you. When one agent isn't enough, agents can [work in parallel](/tutorials/examples/run-agents-in-parallel) or [hand off to each other](/tutorials/examples/hand-off-to-another-agent), and Dome governs each one.
+
 ## How this application implements it
 
-[demo-hr-desk](https://github.com/dome-systems/demo-hr-desk) is the reference application for this tutorial. The sections below are a guided tour of how it implements each step above. Skip ahead to [Run the agent loop](#run-the-agent-loop) if you want to try it first.
+[demo-hr-desk](https://github.com/dome-systems/examples/tree/main/demo-hr-desk) is the reference application for this tutorial. The sections below are a guided tour of how it implements each step above. Skip ahead to [Run the agent loop](#run-the-agent-loop) if you want to try it first.
 
 ### UI → your backend
 
@@ -341,6 +343,8 @@ app.post("/api/tool", async (c) => {
 
 That is the whole app: UI → your backend → pool and/or MCP. The frontend never calls Dome. The agent token never leaves the server.
 
+As an app grows, it's easy to add a call that skips Dome. [Code scanning](/docs/build/code), in preview, reads your repository and points out calls like that.
+
 ## Run the agent loop
 
 Start the application:
@@ -453,12 +457,25 @@ dome audit query --results denied --limit 10
 
 Both credentials resolve to one identity, so nothing here distinguishes this app from your editor. That is deliberate: the rules and the record follow the agent, not the process that holds the key. When you want them separated in audit, register a second agent rather than a second key.
 
+## Test it before you launch
+
+You checked three things that you knew to look for. People will try things that you didn't think of. [Probes](/docs/govern/probes), in preview, attack your agent for you, with jailbreaks, prompt injections, and requests for other people's data. They show what got through, and suggest a fix where Dome has one.
+
+To run them against a demo app with weak spots to find, follow [Find weaknesses with probes](/tutorials/examples/attack-your-own-agent).
+
 ## Next steps
 
 You learned how to run model and tool calls from one application through the same agent and gateway. Keep the `studio-get-started` workspace for the next tutorial. Continue with:
 
 - [Govern per end user](/tutorials/get-started/govern-per-end-user) to authorize from the person, not only the agent
 - [Hide sensitive fields with filters](/tutorials/examples/protect-sensitive-records) to redact records in a demo app
+
+Explore what else you can do with an app:
+
+- [Find weaknesses with probes](/tutorials/examples/attack-your-own-agent) to attack your agent before someone else does
+- [Find ungoverned calls with code scanning](/tutorials/examples/check-your-agents-code) to catch calls that skip Dome
+- [Hand off tasks with A2A](/tutorials/examples/hand-off-to-another-agent) to have one agent ask another
+- [Create your own agentic app](/tutorials/examples/choose-a-pattern) to pick the parts for something new
 
 Refer to the following docs for topics covered in this lab:
 
