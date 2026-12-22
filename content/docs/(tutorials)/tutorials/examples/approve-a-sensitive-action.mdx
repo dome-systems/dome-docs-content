@@ -307,7 +307,7 @@ Run the import for your model provider. To use a different model, edit `model` i
 
     resource "dome_agent_rules_bundle" "museum_loans" {
       workspace_id = var.workspace_id
-      agent        = "museum-loans"
+      agent        = dome_agent.museum_loans.name
       files = {
         "loans.cedar" = <<-EOT
           @id("loans.ask_the_curator")
@@ -401,7 +401,7 @@ Run the import for your model provider. To use a different model, edit `model` i
   </Accordion>
 </Accordions>
 
-Dome asks for your provider's key.
+Dome asks for your provider's key. Then enter `y` to confirm.
 
 ### Run the app
 
@@ -495,7 +495,7 @@ Go back to the museum and select **The curator has decided. Please try that loan
 
 ### Ask again
 
-Ask for the same loan once more. It is paused again, because the approval was used up. An approval covers one agent, one tool, and one exact set of details. A loan of 5 weeks would need its own.
+Select **New chat**, because the assistant remembers the loan it just made. Then ask for the same loan once more. It is paused again, because the approval was used up. An approval covers one agent, one tool, and one exact set of details. A loan of 5 weeks would need its own.
 
 <Callout type="warn">
 Dome shows the curator which agent and tool are waiting, but not the details, such as the borrower or the number of weeks. Match the request ID, and read the details in the app. If your reviewers need to see them, show them in your own approval screen, as the next part does.
@@ -559,7 +559,13 @@ Dome checks that a signed-in person decided. It does not check that they are a c
 dome audit query --types tool.call,escalation.judgment.resolve --since 30m --compact
 ```
 
-`Escalation Judgment Resolve` is your decision. To see who made it, pass its ID to `dome audit get`.
+`Escalation Judgment Resolve` is a decision. To see who made it, pass its ID:
+
+```bash
+dome audit get <event-id> --json
+```
+
+For a decision made in Dome, `actor` is the person who made it. For one made in the app, `actor` is `judgment-link`, without a name. If you need to know which curator decided, record it in your app.
 
 ## Use this in your own app
 
@@ -586,4 +592,4 @@ Refer to the following docs for the features you used:
 
 - [Escalations](/docs/govern/escalations) to set who approves and how long an approval lasts
 - [Webhooks](/docs/operate/webhooks) to send each request to your own app
-- [Audit](/docs/operate/audit) to find who approved what
+- [Audit](/docs/operate/audit) to find each request and decision
