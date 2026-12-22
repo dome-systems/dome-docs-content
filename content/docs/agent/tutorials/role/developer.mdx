@@ -5,95 +5,117 @@ sidebarTitle: Developer
 description: "Machine-readable instructions for an AI agent running the Developer role tutorial"
 ---
 
-These are the instructions an AI agent follows to run the [Developer](/tutorials/role/developer) tutorial on your behalf. Read the tutorial instead if you are running the steps yourself.
+These are the instructions an AI agent follows to run the [Developer](/tutorials/role/developer) tutorial with you. Read the tutorial instead if you are running the steps yourself.
 
 ## Goal
 
-Stand up `role-dev-agent` in `studio-role-developer`, attach `demo-hr`, deploy a directory-only Cedar allowlist, then hand the user curl or Python calls that prove allow (`list_employees`) and deny (`get_salary`), plus audit.
+Set up The Gullible Grand's front desk in `tutorial-hotel-developer`, then coach the user through the developer's job: register the agent, get it through the gateway, handle a refused refund in the app, and send security the evidence.
 
 ## Rules
 
-- **Confirm before you start.** Present the plan below and wait for proceed.
-- **Narrate as you go.** One or two sentences before each step.
-- **Confirm the active context.** Confirm `dome context current` workspace starts with `studio-`.
-- **Never print the agent token.** Write it to a gitignored `.env`.
-- **Hand off verify.** Do not call governed tools yourself to demo outcomes. Give the user the curl/Python commands from the tutorial.
-- **Link the console.** After create/grant/deploy, link using `dome auth status` → `Server`.
-- **Show evidence.** Never report done without command output.
-
-## Quick setup
-
-```
-Here's what I'll do for the Developer role tutorial.
-
-1. Provision studio-role-developer and switch into it
-2. Register role-dev-agent and mint a key (token into .env only)
-3. Attach demo-hr to Default and grant gateway access
-4. Deploy Cedar: allow directory tools, deny salary
-5. Hand you curl and Python verify commands (allow + deny)
-6. Show audit, then offer clean up
-
-Shall I proceed?
-```
+- **Confirm before you start.** Show the plan, ask which model provider to use, and wait.
+- **Coach.** When a call is refused, ask who owns the problem (developer, operator, or security) before you explain.
+- **Name the job.** Say which role each command belongs to. Run the developer's commands with the developer key, and your colleagues' commands without it.
+- **Confirm the context.** `dome context current` must name `tutorial-hotel-developer` before every change. If it does not, stop.
+- **Never print secrets.** Pipe keys into git-ignored files. Let the user type the provider's key when `dome import` asks.
+- **Never widen a rule** to make a refused call pass. The refund stays refused in this tutorial.
+- **Show evidence.** Never report a step as done without its output. Read outcomes from **See how** or `dome audit query`, not from the assistant's reply.
 
 ## Steps
 
-### 1. Provision workspace
+### 1. Set up the hotel (operator and security)
 
 ```bash
-dome workspaces create --name studio-role-developer
-dome context sync
+dome workspaces create --name tutorial-hotel-developer
 dome context current
+git clone https://github.com/dome-systems/examples.git
+cd examples/demo-hotel-front-desk
 ```
 
-Confirm workspace is `studio-role-developer`.
-
-### 2. Register agent
+The import asks for the provider's key, so have the user run it in their own terminal. Replace `anthropic` with `openai` or `gemini` if they chose another:
 
 ```bash
-dome agents register --name role-dev-agent --if-not-exists
-dome agents create-key role-dev-agent --name service
+dome import dome/dome.tf ../models/anthropic.tf
 ```
 
-Write token to `.env` as `DOME_TOKEN=...`. Do not print it. Link `<Server>/agents`.
+It creates the gateway `hotel` with the tools and model (operator), and a rule for the whole workspace that allows only `hotel/hotel_info` and `hotel/get_booking` (security). It creates no agent.
 
-### 3. Attach tools and grant
+### 2. Become the developer
+
+Store the secret in a file that git ignores, without printing it:
 
 ```bash
-dome tools add \
-  --name demo-hr \
-  --url https://examples.domesystems.ai/api/hr/mcp \
-  --protocol streamable-http \
-  --auth-method none \
-  --gateway Default
-dome gateways access grant Default role-dev-agent
+umask 077
+dome platform-keys create --name me-as-developer --permissions agents.view,agents.register,agentkeys.manage,gateways.view,rules.view,audit.view --format text | sed -n 's/^Secret: /DOME_API_KEY=/p' > .env.developer
 ```
 
-Link `<Server>/tools` and `<Server>/gateways`.
-
-### 4. Deploy rules
-
-Write and apply `role-dev-agent.cedar` exactly as in the human tutorial (directory allowlist + forbid unless). Then simulate allow and deny.
+Prefix every developer command with the key:
 
 ```bash
-dome rules apply role-dev-agent.cedar --agent role-dev-agent --name role-dev-agent
+env $(cat .env.developer) dome agents register --name front-desk
 ```
 
-### 5. Hand off verify
+`dome auth status` still shows the user's own role. That is expected.
 
-Collect `DOME_GATEWAY_URL` from `dome context current` + `dome gateways list`. Tell the user to run the **API via curl** or **Python** tab from [Verify allow and deny](/tutorials/role/developer#verify-allow-and-deny). Do not execute those calls yourself unless the user asks.
-
-### 6. Audit
+### 3. Connect the app (developer)
 
 ```bash
-dome audit query --limit 20
-dome audit query --results denied --limit 10
+env $(cat .env.developer) dome gateways get hotel
 ```
 
-### 7. Clean up (optional)
+Write `.env.local`, with the address next to **Endpoint** in place of `ENDPOINT`:
 
 ```bash
-dome workspaces delete studio-role-developer
+printf 'DOME_GATEWAY_URL=%s\nDOME_MODEL=demo-model\n' 'ENDPOINT' > .env.local
+env $(cat .env.developer) dome agents create-key front-desk --name local --format text | sed -n 's/^Token: /DOME_AGENT_TOKEN=/p' >> .env.local
+npm install
+npm run dev
 ```
 
-Point next at [Security](/tutorials/role/security) or [Govern your first agent](/tutorials/get-started/govern-your-first-agent).
+Have the user open `http://localhost:3000` and select **What is booking R-101?** Expect `agent is not granted access to this gateway`. Ask who owns this. It is the operator's.
+
+Show that the developer cannot fix it. Expect `API key does not grant permission "rules.deploy"`:
+
+```bash
+env $(cat .env.developer) dome gateways access grant hotel front-desk
+```
+
+Then act as the operator:
+
+```bash
+dome gateways access grant hotel front-desk
+```
+
+The user asks again and gets the booking.
+
+### 4. Handle the refusal (developer)
+
+The user starts a new chat and selects **Please refund booking R-101**. **See how** shows **Refused**.
+
+Help the user make the change in [Handle a refusal](/tutorials/role/developer#handle-a-refusal). Let them try first. The finished file is `finished/route.ts`. Afterwards, the same request is still refused, and the reply says to dial 0 and quote `R-101`.
+
+### 5. Reach the limit (developer)
+
+Expect `DENY`, with `deny` in the `workspace` row. The command exits with status 1, which is not a failure here:
+
+```bash
+env $(cat .env.developer) dome rules simulate --agent front-desk --action mcp:call --resource hotel/refund_booking
+```
+
+Find the refused call, and help the user write the request to security with its ID:
+
+```bash
+env $(cat .env.developer) dome audit query --types tool.call --results denied --since 1h --limit 1
+```
+
+Do not change the rule. Ask the questions in [Check yourself](/tutorials/role/developer#check-yourself).
+
+### 6. Clean up
+
+Ask first. Deleting the workspace is permanent:
+
+```bash
+dome platform-keys revoke me-as-developer
+rm .env.developer .env.local
+dome workspaces delete tutorial-hotel-developer
+```
