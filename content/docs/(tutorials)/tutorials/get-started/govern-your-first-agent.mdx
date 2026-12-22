@@ -193,13 +193,15 @@ Register the public demo server as `demo-hr` and attach it to Default, the [Gate
 ```bash
 dome tools add \
   --name demo-hr \
-  --url https://demo-mcp.domesystems.ai/mcp \
+  --url https://examples.domesystems.ai/api/hr/mcp \
   --protocol streamable-http \
   --auth-method none \
   --gateway Default
 ```
 
 The connection name prefixes every tool it exposes, so the demo server's ten tools become `demo-hr/it/get_incidents`, `demo-hr/hr/get_employee`, and so on. You will use those qualified names when you write rules.
+
+This server needs no sign-in. When a tool does need one, Dome holds the credential, so the agent never sees it. Each person can also [connect their own account](/tutorials/examples/connect-your-own-account), such as a calendar.
 
 ## Redact contact fields
 
@@ -250,9 +252,20 @@ dome tools guards filters set demo-hr \
 
 Assignments are per direction. This one inspects what comes back from the tool. A `request` assignment would inspect the arguments going out.
 
+Filters are one kind of guard. A validator can refuse a call with bad arguments, and a text filter can [keep certain words](/tutorials/examples/block-spoilers) out of what a model reads or writes.
+
 ## Create the agent
 
-Register an [agent](/docs/concepts/agents/identity) to mint its identity, then issue a credential.
+This tutorial creates an **external agent**, which runs in your own client or code. Dome can also run an agent for you, called a **managed agent**. Both use the same gateways, rules, and audit trail. To choose, ask whether someone is waiting for the answer:
+
+| Agent type | Choose it when | For example |
+|---|---|---|
+| [External](/docs/build/agents/external) | People chat with it live, or it needs your own code | An assistant in your editor, or a support chat in your app |
+| [Managed](/docs/build/agents/managed) | It does a job by itself | A morning report, or a Slack bot |
+
+For more detail, refer to [Choose between managed and external](/docs/build/agents#choose-between-managed-and-external).
+
+Your editor is the client here, so register an external [agent](/docs/concepts/agents/identity) to mint its identity, then issue a credential.
 
 ```bash
 dome agents register --name hr-assistant --if-not-exists
@@ -344,6 +357,8 @@ dome rules apply hr-assistant.cedar --agent hr-assistant --name hr-assistant
 A successful deploy prints `Bundle deployed: hr-assistant` with a version and hash.
 
 Because only the `mcp:call` rules carry an allowlist, these rules gate invocation, not discovery. The assistant still lists all ten demo tools in your client. It just cannot call the six outside its job. Keeping discovery open is what lets you watch a denial happen instead of wondering why a tool vanished.
+
+Rules can do more than allow or deny. With an [escalation](/docs/govern/escalations), in preview, a rule can pause a call until a person approves it.
 
 ## Connect your client
 
@@ -466,7 +481,7 @@ Reload MCP. Tools such as `demo-hr/hr/list_employees` appear once the client con
 
   - Tools appear but calls time out.
 
-    The demo server is public and unauthenticated, so a timeout usually points at egress restrictions on your network. Confirm you can reach `https://demo-mcp.domesystems.ai/mcp` directly.
+    The demo server is public and unauthenticated, so a timeout usually points at egress restrictions on your network. Confirm you can reach `https://examples.domesystems.ai/api/hr/mcp` directly.
 </Accordion>
 </Accordions>
 
@@ -643,6 +658,12 @@ You learned how to register an agent, attach a tool through a gateway, deploy ru
 
 - [Call a model through a pool](/tutorials/get-started/call-a-model-through-a-pool) to put an LLM behind the same gateway
 - [Limit tool access with rules](/tutorials/examples/limit-what-people-can-do) to try rules in a demo app
+
+Explore what else you can do with agents and tools:
+
+- [Managed agents](/docs/build/agents/managed) and [Schedule agents with triggers](/tutorials/examples/run-an-agent-every-morning) to have Dome run an agent for you
+- [Share tools in editors with gateways](/tutorials/examples/use-company-tools-from-your-editor) to let your team sign in with their own accounts instead of an agent key
+- [Add a human in the loop with escalations](/tutorials/examples/approve-a-sensitive-action) to have a person approve risky calls
 
 Refer to the following docs for topics covered in this lab:
 

@@ -89,7 +89,7 @@ Register the public demo server and attach it to Default. A tool is unreachable 
 ```bash
 dome tools add \
   --name demo-hr \
-  --url https://demo-mcp.domesystems.ai/mcp \
+  --url https://examples.domesystems.ai/api/hr/mcp \
   --protocol streamable-http \
   --auth-method none \
   --gateway Default
@@ -144,6 +144,8 @@ dome tools guards filters list demo-hr
 This is what produces the redaction the user will see. If the chain is empty, stop and report it rather than continuing to a demo that will not hold.
 
 ### 5. Register the agent and mint a key
+
+Before registering, say in one or two sentences that this is an **external agent**, which runs in the user's own client or code, and that Dome can also run a **managed agent** for them. External suits live chat or custom code. Managed suits a job that runs by itself, such as a morning report. Do not create one here.
 
 ```bash
 dome agents register --name hr-assistant --if-not-exists
@@ -301,4 +303,4 @@ dome audit query --limit 20
 
 Point out the attempted and completed stages of `tool.call`, the sibling `guard.filter.evaluate`, and the refused `tool.call` with `result=denied`, all attributed to `hr-assistant`. To show only rejections, run `dome audit query --results denied --limit 10`. Also link the console audit view: `<Server>/audit/events`, or the agent-scoped view `<Server>/audit/agents/<AGENT_ID>`.
 
-Close by pointing the user at [Call a model through a pool](/tutorials/get-started/call-a-model-through-a-pool). Keep the `studio-get-started` workspace — later tutorials in this track reuse it. Do not tear it down.
+Close by pointing the user at [Call a model through a pool](/tutorials/get-started/call-a-model-through-a-pool). Mention what else they can explore, without starting it: [managed agents](/docs/build/agents/managed), [approval by a person](/tutorials/examples/approve-a-sensitive-action), and [tools shared with a team's editors](/tutorials/examples/use-company-tools-from-your-editor). Keep the `studio-get-started` workspace — later tutorials in this track reuse it. Do not tear it down.

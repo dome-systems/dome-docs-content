@@ -34,7 +34,7 @@ Follow these even if the rest of this page is unreachable.
 - **Keep the decision in Cedar.** Do not put user names, groups, or role checks into the application code, a prompt, or a system message. Do not edit `App.tsx` to branch on allow/deny — the ID token only says who is asking.
 - **Never widen governance to make a call pass.** The denial for Carol on Alice's record is the expected result. Do not edit the rules, drop `--actas-required`, or add Carol to `hr`.
 - **Simulate before calling.** Check Eva, Alice (self), and Carol with `dome rules simulate`, including `--eval-arguments` for `employee_id`, before any live call.
-- **Use the reference app.** Do not write a Python `delegated_hr.py` unless the user explicitly asks. Default to [demo-hr-desk](https://github.com/dome-systems/demo-hr-desk).
+- **Use the reference app.** Do not write a Python `delegated_hr.py` unless the user explicitly asks. Default to [demo-hr-desk](https://github.com/dome-systems/examples/tree/main/demo-hr-desk).
 - **Link the console.** After each create step, give the user a markdown link into the Dome console for the resource you just touched. Derive the base URL from `dome auth status` → `Server`.
 - **Show your evidence.** Never report a step as done without the command output that proves it.
 
@@ -49,7 +49,7 @@ Here's what I'll do to set up delegated identity on the HR application.
 2. Explain standing (hr-assistant) vs delegated (delegated-hr), then register delegated-hr with act-as required
 3. Deploy Cedar: directory open to everyone; get_employee for HR or self (act_as.sub == employee_id); get_salary HR-only — plus the pool llm rule for Chat
 4. Simulate Eva, Alice (self on E001), and Carol (denied on E001) before any live call
-5. Point demo-hr-desk at delegated-hr: switch to main, put the token and OIDC_ISSUER in .env, run it, and explain that the backend forwards each person's ID token as X-Dome-Act-As
+5. Point demo-hr-desk at delegated-hr: get the latest version, put the token and OIDC_ISSUER in .env, run it, and explain that the backend forwards each person's ID token as X-Dome-Act-As
 6. Walk you through signing in as Eva, Alice, and Carol on Tools (Who is E001? and salary)
 7. Show you the decisions in the audit trail
 
@@ -152,12 +152,10 @@ Expect `ALLOW`, `ALLOW`, `DENY` for get_employee, then `ALLOW` / `DENY` for get_
 
 ### 5. Configure and run the app
 
-Confirm the clone from Prerequisites exists. If it does not, run `git clone https://github.com/dome-systems/demo-hr-desk.git`. Then get the latest `main`, which has sign-in:
+Confirm the clone from Prerequisites exists. If it does not, run `git clone https://github.com/dome-systems/examples.git`. A clone of the older `demo-hr-desk` repo is not the same, so clone `examples` in that case too. Then get the latest version:
 
 ```bash
-cd demo-hr-desk
-git fetch origin
-git checkout main
+cd examples/demo-hr-desk
 git pull
 ```
 
@@ -223,4 +221,4 @@ dome agents revoke-key delegated-hr delegated-hr-service
 dome workspaces delete studio-get-started
 ```
 
-Remind the user to remove `OIDC_ISSUER` and switch back to `hr-assistant` if they return to earlier tutorials. Point them at [Delegated agents](/docs/build/agents/delegated) and [Simulate Rules](/docs/govern/rules/simulate) for next reading.
+Remind the user to remove `OIDC_ISSUER` and switch back to `hr-assistant` if they return to earlier tutorials. Point them at [Delegated agents](/docs/build/agents/delegated) and [Simulate Rules](/docs/govern/rules/simulate) for next reading. Mention what else a verified person makes possible: [their own connected accounts](/tutorials/examples/connect-your-own-account), [personal files](/tutorials/examples/search-shared-and-personal-documents), and [budgets](/tutorials/examples/set-a-budget-per-person).

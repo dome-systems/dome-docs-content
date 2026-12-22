@@ -170,6 +170,8 @@ dome models pool member add employee-summary openai-mini \
 
 `--priority 0` marks this member as primary. Dome tries a `--priority 1` member only if the primary fails.
 
+Pools can also depend on who is asking. For example, you can [give one role a stronger model](/tutorials/examples/choose-models-by-person) while everyone else gets a cheaper one.
+
 Even with one member, the pool still matters. The client and the rule both name `employee-summary`. After the first curl succeeds, you will add a second model and switch which member serves without changing either.
 
 Confirm the pool and its membership:
@@ -204,7 +206,7 @@ Confirm it, along with what has been spent so far:
 dome quotas list
 ```
 
-The subject is what makes a quota useful. `--subject pool` caps everything flowing through this pool no matter which member served the call. `--subject model` caps one connection across every pool it belongs to. `--subject agent` caps one agent across every model. `--subject act-as` caps an individual end user, which is what you reach for when one person's runaway session should not exhaust the team's budget.
+The subject is what makes a quota useful. `--subject pool` caps everything flowing through this pool no matter which member served the call. `--subject model` caps one connection across every pool it belongs to. `--subject agent` caps one agent across every model. `--subject act-as` caps an individual end user, which is what you reach for when one person's runaway session should not exhaust the team's budget. [Set budgets with quotas](/tutorials/examples/set-a-budget-per-person) shows that in a demo app.
 
 Windows are `daily` or `monthly`, and a quota can be created with `--disabled` if you want it in place before you start enforcing it.
 
@@ -550,6 +552,13 @@ You learned how to hold a provider key in a model connection, route through a po
 
 - [Build a governed app](/tutorials/get-started/build-a-governed-app) to wire model and tool calls in one application
 - [Choose models by role with pools](/tutorials/examples/choose-models-by-person) to route each person to a different model
+
+Explore what else you can do with models:
+
+- [Switch failed models with pools](/tutorials/examples/switch-when-a-model-fails) to watch a backup model take over
+- [Set budgets with quotas](/tutorials/examples/set-a-budget-per-person) to give each person their own limit
+- [Block protected words with guards](/tutorials/examples/block-spoilers) to control what a model reads and writes
+- [Use Dome as a model broker](/tutorials/production/use-dome-as-a-model-broker) to use your pool from Cursor, Claude Code, or Codex
 
 Refer to the following docs for topics covered in this lab:
 
