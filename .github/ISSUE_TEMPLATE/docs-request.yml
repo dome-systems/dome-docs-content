@@ -1,0 +1,29 @@
+name: Ask for new docs
+description: A guide, tutorial, or example you looked for and couldn't find.
+labels: ["documentation", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This request is public.** Leave out customer data and anything confidential.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: The task matters more than the page. We may already cover it somewhere else.
+    validations:
+      required: true
+  - type: textarea
+    id: looked
+    attributes:
+      label: Where did you look?
+      description: Links to pages that came close, or words you searched for.
+  - type: dropdown
+    id: format
+    attributes:
+      label: What would help most?
+      options:
+        - A tutorial I can follow
+        - A reference or explanation
+        - An example app or code
+        - Not sure

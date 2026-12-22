@@ -1,0 +1,46 @@
+name: Something is wrong with a page
+description: A mistake, a broken link, a step that fails, or something unclear.
+labels: ["documentation", "bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping us fix the docs. **This report is public.** Leave out keys, tokens, customer data, and workspace names.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page. It's filled in for you when you start from the docs.
+      placeholder: https://developer.domesystems.ai/tutorials/get-started
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - A step or command doesn't work
+        - Something is incorrect or out of date
+        - Something is unclear or missing
+        - A link or image is broken
+        - A typo or formatting problem
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong?
+      description: Quote the sentence or command if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect, and what happened?
+      description: For a step that fails, paste the command and its output with any secrets removed.
+  - type: input
+    id: version
+    attributes:
+      label: Dome CLI version
+      description: Only for a command that fails. Run `dome version`.
