@@ -2,6 +2,7 @@
   "title": "examples",
   "defaultOpen": false,
   "pages": [
+    "interactive-agent",
     "protect-sensitive-records",
     "borrow-bot",
     "act-for-each-person",
