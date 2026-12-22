@@ -1,137 +1,73 @@
 ---
-title: Build an interactive app with two identities
+title: Build interactive apps with callers
 sidebarTitle: Build interactive apps
-description: "Run a chess app with two agents, a coach that acts for the signed-in player and an opponent that acts as itself."
+description: "Run a chess app where the coach acts for the signed-in player, and the opponent acts as itself."
 ---
 
-An interactive agent trades messages with a person, so somebody is always on the other end of what it does. The app in this tutorial has two of them. The coach agent answers questions about the position on the board, which a player asked for. The opponent agent plays black, which is its own move to make.
+In an app that people use, some of what an agent does is for one of them, and some of it is the agent's own work. If every request looks the same, you can't limit one person, or say afterwards who asked for what.
 
-**Main Dome feature:** [Agents](/docs/build/agents)<br />
-**Also uses:** [Callers](/docs/connect/callers), [rules](/docs/govern/rules), [pools](/docs/connect/pools), [gateways](/docs/build/gateways), [tools](/docs/connect/tools), [models](/docs/connect/models)
+In Dome, the person an agent acts for is a **caller**. Your app sends the person's sign-in token with the agent's request, and Dome checks it. Rules, budgets, and the audit log can then use who is asking. An agent that acts for nobody sends no token.
 
 <Prompt
-  description="Hand this to an AI agent. It will set up a chess app in Dome with a coach that acts for the signed-in player and an opponent that acts as itself."
+  description="Hand this to an AI agent. It sets up the demo and walks you through it."
   icon="sparkles"
   actions={["copy", "cursor"]}
 >
-Set up the chess demo from `dome-systems/examples` in a workspace. Start the app
-and an HTTPS tunnel, create gitignored `.env` and `.env.local` files, add the
-Stockfish tool, claude-sonnet, and four pools to Default, register
-`chess-coach` (act-as required) and `opponent-stockfish`, apply
-`policies/chess-coach.cedar` and `policies/opponent-stockfish.cedar`, then mint
-one key per agent. Never print provider, agent-key, session, or HMAC secrets.
-Simulate a coach call to `pool/chess-strong` and show me the DENY without
-weakening the rules.
+Set up the chess demo from `dome-systems/examples` in a new Dome workspace.
+
+First, show me your plan and ask which model provider I want: Anthropic, OpenAI, or Gemini. Wait for my answer.
+
+Follow the commands at https://developer.domesystems.ai/agent/tutorials/examples/interactive-agent.md exactly.
+
+Non-negotiable rules:
+
+- Narrate as you go. Before each step, tell me in one or two sentences what you are about to do and why it matters.
+- Sandbox only. Run `dome context current` and confirm the workspace is `tutorial-chess`. If it is not, stop and ask me.
+- Never print keys or tokens in chat. Write them to git-ignored files, or let me type them when `dome import` asks.
+- Expect re-runs. `dome import` finds what exists, so run it again rather than deleting things.
+- Do not loosen a rule to make a call pass. The refusals are the point.
+- Never report a step as done without showing the command output.
 </Prompt>
 
-In this tutorial, you will register both agents in Dome, allow each one only the tool and pools it needs, and confirm that advice is recorded against the player who asked for it while moves are recorded against the opponent itself.
+In this tutorial, you will run a chess app with two agents. The coach acts for the player who asked, and the opponent acts as itself. By the end, two players get different advice from the same coach, and Dome records whose question each answer was for.
+
+**Main Dome feature:** [Callers](/docs/connect/callers)
 
 To do this, you will:
 
 <Steps>
-  <Step title="Create a workspace">
-    Create a tutorial workspace for this tutorial alone.
+  <Step title="Set up the demo">
+    Import the workspace and run the app.
   </Step>
-  <Step title="Start the app and tunnel">
-    Run the app locally and expose the engine it publishes.
+  <Step title="See how it works">
+    Read the few lines that say who is asking.
   </Step>
-  <Step title="Set environment variables">
-    Put the model key, signing secret, and tunnel URL where Dome and the app can read them.
+  <Step title="Ask as two people">
+    Ask the coach one question as Alex and as Sam.
   </Step>
-  <Step title="Register in Dome">
-    Attach the engine, model, and pools, then register both agents.
+  <Step title="Play the opponent">
+    Make a move, and see an agent act for nobody.
   </Step>
-  <Step title="Deploy access rules">
-    Deploy each agent's Cedar file.
-  </Step>
-  <Step title="Create an agent key">
-    Mint one credential per identity.
-  </Step>
-  <Step title="Wire the application">
-    Point the app at the gateway and keep both keys on the server.
-  </Step>
-  <Step title="Verify agents">
-    Confirm the coach cannot play and the opponent cannot coach.
+  <Step title="Check the evidence">
+    Find each decision in Dome.
   </Step>
 </Steps>
 
 ## Tutorial scenario
 
-This tutorial uses [demo-chess](https://github.com/dome-systems/examples/tree/main/demo-chess), a chess app with two AI features:
-
-1. a coach that answers questions about the position on the board. Dome authorizes and records what it does as the player who asked for it, which is **delegated identity**.
-1. an opponent that plays black at one of three strengths. Dome authorizes and records what it does as the agent itself, which is **standing identity**.
-
-Refer to [Identity patterns](/docs/concepts/identity-patterns) for the full comparison. You do not give either agent a model key, and neither one calls the engine directly. Both reach every tool and model through a [gateway](/docs/build/gateways), so what each can do is decided by what you register in Dome.
-
-The chess engine both agents call is served by the app itself, at `/mcp`, and Dome calls back into it. So this one project is both the host the agents run in and a tool they reach through the gateway.
-
-Both agents reach that engine, and all four model pools resolve to the same `claude-sonnet`, so nothing in the model itself separates coaching from play. The pool each agent may use is the separation. Select an agent to see the split.
+[Chess Coach](https://github.com/dome-systems/examples/tree/main/demo-chess) lets you play chess, with a coach to ask when you're stuck. Alex is a club player who wants moves. Sam is a beginner who wants the idea in plain words. The opponent plays Black for both of them.
 
 <Topology
-  columns={["Agents", "Admitted to", "What it exposes"]}
+  columns={["Agents", "Goes through", "What it exposes"]}
   nodes={[
-    {
-      id: "coach",
-      kind: "agent",
-      column: 0,
-      label: "chess-coach",
-      sublabel: "delegated · act-as required",
-    },
-    {
-      id: "opponent",
-      kind: "agent",
-      column: 0,
-      label: "opponent-stockfish",
-      sublabel: "standing",
-    },
-    {
-      id: "gateway",
-      kind: "gateway",
-      column: 1,
-      label: "Default",
-      sublabel: "1 tool · 4 model pools",
-    },
-    {
-      id: "pool-coach",
-      kind: "pool",
-      column: 2,
-      label: "pool/coach",
-      sublabel: "coach only",
-      reachableBy: ["coach"],
-    },
-    {
-      id: "engine",
-      kind: "tool",
-      column: 2,
-      label: "chess_engine",
-      sublabel: "stockfish · both agents",
-      reachableBy: ["coach", "opponent"],
-    },
-    {
-      id: "pool-fast",
-      kind: "pool",
-      column: 2,
-      label: "pool/chess-fast",
-      sublabel: "opponent · beginner",
-      reachableBy: ["opponent"],
-    },
-    {
-      id: "pool-balanced",
-      kind: "pool",
-      column: 2,
-      label: "pool/chess-balanced",
-      sublabel: "opponent · club",
-      reachableBy: ["opponent"],
-    },
-    {
-      id: "pool-strong",
-      kind: "pool",
-      column: 2,
-      label: "pool/chess-strong",
-      sublabel: "opponent · master",
-      reachableBy: ["opponent"],
-    },
+    { id: "coach", kind: "agent", column: 0, label: "chess-coach", sublabel: "acts for whoever signed in" },
+    { id: "opponent", kind: "agent", column: 0, label: "opponent-stockfish", sublabel: "acts as itself" },
+    { id: "gateway", kind: "gateway", column: 1, label: "chess", sublabel: "1 tool · 4 pools" },
+    { id: "pool-coach", kind: "pool", column: 2, label: "pool/coach", sublabel: "coach only", reachableBy: ["coach"] },
+    { id: "engine", kind: "tool", column: 2, label: "chess_engine", sublabel: "both agents", reachableBy: ["coach", "opponent"] },
+    { id: "pool-fast", kind: "pool", column: 2, label: "pool/chess-fast", sublabel: "opponent, Beginner", reachableBy: ["opponent"] },
+    { id: "pool-balanced", kind: "pool", column: 2, label: "pool/chess-balanced", sublabel: "opponent, Club", reachableBy: ["opponent"] },
+    { id: "pool-strong", kind: "pool", column: 2, label: "pool/chess-strong", sublabel: "opponent, Master", reachableBy: ["opponent"] },
   ]}
   edges={[
     { from: "coach", to: "gateway" },
@@ -142,455 +78,577 @@ Both agents reach that engine, and all four model pools resolve to the same `cla
     { from: "gateway", to: "pool-balanced" },
     { from: "gateway", to: "pool-strong" },
   ]}
-  caption="One gateway carries everything. Exclusive entitlements hold the coach to pool/coach and the opponent to the three play pools, and the dashed cards are the proof."
+  caption="Two agents share one gateway. Select one to see what it can reach."
 />
+
+Everyone in the demo is invented.
+
+**Also uses:** [Agents](/docs/build/agents), [rules](/docs/govern/rules), [pools](/docs/connect/pools), [gateways](/docs/build/gateways), [tools](/docs/connect/tools), [models](/docs/connect/models)
 
 ## Prerequisites
 
-For this tutorial, you will need:
-
-- The Dome CLI. Refer to [Install](/docs/install) for Homebrew and direct-download instructions.
-- A role that can manage gateway resources, agents, and rules. Refer to [Permissions](/docs/concepts/platform/permissions) concept.
+- The Dome CLI, signed in. Refer to [Install](/docs/install).
+- A role that can create workspaces, import configuration, and manage agents. Refer to [Permissions](/docs/concepts/platform/permissions).
 - Node.js 22 or later.
-- An Anthropic API key.
-- `cloudflared`, or any equivalent that gives your local dev server a public HTTPS URL, so the gateway can reach the app's engine.
+- An API key from Anthropic or OpenAI, or a Google Cloud service account key for Gemini on Vertex AI.
+- Only if you run your own servers, [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), or another way to give a local port a public HTTPS address.
 
-<Callout type="info">
-This tutorial signs player assertions with a shared HMAC secret, which keeps the whole flow inside your workspace. In production, the assertion is a JWT your identity provider issues and Dome verifies over OIDC, so no application holds a signing secret.
-</Callout>
+## Set up the demo
 
-## Create a workspace
-
-Create a standard [workspace](/docs/concepts/platform/scopes) for this tutorial rather than reusing one you already work in. This tutorial registers two agents and creates shared gateway resources. Delete the workspace only when you no longer need those resources.
+Create a [workspace](/docs/concepts/platform/scopes) for this tutorial, so one command removes everything later:
 
 ```bash
-dome workspaces create --name studio-chess
+dome workspaces create --name tutorial-chess
 ```
-
-The command creates `studio-chess` and selects it as the active context. Confirm it:
-
-```bash
-dome context sync
-dome context current
-```
-
-Confirm the workspace before you continue, since everything after this point creates or changes resources:
 
 ```bash
 dome context current
 ```
 
-The workspace should read `studio-chess`.
+The output names `tutorial-chess`. Check this before you continue, because every later command changes the active workspace.
 
-## Start the app and tunnel
-
-Clone the examples repository, change into the chess demo, create its local environment file, then install the dependencies.
+### Get the code
 
 ```bash
 git clone https://github.com/dome-systems/examples.git
+```
+
+### Choose a server
+
+The chess engine and the practice sign-in page have to be somewhere Dome can reach over the internet. We host both for you, so most people can use those.
+
+You run the app on your own computer, and it connects to your own Dome workspace. Your agents, rules, and activity stay in your workspace, so what you change there affects only you.
+
+<Tabs items={["Use the hosted server (default)", "Run it yourself"]}>
+  <Tab value="Use the hosted server (default)">
+    There is nothing to start. `dome.tf` and `.env.example` already point to this server:
+
+    | What | Address |
+    | --- | --- |
+    | Chess engine (MCP server) | `https://examples.domesystems.ai/chess/mcp` |
+    | Practice sign-in | `https://examples.domesystems.ai/oidc` |
+
+    Other people use it too, so never send it anything real.
+  </Tab>
+  <Tab value="Run it yourself">
+    Choose this to change the engine or the people. It needs [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), because Dome must be able to reach your computer. You need two tunnels: one for the practice sign-in, and one for the app, which serves the engine.
+
+    ```bash
+    cd examples/demo-servers
+    ```
+
+    Open a tunnel to the sign-in server and leave it running:
+
+    ```bash
+    cloudflared tunnel --url http://localhost:4000
+    ```
+
+    It prints an address such as `https://example-words.trycloudflare.com`. In a second terminal, in the same folder, create the settings file:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Set two values in `.env`:
+
+    - `PUBLIC_URL`: the address the tunnel printed.
+    - `DEMO_MCP_TOKEN`: the output of `openssl rand -hex 32`.
+
+    Start the server and leave it running:
+
+    ```bash
+    npm start
+    ```
+
+    In a third terminal, open a tunnel to the app and leave it running. The app starts later, and the tunnel waits for it:
+
+    ```bash
+    cloudflared tunnel --url http://localhost:3000
+    ```
+
+    Open another terminal in the folder that contains `examples`, and tell the import to use your addresses:
+
+    ```bash
+    export DOME_IMPORT_VAR_oidc_issuer=$(grep '^PUBLIC_URL=' examples/demo-servers/.env | cut -d= -f2-)/oidc
+    ```
+
+    ```bash
+    export DOME_IMPORT_VAR_stockfish_mcp_url=https://YOUR-APP-TUNNEL.trycloudflare.com/mcp
+    ```
+
+    Use this terminal for the rest of the tutorial, because every import reads these values. Dome lists the engine's tools once the app is running, so after you [run the app](#run-the-app), run `dome tools catalog sync stockfish`.
+  </Tab>
+</Tabs>
+
+### Import the workspace
+
+From the folder that contains `examples`, change to the app's folder:
+
+```bash
 cd examples/demo-chess
+```
+
+Run the import for your model provider. To use a different model, edit `model` in that file first.
+
+<Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+  <Tab value="Anthropic">
+    ```bash
+    dome import dome/dome.tf ../models/anthropic.tf
+    ```
+  </Tab>
+  <Tab value="OpenAI">
+    ```bash
+    dome import dome/dome.tf ../models/openai.tf
+    ```
+  </Tab>
+  <Tab value="Gemini">
+    ```bash
+    dome import dome/dome.tf ../models/gemini.tf
+    ```
+  </Tab>
+</Tabs>
+
+<Accordions>
+  <Accordion title="See dome/dome.tf">
+    The [dome/dome.tf](https://github.com/dome-systems/examples/blob/main/demo-chess/dome/dome.tf) file defines a gateway, the chess engine, four pools, and the two agents. The coach needs a signed-in player, and the opponent does not. Each agent's rules hold it to its own pools.
+
+    ```hcl title="dome/dome.tf"
+    # Everything the chess demo needs in Dome: one engine tool, four model pools,
+    # a coach that acts for the signed-in player, and an opponent that acts as itself.
+    # Import it with one of the model files in ../models.
+    terraform {
+      required_providers {
+        dome = { source = "dome-systems/dome", version = ">= 0.1.0" }
+      }
+    }
+
+    variable "workspace_id" { type = string }
+
+    variable "stockfish_mcp_url" {
+      type        = string
+      default     = "https://examples.domesystems.ai/chess/mcp"
+      description = "The public address of this app's engine tool, ending in /mcp."
+    }
+
+    # The practice sign-in Dome hosts for these demos. To run your own, set this to its address.
+    variable "oidc_issuer" {
+      type        = string
+      default     = "https://examples.domesystems.ai/oidc"
+      description = "The same address as OIDC_ISSUER in .env.local."
+    }
+
+    resource "dome_gateway" "chess" {
+      workspace_id = var.workspace_id
+      name         = "chess"
+    }
+
+    resource "dome_mcp_connection" "stockfish" {
+      workspace_id = var.workspace_id
+      name         = "stockfish"
+      protocol     = "streamable-http"
+      url          = var.stockfish_mcp_url
+      auth_method  = "none"
+    }
+
+    resource "dome_gateway_tool_source" "stockfish" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.chess.name
+      mcp_connection = dome_mcp_connection.stockfish.name
+    }
+
+    # The pool name says what a call is for: coaching, or one of three opponents.
+    resource "dome_llm_pool" "coach" {
+      workspace_id     = var.workspace_id
+      name             = "pool/coach"
+      description      = "Coaching for the signed-in player"
+      routing_strategy = "priority_weighted"
+    }
+
+    resource "dome_llm_pool_member" "coach" {
+      workspace_id   = var.workspace_id
+      pool           = dome_llm_pool.coach.name
+      llm_connection = dome_llm_connection.demo_model.name
+      priority       = 0
+    }
+
+    resource "dome_gateway_llm_pool" "coach" {
+      workspace_id = var.workspace_id
+      gateway      = dome_gateway.chess.name
+      llm_pool     = dome_llm_pool.coach.name
+    }
+
+    resource "dome_llm_pool" "fast" {
+      workspace_id     = var.workspace_id
+      name             = "pool/chess-fast"
+      description      = "Beginner opponent"
+      routing_strategy = "priority_weighted"
+    }
+
+    resource "dome_llm_pool_member" "fast" {
+      workspace_id   = var.workspace_id
+      pool           = dome_llm_pool.fast.name
+      llm_connection = dome_llm_connection.demo_model.name
+      priority       = 0
+    }
+
+    resource "dome_gateway_llm_pool" "fast" {
+      workspace_id = var.workspace_id
+      gateway      = dome_gateway.chess.name
+      llm_pool     = dome_llm_pool.fast.name
+    }
+
+    resource "dome_llm_pool" "balanced" {
+      workspace_id     = var.workspace_id
+      name             = "pool/chess-balanced"
+      description      = "Club opponent"
+      routing_strategy = "priority_weighted"
+    }
+
+    resource "dome_llm_pool_member" "balanced" {
+      workspace_id   = var.workspace_id
+      pool           = dome_llm_pool.balanced.name
+      llm_connection = dome_llm_connection.demo_model.name
+      priority       = 0
+    }
+
+    resource "dome_gateway_llm_pool" "balanced" {
+      workspace_id = var.workspace_id
+      gateway      = dome_gateway.chess.name
+      llm_pool     = dome_llm_pool.balanced.name
+    }
+
+    resource "dome_llm_pool" "strong" {
+      workspace_id     = var.workspace_id
+      name             = "pool/chess-strong"
+      description      = "Master opponent"
+      routing_strategy = "priority_weighted"
+    }
+
+    resource "dome_llm_pool_member" "strong" {
+      workspace_id   = var.workspace_id
+      pool           = dome_llm_pool.strong.name
+      llm_connection = dome_llm_connection.demo_model.name
+      priority       = 0
+    }
+
+    resource "dome_gateway_llm_pool" "strong" {
+      workspace_id = var.workspace_id
+      gateway      = dome_gateway.chess.name
+      llm_pool     = dome_llm_pool.strong.name
+    }
+
+    # "required" refuses any coaching call that does not carry a signed-in player's token.
+    resource "dome_agent" "chess_coach" {
+      workspace_id     = var.workspace_id
+      name             = "chess-coach"
+      allowed_gateways = [dome_gateway.chess.name]
+      metadata = {
+        demo              = "chess"
+        role              = "coach"
+        "prompt.beginner" = "Use plain language. Explain why before naming a move."
+        "prompt.club"     = "Terse and tactical. Give one concrete variation in algebraic notation."
+        "prompt.default"  = "Give concise advice grounded in the engine result."
+      }
+      act_as = {
+        method                 = "oidc"
+        required               = true
+        oidc_discovery_url     = var.oidc_issuer
+        oidc_expected_audience = "chess"
+      }
+    }
+
+    resource "dome_agent" "opponent" {
+      workspace_id     = var.workspace_id
+      name             = "opponent-stockfish"
+      allowed_gateways = [dome_gateway.chess.name]
+      metadata         = { demo = "chess", role = "opponent" }
+    }
+
+    resource "dome_agent_rules_bundle" "chess_coach" {
+      workspace_id = var.workspace_id
+      agent        = dome_agent.chess_coach.name
+      files = {
+        "coach.cedar" = <<-EOT
+          @id("coach.players_only")
+          forbid(principal is Dome::Agent, action, resource)
+          unless { principal has act_as && principal.act_as.groups.contains("players") };
+
+          @id("coach.engine_only")
+          forbid(principal is Dome::Agent, action == Dome::Action::"mcp:call", resource is Dome::MCPTool)
+          unless { resource.name == "stockfish/chess_engine" };
+
+          @id("coach.coaching_pool_only")
+          forbid(principal is Dome::Agent, action == Dome::Action::"llm:invoke", resource is Dome::LLMModel)
+          unless { resource has pool && resource.pool == "pool/coach" };
+        EOT
+      }
+    }
+
+    resource "dome_agent_rules_bundle" "opponent" {
+      workspace_id = var.workspace_id
+      agent        = dome_agent.opponent.name
+      files = {
+        "opponent.cedar" = <<-EOT
+          @id("opponent.engine_only")
+          forbid(principal is Dome::Agent, action == Dome::Action::"mcp:call", resource is Dome::MCPTool)
+          unless { resource.name == "stockfish/chess_engine" };
+
+          @id("opponent.opponent_pools_only")
+          forbid(principal is Dome::Agent, action == Dome::Action::"llm:invoke", resource is Dome::LLMModel)
+          unless {
+              resource has pool &&
+              ["pool/chess-fast", "pool/chess-balanced", "pool/chess-strong"].contains(resource.pool)
+          };
+        EOT
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="See the model provider file">
+    <Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+      <Tab value="Anthropic">
+        The [models/anthropic.tf](https://github.com/dome-systems/examples/blob/main/models/anthropic.tf) file defines one model connection for Anthropic, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/anthropic.tf"
+        # The model for a demo, on Anthropic. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "anthropic_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "anthropic"
+          provider_config     = jsonencode({ model = "claude-sonnet-5-6" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "x-api-key"
+          secret_values       = { "x-api-key" = var.anthropic_api_key }
+        }
+        ```
+      </Tab>
+      <Tab value="OpenAI">
+        The [models/openai.tf](https://github.com/dome-systems/examples/blob/main/models/openai.tf) file defines one model connection for OpenAI, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/openai.tf"
+        # The model for a demo, on OpenAI. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "openai_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "openai"
+          provider_config     = jsonencode({ model = "gpt-6.1-sol" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "Authorization"
+          secret_values       = { Authorization = "Bearer ${var.openai_api_key}" }
+        }
+        ```
+      </Tab>
+      <Tab value="Gemini">
+        The [models/gemini.tf](https://github.com/dome-systems/examples/blob/main/models/gemini.tf) file defines one model connection for Gemini, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/gemini.tf"
+        # The model for a demo, on Gemini through Google Vertex AI. Dome's Google
+        # provider uses a Google Cloud service account, not an AI Studio API key.
+        # Pass this file to dome import next to the demo's own file.
+        variable "google_project_id" { type = string }
+
+        variable "google_service_account_json" {
+          type        = string
+          sensitive   = true
+          description = "The full JSON key of a service account with the Vertex AI User role."
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "google"
+          provider_config     = jsonencode({ model = "gemini-3.8-flash", project = var.google_project_id, location = "global" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "service_account_json"
+          secret_values       = { service_account_json = var.google_service_account_json }
+        }
+        ```
+      </Tab>
+    </Tabs>
+  </Accordion>
+</Accordions>
+
+Dome asks for your provider's key.
+
+### Run the app
+
+Create one key for each agent. The app never holds your model key.
+
+```bash
+dome agents create-key chess-coach --name local
+```
+
+```bash
+dome agents create-key opponent-stockfish --name local
+```
+
+Each output includes a key, shown once, and the gateway's address.
+
+```bash
 cp .env.example .env.local
+```
+
+Set these values in `.env.local`:
+
+- `DOME_COACH_TOKEN`: the key for `chess-coach`.
+- `DOME_OPPONENT_TOKEN`: the key for `opponent-stockfish`.
+- `DOME_GATEWAY_URL`: the gateway address, without `/mcp` or `/v1` at the end.
+- `OIDC_ISSUER`: leave it as it is for the hosted server. For your own, use the sign-in tunnel's address followed by `/oidc`.
+
+```bash
 npm install
 ```
 
-Start the app. It serves the board, and it also serves the Stockfish engine as an MCP tool at `/mcp`.
-
 ```bash
 npm run dev
 ```
 
-The coach answers with a placeholder until you give the app its gateway in [Wire the application](#wire-the-application).
+Open [http://localhost:3000](http://localhost:3000).
 
-The engine needs a public address, because the gateway is the one calling it. When an agent uses the engine, the gateway makes a request out from Dome's servers to whatever URL you registered, so `http://127.0.0.1:3000` would point it at its own machine rather than your laptop. A tunnel gives your dev server a public HTTPS address and forwards what arrives there to your machine. In a second terminal, start one:
-
-```bash
-cloudflared tunnel --url http://127.0.0.1:3000
-```
-
-Copy the `https://….trycloudflare.com` address it prints, since you need it in [Set environment variables](#set-environment-variables). Leave both the app and the tunnel running for the rest of the tutorial. Any tunnel works, and a deployed app needs none of this because it already has a public URL.
-
-## Set environment variables
-
-Create `.env` in the project root.
-
-- `ANTHROPIC_API_KEY` — the workspace has no model. You pass this once to `dome models add`. After that, Dome holds the secret and neither agent ever sees it.
-- `STOCKFISH_MCP_URL` — the tunnel address from the previous step, with `/mcp` on the end. This is how the gateway reaches the engine.
-- `ACTAS_SECRET` — the signing secret for player assertions. You generate this one rather than obtain it.
-
-```bash title=".env"
-ANTHROPIC_API_KEY=sk-ant-your-key
-STOCKFISH_MCP_URL=https://your-tunnel.trycloudflare.com/mcp
-```
-
-The app signs player assertions with the same secret the gateway verifies them against, so a mismatch fails every coach call. Generate it once and write it to both files that read it:
-
-```bash
-ACTAS=$(openssl rand -hex 32)
-echo "ACTAS_SECRET=$ACTAS" >> .env
-echo "DOME_ACTAS_SECRET=$ACTAS" >> .env.local
-```
-
-Every `.env` file is gitignored. Source `.env` in the shell that runs the Dome commands below, so `$ANTHROPIC_API_KEY`, `$STOCKFISH_MCP_URL`, and `$ACTAS_SECRET` are set.
-
-```bash
-set -a && source .env && set +a
-```
-
-## Register in Dome
-
-Everything the two agents reach has to exist in the workspace first: the engine they call, the model behind their answers, the pools that separate coaching from play, and the provider that verifies who a coaching call is for. Once you register these resources, Dome holds the secrets and neither agent ever sees them.
-
-### Register tool connection
-
-The app publishes Stockfish at `/mcp`, and the gateway calls it there. Register that address as a tool connection on the [Default gateway](/docs/build/gateways).
-
-```bash
-dome tools add \
-  --name stockfish \
-  --url "$STOCKFISH_MCP_URL" \
-  --protocol streamable-http \
-  --auth-method none \
-  --gateway Default
-```
-
-Verify that the gateway published the connection's catalog. You should see `chess_engine` in the list.
-
-```bash
-dome tools catalog list stockfish
-```
-
-### Register model
-
-Both features answer with the same model, so register one connection and attach it to the same gateway. The API key stays in Dome from here on.
-
-```bash
-dome models add claude-sonnet \
-  --provider anthropic \
-  --model claude-sonnet-5-6 \
-  --api-key "$ANTHROPIC_API_KEY" \
-  --gateway Default
-```
-
-Verify that the model is registered. You should see `claude-sonnet` in the list.
-
-```bash
-dome models list
-```
-
-### Create model pools
-
-Create four pools, all resolving to that one `claude-sonnet`: one for coaching and three for the opponent's skill levels. Nothing in the model itself separates coaching from play — the pool each agent may use is the separation, which is why each agent is entitled to pools rather than to the model directly.
-
-```bash
-for pool in pool/coach pool/chess-fast pool/chess-balanced pool/chess-strong; do
-  dome models pool create "$pool" --gateway Default
-  dome models pool member add "$pool" claude-sonnet
-done
-```
-
-Verify that all four pools are registered.
-
-```bash
-dome models pool list
-```
-
-### Create verification provider
-
-The coach acts for a signed-in player, and the gateway will only believe that claim if it can check the signature. Create the HMAC provider that holds the secret the app signs with.
-
-```bash
-dome verification-providers create \
-  --name demo-chess-hmac \
-  --method hmac \
-  --hmac-secret "$ACTAS_SECRET"
-```
-
-Copy the provider ID from that output, then select it as the workspace default so act-as traffic is verified against it.
-
-```bash
-dome workspaces actas update \
-  --allowed-methods hmac \
-  --default-provider PROVIDER_ID
-```
-
-### Register coach agent
-
-Register the coach with the engine, the coaching pool, and act-as required. `--tool` and `--pool` name what it may reach, `--gateway` admits it at Default, and `--actas-required` makes the gateway refuse the call outright when the player assertion is missing or unsigned — so a signing bug cannot quietly downgrade the coach into coaching on its own authority.
-
-```bash
-dome agents register \
-  --name chess-coach \
-  --if-not-exists \
-  --gateway Default \
-  --tool stockfish/chess_engine \
-  --pool pool/coach \
-  --actas-required \
-  --actas-method hmac \
-  --actas-provider PROVIDER_ID \
-  --actas-allowed-group players
-```
-
-### Register opponent agent
-
-Register the opponent with the same engine and the three play pools. It takes no act-as flags, because playing its own move is not something it does for a player.
-
-```bash
-dome agents register \
-  --name opponent-stockfish \
-  --if-not-exists \
-  --gateway Default \
-  --tool stockfish/chess_engine \
-  --pool pool/chess-fast \
-  --pool pool/chess-balanced \
-  --pool pool/chess-strong
-```
-
-Verify that both agents are registered. You should see `chess-coach` and `opponent-stockfish` in the list.
-
-```bash
-dome agents list
-```
-
-## Deploy access rules
-
-The example ships a Cedar file per agent, each one holding its agent to the engine and to its own pools. Deploy them scoped to the agent they belong to, so a coaching call to an opponent pool is refused by policy rather than trusted to the app's routing.
-
-```bash
-dome rules apply policies/chess-coach.cedar \
-  --agent chess-coach \
-  --name chess-coach
-dome rules apply policies/opponent-stockfish.cedar \
-  --agent opponent-stockfish \
-  --name opponent-stockfish
-```
-
-Verify that each bundle landed on its agent.
-
-```bash
-dome agents get-policies chess-coach
-dome agents get-policies opponent-stockfish
-```
-
-<Callout type="info">
-A new tunnel URL will not take effect on its own. Update the `stockfish` connection with `dome tools update stockfish --url "$STOCKFISH_MCP_URL"`, or use a stable URL.
-</Callout>
-
-## Create an agent key
-
-Two identities need two credentials: the app presents the coach's on coaching calls and the opponent's on moves, which is what keeps them distinct in policy and in audit. Mint one key per agent. Each token is shown once.
-
-```bash
-dome agents create-key chess-coach --name local-app
-dome agents create-key opponent-stockfish --name local-app
-```
-
-`create-key` also prints the gateway URL the app will call. You can look it up again with:
-
-```bash
-dome gateways get Default
-```
-
-## Wire the application
-
-Write the gateway URL, both tokens, and the pool names into the gitignored `.env.local`. The pool names are the ones you created above, so append them as they are:
-
-```bash
-cat >> .env.local <<'EOF'
-DOME_COACH_POOL=pool/coach
-DOME_OPPONENT_POOL_BEGINNER=pool/chess-fast
-DOME_OPPONENT_POOL_CLUB=pool/chess-balanced
-DOME_OPPONENT_POOL_MASTER=pool/chess-strong
-EOF
-```
-
-Add the gateway URL and both tokens to the same file, taking the host and ID from `create-key` or `dome gateways get`. Do not paste the tokens into chat or commit them.
-
-```bash title=".env.local"
-DOME_GATEWAY_URL=https://GATEWAY_HOST/gateways/DEFAULT_GATEWAY_ID
-DOME_COACH_TOKEN=dome_...
-DOME_OPPONENT_TOKEN=dome_...
-```
-
-The act-as secret is already in this file from the previous step, and `.env.example` supplies the rest of what the app needs.
-
-Restart the dev server so the app picks up the new values:
-
-```bash
-npm run dev
-```
-
-The browser receives none of them. Only the app's server routes call Dome.
-
-## Verify agents
-
-The coach should coach and the opponent should play, and neither should be able to do the other's job. Simulation runs the same evaluator as the gateway with no side effects, so you can confirm that without making either call.
-
-Start with the coach's own pool, which should be allowed. The coach only works for a signed-in player, so the command names one. Without `--actas-sub`, Dome denies the call.
-
-```bash
-dome rules simulate --agent chess-coach --action llm:invoke \
-  --resource pool/coach --resource-type llm_pool \
-  --actas-sub alex --actas-groups players,club
-```
-
-Expect `ALLOW`. Now ask for a pool that belongs to the opponent.
-
-```bash
-dome rules simulate --agent chess-coach --action llm:invoke \
-  --resource pool/chess-strong --resource-type llm_pool \
-  --actas-sub alex --actas-groups players,club
-```
-
-Expect `DENY`. Run the inverse pair against the opponent, which should reach a play pool and be refused the coach's.
-
-```bash
-dome rules simulate --agent opponent-stockfish --action llm:invoke \
-  --resource pool/chess-fast --resource-type llm_pool
-dome rules simulate --agent opponent-stockfish --action llm:invoke \
-  --resource pool/coach --resource-type llm_pool
-```
-
-Each agent asserts the boundary from its own side, so loosening one set of rules does not loosen the other.
-
-Now exercise the app at [http://localhost:3000](http://localhost:3000):
-
-| In the app | Who acts | What to notice |
-|---|---|---|
-| Sign in as `alex` / `alex` and ask the coach | `chess-coach` acting as Alex | Terse, tactical advice. The voice comes from `prompt.club` in `config/coach-metadata.json`, because Alex is in the `club` group. |
-| Sign in as `sam` / `sam` and ask the coach | `chess-coach` acting as Sam | Plain language, same agent and same pool. Only the person changed. |
-| Play a move at any skill | `opponent-stockfish`, no act-as | The move is the agent's own action, so no player is named on it. |
-
-Finally, confirm the record separates them:
-
-```bash
-dome audit query --limit 30
-```
-
-Coach events carry `chess-coach` with an act-as subject. Opponent events carry `opponent-stockfish` with none. That difference is what lets you attribute a coaching call to a person and hold the opponent to its own limits, without the application deciding either.
-
-## How delegation works
-
-Acting for a person takes one extra header, and acting as itself takes none. The browser never calls Dome and never sees the signing secret, because both agent tokens and the signing secret are bearer credentials: anything holding them can act as that agent, or claim to be any person.
-
-1. **The player asks the coach a question.** The request goes to your server, never to the gateway.
-2. **Your backend decides who the person is.** Dome has no copy of your user directory, so your session is the authority. You reduce the signed-in user to a subject, an email, and a set of groups, then sign that.
-3. **Your backend calls the gateway with two credentials.** The agent token in `Authorization` says which workload is calling. `X-Dome-Act-As` says who it is calling for.
-4. **Dome authorizes both together.** Cedar evaluates agent and person as one principal, so the tool list, the decision, the quota, and the audit event all follow the person rather than the service account.
-
-A standing call omits that header. Same client, same gateway, one principal instead of two.
-
-### In the application
-
-`src/lib/dome-client.ts` builds every request's headers in one place, and signs the assertion when an identity is present. Model calls and tool calls carry it identically, which is why one `actAs` argument governs both.
-
-```ts title="src/lib/dome-client.ts"
-function authHeaders(
-  token: string,
-  actAs?: ActAsIdentity | null,
-): Record<string, string> {
-  const headers: Record<string, string> = {
-    Authorization: `Bearer ${token}`,
-    "Content-Type": "application/json",
-  };
-  if (actAs) {
-    const secret = setting("DOME_ACTAS_SECRET")?.trim();
-    if (!secret) {
-      throw new Error("DOME_ACTAS_SECRET required for act-as calls");
-    }
-    headers["X-Dome-Act-As"] = signHMACActAs(secret, actAs);
-  }
-  return headers;
-}
-```
-
-The coach route refuses to run without a session, then passes the player's identity into the model call with the coach's token.
-
-```ts title="src/app/api/coach/route.ts"
-const user = await getCurrentUser();
-if (!user) {
-  return NextResponse.json({ error: "Not signed in" }, { status: 401 });
-}
-
-const actAs = identityFromUser(toPublicUser(user));
-// ...
-const chat = await domeChat({
-  token: coachToken(),
-  model: coachPool(),
-  actAs,
-  // ...
-});
-```
-
-The opponent route is the same call with two things changed: the other token, and no identity.
-
-```ts title="src/app/api/opponent/move/route.ts"
-const chat = await domeChat({
-  token: opponentToken(),
-  model: pool,
-  // standing — no actAs
-  // ...
-});
-```
-
-The app also finds the engine through `tools/list` rather than hard-coding its name, so what it can see follows whoever is on the call.
-
-<Callout type="info">
-Because the person is on the request, a spend cap can be set per player. When one trips, the gateway answers 429 and names the subject that tripped it, which is why the coach route reports the gateway's answer instead of keeping its own counter.
-</Callout>
+![The Chess Coach sign-in page, with Alex and Sam to choose from](/images/tutorials/examples/interactive-agent/start.webp)
 
 <Accordions>
-<Accordion title="Troubleshooting">
-  These are remediation steps if you get stuck:
-
-  - The engine tool never appears, or `tools/list` comes back empty.
-
-    The gateway can only publish a tool it can reach. Confirm both the dev server and the tunnel are still running, then inspect what the gateway observed:
-
-    ```bash
-    dome tools catalog list stockfish
-    ```
-
-    An empty catalog usually means the tunnel URL changed. Update the connection:
-
-    ```bash
-    dome tools update stockfish --url "$STOCKFISH_MCP_URL"
-    ```
-
-  - Every coach call fails act-as verification.
-
-    The app is signing with a different secret than the gateway verifies with. Confirm `ACTAS_SECRET` in `.env` and `DOME_ACTAS_SECRET` in `.env.local` are the same value, then restart the dev server so Next.js reloads it.
-
-  - A pool call is denied that you expected to be allowed.
-
-    Check the decision before changing any rules. Simulation runs the same evaluator as the gateway with no side effects:
-
-    ```bash
-    dome rules simulate --agent chess-coach --action llm:invoke \
-      --resource pool/coach --resource-type llm_pool \
-      --actas-sub alex --actas-groups players,club
-    ```
-</Accordion>
+  <Accordion title="Troubleshooting">
+    - **The import cannot reach the chess engine.** Open [the hosted server's status](https://examples.domesystems.ai/api/health). If you run your own, check that the app and its tunnel are both running, then run `dome tools catalog sync stockfish`.
+    - **A tunnel address changed.** Update `PUBLIC_URL` and `OIDC_ISSUER`, restart the server and the app, repeat the `export` commands, and run the same import.
+    - **The coach is refused after you sign in.** Check that `OIDC_ISSUER` ends in `/oidc`, with nothing after it, and matches the address you gave the import.
+    - **The app shows a 401.** Check both keys. A key made moments ago can take a minute or two to work.
+    - **The model reports an error.** Your provider's key may be wrong. Run the import again and enter it once more.
+  </Accordion>
 </Accordions>
+
+## See how it works
+
+Every request to Dome carries the agent's key. When the agent acts for a person, it also carries that person's sign-in token:
+
+```ts title="From src/lib/dome-client.ts"
+function authHeaders(token: string, person?: string): Record<string, string> {
+  return {
+    Authorization: `Bearer ${token}`,
+    "Content-Type": "application/json",
+    ...(person && { "X-Dome-Act-As": person }),
+  };
+}
+```
+
+The coach sends the player's token. The opponent leaves it out.
+
+The coach's agent says where that token must come from:
+
+```hcl title="From dome/dome.tf"
+act_as = {
+  method                 = "oidc"
+  required               = true
+  oidc_discovery_url     = var.oidc_issuer
+  oidc_expected_audience = "chess"
+}
+```
+
+OpenID Connect (OIDC) is the standard most sign-in providers use. Dome fetches the provider's public keys and checks the token itself, so your app shares no secret with Dome and can't make up a player. With `required`, Dome refuses any coach request that has no player.
+
+Rules can then read the token. This one lets the coach work only for people in the `players` group:
+
+```cedar title="From dome/dome.tf"
+@id("coach.players_only")
+forbid(principal is Dome::Agent, action, resource)
+unless { principal has act_as && principal.act_as.groups.contains("players") };
+```
+
+## Ask as two people
+
+Sign in as **Alex** and select **What should I play here?**. The coach names a move and gives a line to follow. Select **See how** under the reply. Both calls were made by `chess-coach`, acting for Alex.
+
+![Alex asks what to play. The See how panel shows chess-coach acting for Alex](/images/tutorials/examples/interactive-agent/alex.webp)
+
+Switch to **Sam** at the top of the page and ask the same question. The answer explains the idea in plain words. The app, the agent, and the key are the same. Only the signed-in person changed.
+
+![Sam asks the same question and gets an answer in plain words](/images/tutorials/examples/interactive-agent/sam.webp)
+
+Alex is in the `club` group and Sam is not. The app reads the groups in the token to choose the coach's tone and how far ahead the engine looks. Dome reads the same token to decide what the coach may do.
+
+## Play the opponent
+
+Move a white piece. When Black replies, select **See how** under the board. The calls were made by `opponent-stockfish`, acting for nobody, because the move is its own.
+
+![Black has replied. The See how panel shows opponent-stockfish acting for nobody](/images/tutorials/examples/interactive-agent/opponent.webp)
+
+Set the opponent to **Master** and move again. The model call now goes to `pool/chess-strong`. The app only names a pool, so you can put a stronger model behind it in Dome without changing the app. In this demo, all four pools use the same model.
+
+Each agent can use only its own pools. You can check that without playing. The first command prints `ALLOW`, and the second prints `DENY`:
+
+```bash
+dome rules simulate --agent chess-coach --action llm:invoke --resource pool/coach --resource-type llm_pool --actas-sub alex --actas-groups players,club
+```
+
+```bash
+dome rules simulate --agent chess-coach --action llm:invoke --resource pool/chess-strong --resource-type llm_pool --actas-sub alex --actas-groups players,club
+```
+
+The opponent can't use the coach's pool either. This prints `DENY`:
+
+```bash
+dome rules simulate --agent opponent-stockfish --action llm:invoke --resource pool/coach --resource-type llm_pool
+```
+
+## Check the evidence
+
+**See how** shows what the app received. The [audit log](/docs/operate/audit) shows what Dome recorded.
+
+Ask for everything the coach did for Alex:
+
+```bash
+dome audit query --act-as-sub alex --types tool.call,model.call --since 30m --compact
+```
+
+Only the coach's calls appear. The opponent's moves in the same game are not there, because it was not acting for Alex.
+
+Dome also keeps a list of the people it has seen:
+
+```bash
+dome callers list
+```
+
+Alex and Sam are both in it. You did not add them. Dome learned of each one from the first token it checked.
+
+## Use this in your own app
+
+Point `oidc_discovery_url` at your own sign-in provider, and set `oidc_expected_audience` to your app's client ID there. Then send the signed-in person's ID token in `X-Dome-Act-As`, from your server and never from the browser.
+
+Decide for each agent whether it acts for a person. If it does, set `required`, so a mistake in your code is refused instead of running as the agent alone.
 
 ## Clean up
 
-Stop the dev server and the tunnel. Deleting the workspace removes both agents, their rules, the model pools, and the tool connection together:
+Stop the app, and the server and any tunnels if you ran them. Deleting the workspace is permanent and removes everything in it, including the stored keys:
 
 ```bash
-dome workspaces delete studio-chess
+dome workspaces delete tutorial-chess
 ```
-
-Rotate the act-as secret anywhere you copied it. It signs identity assertions, so treat it like the credential it is.
 
 ## Next steps
 
-You learned how to declare two agents for one application, give one of them delegated authority over a signed-in person's identity, and separate their model access with pools rather than application logic. Continue with:
+You ran one agent that acts for each signed-in person beside one that acts as itself, and saw Dome tell them apart. Continue with:
 
-- [Govern per end user](/tutorials/get-started/govern-per-end-user) to authorize from the person in more depth
-- [Build background jobs](/tutorials/examples/noninteractive-agent) for the same workflow without a person in the loop
+- [Keep data personal with rules](/tutorials/examples/act-for-each-person) to let each person open only their own records
+- [Set budgets with quotas](/tutorials/examples/set-a-budget-per-person) to give each person a daily limit
+- [Build background jobs](/tutorials/examples/noninteractive-agent) for an agent with no person in the loop
 
 Refer to the following docs for the features you used:
 
-- [Agents](/docs/cli/build/agents) to register identities, require act-as, and mint keys
-- [Identity patterns](/docs/concepts/identity-patterns) to choose between standing and delegated identity
-- [Set Usage Limits](/docs/govern/quotas) to cap spend per agent or per person
+- [Callers](/docs/connect/callers) to verify the people your agents act for
+- [Identity patterns](/docs/concepts/identity-patterns) to choose whether an agent acts for a person or as itself
+- [Pools](/docs/connect/pools) to change models without changing the app

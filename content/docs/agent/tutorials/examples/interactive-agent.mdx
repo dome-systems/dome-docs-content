@@ -1,0 +1,74 @@
+---
+hidden: true
+title: Build interactive apps with callers — agent instructions
+sidebarTitle: Build interactive apps with callers
+description: "Machine-readable instructions for an AI agent running the Build interactive apps with callers tutorial"
+---
+
+These are the instructions an AI agent follows to run the [Build interactive apps with callers](/tutorials/examples/interactive-agent) tutorial on your behalf. Read the tutorial instead if you are running the steps yourself.
+
+## Goal
+
+Run a coach that acts for each signed-in player, beside an opponent that acts as itself. The user sees both in the app, and finds the difference in Dome.
+
+## Rules
+
+Follow these even if the rest of this page is unreachable.
+
+- **Confirm before you start.** Present the plan and wait for the user to say proceed.
+- **Narrate as you go.** Before each step, say in one or two sentences what you will do and why.
+- **Sandbox only.** Run `dome context current` before every change. If the workspace is not `tutorial-chess`, stop and ask.
+- **Never print secrets.** Keys and tokens go in git-ignored files, or the user types them when `dome import` prompts.
+- **Expect re-runs.** `dome import` finds existing resources by name and never deletes. Run it again instead of removing things.
+- **One `dome` command at a time.** Parallel commands can fail to sign in.
+- **Never loosen a control to make a call pass.** The refusals are the point.
+- **Show your evidence.** Do not report a step as done without its command output.
+
+## Set up the demo
+
+1. Ask which provider to use: `anthropic`, `openai`, or `gemini`.
+2. Run `dome workspaces create --name tutorial-chess`, then `dome context current`.
+3. Clone `https://github.com/dome-systems/examples.git`.
+4. Ask whether to use the servers Dome hosts (the default, with nothing to start) or run them. First check `https://examples.domesystems.ai/api/health`. If it does not return `"ok":true`, run your own. To use the hosted servers, skip steps 5 and 6.
+5. To run them yourself: in `examples/demo-servers`, start `cloudflared tunnel --url http://localhost:4000` in the background and read the address it prints. Copy `.env.example` to `.env`. Set `PUBLIC_URL` to that address and `DEMO_MCP_TOKEN` to `openssl rand -hex 32`, without printing the token. Run `npm start` in the background, and check that `PUBLIC_URL` followed by `/health` returns `"ok":true`.
+6. Start `cloudflared tunnel --url http://localhost:3000` in the background for the app. Before the import, have the user set `DOME_IMPORT_VAR_oidc_issuer` to `PUBLIC_URL` followed by `/oidc`, and `DOME_IMPORT_VAR_stockfish_mcp_url` to this second address followed by `/mcp`, in the terminal they import from.
+7. In `examples/demo-chess`, ask the user to run `dome import dome/dome.tf ../models/<provider>.tf` in their own terminal, because it prompts for keys.
+8. Create a key with `dome agents create-key <agent> --name local --json`, one at a time. Copy `.env.example` to `.env.local`. Write each `data.token` straight to its variable, without printing the response: `chess-coach` to `DOME_COACH_TOKEN`, and `opponent-stockfish` to `DOME_OPPONENT_TOKEN`. Write `data.gateway_endpoints.gateway_url` to `DOME_GATEWAY_URL`. Keep `OIDC_ISSUER` as it is for the hosted server. For your own, set it to `PUBLIC_URL` followed by `/oidc`. Keep the other defaults.
+9. Run `npm install`, then `npm run dev`. Have the user open `http://localhost:3000`. If they run their own servers, run `dome tools catalog sync stockfish` now.
+
+## Ask as two people
+
+1. Have the user, as Alex, select `What should I play here?`, then **See how**. Expect `chess-coach`, acting for Alex.
+2. Have them switch to Sam and ask again. Expect plainer words, and `chess-coach` acting for Sam.
+
+## Play the opponent
+
+1. Have the user move a white piece, then select **See how** under the board. Expect `opponent-stockfish`, acting for nobody.
+2. Have them set the opponent to Master and move again. Expect `pool/chess-strong`.
+3. Run the simulations. Expect `ALLOW`, then `DENY`, then `DENY`:
+
+```bash
+dome rules simulate --agent chess-coach --action llm:invoke --resource pool/coach --resource-type llm_pool --actas-sub alex --actas-groups players,club
+dome rules simulate --agent chess-coach --action llm:invoke --resource pool/chess-strong --resource-type llm_pool --actas-sub alex --actas-groups players,club
+dome rules simulate --agent opponent-stockfish --action llm:invoke --resource pool/coach --resource-type llm_pool
+```
+
+## Check the evidence
+
+```bash
+dome audit query --act-as-sub alex --types tool.call,model.call --since 30m --compact
+dome callers list
+```
+
+The first shows only the coach's calls for Alex, and none of the opponent's. The second lists Alex and Sam.
+
+## If something fails
+
+- `inconsistent result after apply`: the change was saved. Run the same import again.
+- HTTP 401 from the gateway: the key is new. Wait up to two minutes and try again.
+- Every signed-in call is refused: `OIDC_ISSUER` must end in `/oidc`, with nothing after it, and match the imported address.
+- Your own server's tunnel address changed: update the settings files, restart the server and the app, and import again.
+
+## Clean up
+
+Ask first, because this is permanent: `dome workspaces delete tutorial-chess`. Then stop the processes you started.
