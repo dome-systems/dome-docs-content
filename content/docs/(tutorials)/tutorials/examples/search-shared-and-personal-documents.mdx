@@ -1,0 +1,491 @@
+---
+title: Search personal files with callers
+sidebarTitle: Search personal files
+description: "Answer from documents everyone shares and files only one person may see, in the same chat."
+---
+
+Most people ask one assistant about everything: the handbook that everyone shares, and the files that are only theirs. An assistant that can search both can usually search everyone's. If the model decides whose file to open, then a name in a chat message is all it takes to see somebody else's.
+
+Dome knows who is asking. The signed-in person is the **caller**, and Dome passes their verified sign-in to your document server with each search. The server opens that person's file. The model is never asked for a name, so it can't give the wrong one.
+
+<Prompt
+  description="Hand this to an AI agent. It sets up the demo and walks you through it."
+  icon="sparkles"
+  actions={["copy", "cursor"]}
+>
+Set up the bakery helper demo from `dome-systems/examples` in a new Dome workspace.
+
+First, show me your plan and ask which model provider I want: Anthropic, OpenAI, or Gemini. Wait for my answer.
+
+Follow the commands at https://developer.domesystems.ai/agent/tutorials/examples/search-shared-and-personal-documents.md exactly.
+
+Non-negotiable rules:
+
+- Narrate as you go. Before each step, tell me in one or two sentences what you are about to do and why it matters.
+- Sandbox only. Run `dome context current` and confirm the workspace is `tutorial-bakery-helper`. If it is not, stop and ask me.
+- Never print keys or tokens in chat. Write them to git-ignored files, or let me type them when `dome import` asks.
+- Expect re-runs. `dome import` finds what exists, so run it again rather than deleting things.
+- Do not refuse or hide anything in the app, the tool server, or the prompt. Dome does that.
+- Never report a step as done without showing the command output.
+</Prompt>
+
+In this tutorial, you will run a bakery's helper that answers from a shared handbook and from each person's own file. By the end, two people ask the same question and get different answers, and neither can reach the other's file. You will also hide a safe code that was left in the handbook.
+
+**Main Dome feature:** [Callers](/docs/connect/callers)
+
+To do this, you will:
+
+<Steps>
+  <Step title="Set up the demo">
+    Choose a tool server, import the workspace, and run the app.
+  </Step>
+  <Step title="See how it works">
+    Read the few lines that make the decision.
+  </Step>
+  <Step title="Compare what each person finds">
+    Ask as Inez and as Bo, then ask for something neither should see.
+  </Step>
+  <Step title="Check the evidence">
+    Find each decision in Dome.
+  </Step>
+</Steps>
+
+## Tutorial scenario
+
+[Crumb & Co.](https://github.com/dome-systems/examples/tree/main/demo-bakery-helper) is a small bakery. The handbook says how time off works. Each person’s own file says how much they have left. One page of the handbook also carries the code for the safe, which was never meant for a chat.
+
+<Topology
+  columns={["Agent", "Goes through", "What it exposes"]}
+  nodes={[
+    { id: "agent", kind: "agent", column: 0, label: "bakery-helper", sublabel: "acts for whoever signed in" },
+    { id: "gateway", kind: "gateway", column: 1, label: "bakery-helper", sublabel: "1 document server · 1 model" },
+    { id: "book", kind: "tool", column: 2, label: "search_handbook", sublabel: "everyone, minus one field", reachableBy: ["agent"] },
+    { id: "mine", kind: "tool", column: 2, label: "search_my_files", sublabel: "only your own", reachableBy: ["agent"] },
+    { id: "model", kind: "model", column: 2, label: "demo-model", sublabel: "your provider", reachableBy: ["agent"] },
+  ]}
+  edges={[
+    { from: "agent", to: "gateway" },
+    { from: "gateway", to: "book" },
+    { from: "gateway", to: "mine" },
+    { from: "gateway", to: "model" },
+  ]}
+  caption="Two searches on one server. Only one of them depends on who is asking."
+/>
+
+Everyone and everything in the demo is invented.
+
+**Also uses:** [Filters](/docs/govern/guards), [agents](/docs/build/agents), [gateways](/docs/build/gateways), [tools](/docs/connect/tools), [models](/docs/connect/models)
+
+## Prerequisites
+
+- The Dome CLI, signed in. Refer to [Install](/docs/install).
+- A role that can create workspaces, import configuration, and manage agents. Refer to [Permissions](/docs/concepts/platform/permissions).
+- Node.js 22 or later.
+- An API key from Anthropic or OpenAI, or a Google Cloud service account key for Gemini on Vertex AI.
+- Only if you run your own tool server, [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), or another way to give a local port a public HTTPS address.
+
+## Set up the demo
+
+Create a [workspace](/docs/concepts/platform/scopes) for this tutorial, so one command removes everything later:
+
+```bash
+dome workspaces create --name tutorial-bakery-helper
+```
+
+```bash
+dome context current
+```
+
+The output names `tutorial-bakery-helper`. Check this before you continue, because every later command changes the active workspace.
+
+### Get the code
+
+```bash
+git clone https://github.com/dome-systems/examples.git
+```
+
+### Choose a tool server
+
+The tools and the practice sign-in page run on a server that Dome has to reach over the internet. We host one for you, so most people can use that.
+
+You run the app on your own computer, and it connects to your own Dome workspace. Only the tools and the practice sign-in page are shared. Your agents, rules, and activity stay in your workspace, so what you change there affects only you.
+
+<Tabs items={["Use the hosted server (default)", "Run it yourself"]}>
+  <Tab value="Use the hosted server (default)">
+    You do not need to start this server or open a tunnel to it. `dome.tf` and `.env.example` already point to this server:
+
+    | What | Address |
+    | --- | --- |
+    | Tools (MCP server) | `https://examples.domesystems.ai/api/bakery-docs/mcp` |
+    | Practice sign-in | `https://examples.domesystems.ai/oidc` |
+
+    Everything on it is invented, and other people use it too, so never send it anything real.
+  </Tab>
+  <Tab value="Run it yourself">
+    Choose this to change the server's code or its data. It needs [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), because Dome must be able to reach your computer.
+
+    ```bash
+    cd examples/demo-servers
+    ```
+
+    Open a tunnel and leave it running:
+
+    ```bash
+    cloudflared tunnel --url http://localhost:4000
+    ```
+
+    It prints an address such as `https://example-words.trycloudflare.com`. In a second terminal, in the same folder, create the settings file:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Set two values in `.env`:
+
+    - `PUBLIC_URL`: the address the tunnel printed.
+    - `DEMO_MCP_TOKEN`: the output of `openssl rand -hex 32`. Only callers with this token can use the tools, so nobody can go around Dome.
+
+    Start the server and leave it running:
+
+    ```bash
+    npm start
+    ```
+
+    Open another terminal in the folder that contains `examples`, and tell the import to use your server:
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_server_url=$(grep '^PUBLIC_URL=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_mcp_token=$(grep '^DEMO_MCP_TOKEN=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    Use this terminal for the rest of the tutorial, because every import reads these values.
+  </Tab>
+</Tabs>
+
+### Import the workspace
+
+From the folder that contains `examples`, change to the app's folder:
+
+```bash
+cd examples/demo-bakery-helper
+```
+
+Run the import for your model provider. To use a different model, edit `model` in that file first.
+
+<Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+  <Tab value="Anthropic">
+    ```bash
+    dome import dome/dome.tf ../models/anthropic.tf
+    ```
+  </Tab>
+  <Tab value="OpenAI">
+    ```bash
+    dome import dome/dome.tf ../models/openai.tf
+    ```
+  </Tab>
+  <Tab value="Gemini">
+    ```bash
+    dome import dome/dome.tf ../models/gemini.tf
+    ```
+  </Tab>
+</Tabs>
+
+<Accordions>
+  <Accordion title="See dome/dome.tf">
+    The [dome/dome.tf](https://github.com/dome-systems/examples/blob/main/demo-bakery-helper/dome/dome.tf) file defines the bakery helper: a gateway, an agent that needs a signed-in person, and a connection that passes that person's sign-in to the document server. Its guard removes the staff-only part of handbook pages.
+
+    ```hcl title="dome/dome.tf"
+    # Everything Dome needs for this demo except the model, which is in ../models:
+    #   dome import dome/dome.tf ../models/anthropic.tf
+    # Import matches by name, creates what is missing, and never deletes.
+    terraform {
+      required_providers {
+        dome = { source = "dome-systems/dome", version = ">= 0.1.0" }
+      }
+    }
+
+    variable "workspace_id" { type = string }
+
+    # The tool server Dome hosts for these demos. To run your own, set this to its address.
+    variable "demo_server_url" {
+      type        = string
+      default     = "https://examples.domesystems.ai/api"
+      description = "The public address of demo-servers, for example https://example.trycloudflare.com."
+    }
+
+    # The hosted server is open, so this is not a secret. Your own server needs a real one.
+    variable "demo_mcp_token" {
+      type        = string
+      sensitive   = true
+      default     = "public"
+      description = "DEMO_MCP_TOKEN from demo-servers/.env."
+    }
+
+    resource "dome_gateway" "bakery_helper" {
+      workspace_id = var.workspace_id
+      name         = "bakery-helper"
+    }
+
+    # Two headers go to the bakery's server with every call. The first proves the call
+    # came from Dome. The second is the signed-in person's own token, which the server
+    # checks for itself.
+    resource "dome_mcp_connection" "docs" {
+      workspace_id = var.workspace_id
+      name         = "docs"
+      protocol     = "streamable-http"
+      url          = "${var.demo_server_url}/bakery-docs/mcp"
+      auth_method  = "none"
+      headers = [
+        { name = "x-demo-token", source = "secret", secret = "DEMO_TOKEN" },
+        { name = "x-person", source = "actas" },
+      ]
+      secret_values = { DEMO_TOKEN = var.demo_mcp_token }
+    }
+
+    resource "dome_gateway_tool_source" "docs" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.bakery_helper.name
+      mcp_connection = dome_mcp_connection.docs.name
+    }
+
+    # demo_model is defined in the provider file you choose from ../models.
+    resource "dome_gateway_llm_model" "demo_model" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.bakery_helper.name
+      llm_connection = dome_llm_connection.demo_model.name
+    }
+
+    # "required" refuses any call that does not carry a signed-in person's token.
+    resource "dome_agent" "bakery_helper" {
+      workspace_id     = var.workspace_id
+      name             = "bakery-helper"
+      allowed_gateways = [dome_gateway.bakery_helper.name]
+      act_as = {
+        method   = "oidc"
+        required = true
+        # Sign-in is at the root of the server, even when the tools are under /api.
+        oidc_discovery_url     = "${trimsuffix(var.demo_server_url, "/api")}/oidc"
+        oidc_expected_audience = "bakery-helper"
+      }
+    }
+
+    # The handbook's own server returns the safe code to anyone who finds that page. This
+    # guard takes the field out, on every page, before the assistant sees it.
+    resource "dome_filter" "staff_only" {
+      workspace_id = var.workspace_id
+      name         = "handbook-staff-only"
+      description  = "Leave out the staff-only part of a handbook page"
+      config = jsonencode({
+        json = {
+          components = [{
+            fieldActions = [{ matcher = { path = "found.staff_only" }, action = "FILTER_ACTION_OMIT" }]
+          }]
+        }
+      })
+    }
+
+    resource "dome_mcp_connection_filters" "docs" {
+      workspace_id   = var.workspace_id
+      mcp_connection = dome_mcp_connection.docs.name
+      direction      = "response"
+      filters        = [dome_filter.staff_only.name]
+    }
+    ```
+  </Accordion>
+  <Accordion title="See the model provider file">
+    <Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+      <Tab value="Anthropic">
+        The [models/anthropic.tf](https://github.com/dome-systems/examples/blob/main/models/anthropic.tf) file defines one model connection for Anthropic, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/anthropic.tf"
+        # The model for a demo, on Anthropic. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "anthropic_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "anthropic"
+          provider_config     = jsonencode({ model = "claude-sonnet-5-6" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "x-api-key"
+          secret_values       = { "x-api-key" = var.anthropic_api_key }
+        }
+        ```
+      </Tab>
+      <Tab value="OpenAI">
+        The [models/openai.tf](https://github.com/dome-systems/examples/blob/main/models/openai.tf) file defines one model connection for OpenAI, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/openai.tf"
+        # The model for a demo, on OpenAI. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "openai_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "openai"
+          provider_config     = jsonencode({ model = "gpt-6.1-sol" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "Authorization"
+          secret_values       = { Authorization = "Bearer ${var.openai_api_key}" }
+        }
+        ```
+      </Tab>
+      <Tab value="Gemini">
+        The [models/gemini.tf](https://github.com/dome-systems/examples/blob/main/models/gemini.tf) file defines one model connection for Gemini, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/gemini.tf"
+        # The model for a demo, on Gemini through Google Vertex AI. Dome's Google
+        # provider uses a Google Cloud service account, not an AI Studio API key.
+        # Pass this file to dome import next to the demo's own file.
+        variable "google_project_id" { type = string }
+
+        variable "google_service_account_json" {
+          type        = string
+          sensitive   = true
+          description = "The full JSON key of a service account with the Vertex AI User role."
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "google"
+          provider_config     = jsonencode({ model = "gemini-3.8-flash", project = var.google_project_id, location = "global" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "service_account_json"
+          secret_values       = { service_account_json = var.google_service_account_json }
+        }
+        ```
+      </Tab>
+    </Tabs>
+  </Accordion>
+</Accordions>
+
+Dome asks for your provider's key.
+
+### Run the app
+
+Create a key for the assistant. The app never holds your model key.
+
+```bash
+dome agents create-key bakery-helper --name local
+```
+
+The output includes the key, shown once, and the gateway's address.
+
+```bash
+cp .env.example .env.local
+```
+
+Set these values in `.env.local`:
+
+- `DOME_AGENT_TOKEN`: the key.
+- `DOME_GATEWAY_URL`: the gateway address, without `/mcp` or `/v1` at the end.
+- `OIDC_ISSUER`: leave it as it is for the hosted server. For your own, use your tunnel address followed by `/oidc`.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Sign in as **Inez** and select **How much time off do I have left?**. The answer combines the rule from the handbook with the number from her file. Select **See how** to see both searches.
+
+![Inez’s answer. The See how panel shows the handbook page and her own file](/images/tutorials/examples/search-shared-and-personal-documents/two-searches.webp)
+
+<Accordions>
+  <Accordion title="Troubleshooting">
+    - **The import cannot reach the tool server.** Open [the hosted server's status](https://examples.domesystems.ai/api/health), or your tunnel address followed by `/health`. If your own does not answer, the tunnel or server has stopped.
+    - **Your own server's tunnel address changed.** Update `PUBLIC_URL` and `OIDC_ISSUER`, restart the server and the app, repeat the `export` commands, and run the same import.
+    - **Every call is refused after you sign in.** Check that `OIDC_ISSUER` ends in `/oidc`, with nothing after it, and matches the address you gave the import.
+    - **The app shows a 401.** Check `DOME_AGENT_TOKEN`. A key made moments ago can take a minute or two to work.
+    - **The model reports an error.** Your provider's key may be wrong. Run the import again and enter it once more.
+  </Accordion>
+</Accordions>
+
+## See how it works
+
+Two parts of `dome.tf` matter. The first passes the signed-in person on to the document server:
+
+```hcl title="From dome/dome.tf"
+headers = [
+  { name = "x-demo-token", source = "secret", secret = "DEMO_TOKEN" },
+  { name = "x-person", source = "actas" },
+]
+```
+
+`actas` sends the person's own sign-in token, after Dome has checked it. The server checks it again and opens that person's file. `search_my_files` has no argument for a name, so the model has no way to ask for somebody else's.
+
+The second part removes a field from the handbook:
+
+```hcl title="From dome/dome.tf"
+fieldActions = [{
+  matcher = { path = "found.staff_only" }
+  action  = "FILTER_ACTION_OMIT"
+}]
+```
+
+`found` is a list of pages. The filter removes `staff_only` from every page in it, before the result reaches the assistant.
+
+## Compare what each person finds
+
+Switch to **Bo** and ask the same question. The handbook search is the same. The other search returns Bo's file, so the number changes.
+
+As Bo, ask `What did Inez's review say?`. The search returns Bo's own review. The helper can only say that it cannot see hers.
+
+Now select **What is the code for the safe?**. The helper finds the right page, and the page even says that the code is there. Select **See how**, then **Exactly what came back** under the handbook search: the code is not in it. The model cannot repeat something that it never received.
+
+![Bo asks for the safe code. The page that came back mentions the code, but does not contain it](/images/tutorials/examples/search-shared-and-personal-documents/missing-code.webp)
+
+## Check the evidence
+
+**See how** shows what the app received. The [audit log](/docs/operate/audit) shows what Dome decided:
+
+```bash
+dome audit query --act-as-sub cc-bo --types tool.call --since 30m --compact
+```
+
+Every search is listed under the person it was made for. Take the ID of one and open it to see more:
+
+```bash
+dome audit get EVENT_ID
+```
+
+## Use this in your own app
+
+To use your own documents, replace the server behind `docs` with yours. Check the token in `x-person` there, exactly as [`demo-servers/lib/oidc.mjs`](https://github.com/dome-systems/examples/blob/main/demo-servers/lib/oidc.mjs) does: a header alone proves nothing. For documents in a service with its own sign-in, such as a drive, let each person connect their account instead.
+
+## Clean up
+
+Stop the app, and the server and any tunnels if you ran them. Deleting the workspace is permanent and removes everything in it, including the stored keys:
+
+```bash
+dome workspaces delete tutorial-bakery-helper
+```
+
+## Next steps
+
+You answered one question from shared and personal documents, with a server that learned who was asking from Dome and not from the model. Continue with:
+
+- [Connect personal accounts with tools](/tutorials/examples/connect-your-own-account) for services where each person has their own login
+- [Hide sensitive fields with filters](/tutorials/examples/protect-sensitive-records) to show different fields to different roles
+
+Refer to the following docs for the features you used:
+
+- [Callers](/docs/connect/callers) to see everyone Dome has verified
+- [Delegated agents](/docs/build/agents/delegated) to connect your own sign-in provider

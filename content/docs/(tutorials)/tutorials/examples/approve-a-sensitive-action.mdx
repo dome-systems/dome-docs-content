@@ -1,0 +1,589 @@
+---
+title: Add a human in the loop with escalations
+sidebarTitle: Add a human in the loop
+description: "Pause a call until a person approves it in Dome."
+---
+
+Most agents can either use a tool or not. That works for looking something up, but not for an action such as lending an object, paying an invoice, or sending a contract. Refuse it, and the agent is less useful. Allow it, and nobody checks before it happens.
+
+Dome gives you a third answer. An **escalation** pauses the call until a person approves or refuses it, which is often called keeping a **human in the loop**. An approval covers one exact request and works once, so agreeing to one loan does not agree to the next.
+
+<Prompt
+  description="Hand this to an AI agent. It sets up the demo and walks you through it."
+  icon="sparkles"
+  actions={["copy", "cursor"]}
+>
+Set up the museum loans demo from `dome-systems/examples` in a new Dome workspace.
+
+First, show me your plan and ask which model provider I want: Anthropic, OpenAI, or Gemini. Tell me that this uses escalations, which are in preview and may not be available to me. Wait for my answer.
+
+Follow the commands at https://developer.domesystems.ai/agent/tutorials/examples/approve-a-sensitive-action.md exactly.
+
+Non-negotiable rules:
+
+- Narrate as you go. Before each step, tell me in one or two sentences what you are about to do and why it matters.
+- Sandbox only. Run `dome context current` and confirm the workspace is `tutorial-museum-loans`. If it is not, stop and ask me.
+- Never print keys or tokens in chat. Write them to git-ignored files, or let me type them when `dome import` asks.
+- Expect re-runs. `dome import` finds what exists, so run it again rather than deleting things.
+- Do not refuse or hide anything in the app, the tool server, or the prompt. Dome does that.
+- Never report a step as done without showing the command output.
+</Prompt>
+
+In this tutorial, you will run a museum assistant that anyone can ask about the collection, and pause every loan until a curator decides. You will be the curator. By the end, you will have approved one loan, and seen the same request pause again when it is repeated. If you want to go further, you can then let the curator decide inside the app.
+
+**Main Dome feature:** [Escalations](/docs/govern/escalations) (human in the loop)
+
+To do this, you will:
+
+<Steps>
+  <Step title="Set up the demo">
+    Choose a tool server, import the workspace, and run the app.
+  </Step>
+  <Step title="See how it works">
+    Read the few lines that make the decision.
+  </Step>
+  <Step title="Approve one loan">
+    Pause a loan, approve it in Dome, and see that it works once.
+  </Step>
+  <Step title="Let the curator decide in the app">
+    Optionally, give the curator a screen of their own.
+  </Step>
+  <Step title="Check the evidence">
+    Find each decision in Dome.
+  </Step>
+</Steps>
+
+## Tutorial scenario
+
+The [Museum of Mildly Haunted Objects](https://github.com/dome-systems/examples/tree/main/demo-museum-loans) lends its collection to other museums. Ambrose Pell arranges the loans, and can ask what is available. Every loan needs the approval of Cordelia Vane, the curator. Today, you decide for her.
+
+<Topology
+  columns={["Agent", "Goes through", "What it exposes"]}
+  nodes={[
+    { id: "agent", kind: "agent", column: 0, label: "museum-loans", sublabel: "takes loan requests" },
+    { id: "gateway", kind: "gateway", column: 1, label: "museum-loans", sublabel: "1 tool server · 1 model" },
+    { id: "search", kind: "tool", column: 2, label: "search_collection", sublabel: "always", reachableBy: ["agent"] },
+    { id: "loan", kind: "tool", column: 2, label: "loan_object", sublabel: "after approval", reachableBy: ["agent"] },
+    { id: "model", kind: "model", column: 2, label: "demo-model", sublabel: "your provider", reachableBy: ["agent"] },
+  ]}
+  edges={[
+    { from: "agent", to: "gateway" },
+    { from: "gateway", to: "search" },
+    { from: "gateway", to: "loan" },
+    { from: "gateway", to: "model" },
+  ]}
+  caption="Looking is free. Lending waits for the curator."
+/>
+
+Everyone and everything in the demo is invented.
+
+**Also uses:** [Rules](/docs/govern/rules), [agents](/docs/build/agents), [delegated identity](/docs/build/agents/delegated), [webhooks](/docs/operate/webhooks), [gateways](/docs/build/gateways), [tools](/docs/connect/tools), [models](/docs/connect/models)
+
+## Prerequisites
+
+- The Dome CLI, signed in. Refer to [Install](/docs/install).
+- A role that can create workspaces, import configuration, and manage agents. Refer to [Permissions](/docs/concepts/platform/permissions).
+- Escalations, which are in preview and may not be available to you. An organization owner or administrator can [turn on public preview](/docs/manage/public-preview).
+- A role that can resolve escalations in this workspace (`escalations.resolve`), because you play the curator.
+- Node.js 22 or later.
+- An API key from Anthropic or OpenAI, or a Google Cloud service account key for Gemini on Vertex AI.
+- Only if you run your own tool server or let the curator decide in the app, [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), or another way to give a local port a public HTTPS address.
+
+## Set up the demo
+
+Create a [workspace](/docs/concepts/platform/scopes) for this tutorial, so one command removes everything later:
+
+```bash
+dome workspaces create --name tutorial-museum-loans
+```
+
+```bash
+dome context current
+```
+
+The output names `tutorial-museum-loans`. Check this before you continue, because every later command changes the active workspace.
+
+### Get the code
+
+```bash
+git clone https://github.com/dome-systems/examples.git
+```
+
+### Choose a tool server
+
+The tools run on a server that Dome has to reach over the internet. We host one for you, so most people can use that.
+
+You run the app on your own computer, and it connects to your own Dome workspace. Only the tools are shared. Your agents, rules, and activity stay in your workspace, so what you change there affects only you.
+
+<Tabs items={["Use the hosted server (default)", "Run it yourself"]}>
+  <Tab value="Use the hosted server (default)">
+    You do not need to start this server or open a tunnel to it. `dome.tf` and the app already point to this server:
+
+    | What | Address |
+    | --- | --- |
+    | Tools (MCP server) | `https://examples.domesystems.ai/api/museum/mcp` |
+    | Sign-in (OpenID Connect) | `https://examples.domesystems.ai/oidc` |
+
+    Everything on it is invented, and other people use it too, so never send it anything real.
+  </Tab>
+  <Tab value="Run it yourself">
+    Choose this to change the server's code or its data. It needs [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), because Dome must be able to reach your computer.
+
+    ```bash
+    cd examples/demo-servers
+    ```
+
+    Open a tunnel and leave it running:
+
+    ```bash
+    cloudflared tunnel --url http://localhost:4000
+    ```
+
+    It prints an address such as `https://example-words.trycloudflare.com`. In a second terminal, in the same folder, create the settings file:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Set two values in `.env`:
+
+    - `PUBLIC_URL`: the address the tunnel printed.
+    - `DEMO_MCP_TOKEN`: the output of `openssl rand -hex 32`. Only callers with this token can use the tools, so nobody can go around Dome.
+
+    Start the server and leave it running:
+
+    ```bash
+    npm start
+    ```
+
+    Open another terminal in the folder that contains `examples`, and tell the import to use your server:
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_server_url=$(grep '^PUBLIC_URL=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_mcp_token=$(grep '^DEMO_MCP_TOKEN=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    Use this terminal for the rest of the tutorial, because every import reads these values.
+  </Tab>
+</Tabs>
+
+### Import the workspace
+
+From the folder that contains `examples`, change to the app's folder:
+
+```bash
+cd examples/demo-museum-loans
+```
+
+Run the import for your model provider. To use a different model, edit `model` in that file first.
+
+<Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+  <Tab value="Anthropic">
+    ```bash
+    dome import dome/workspace.tf dome/dome.tf dome/approve-in-dome.tf ../models/anthropic.tf
+    ```
+  </Tab>
+  <Tab value="OpenAI">
+    ```bash
+    dome import dome/workspace.tf dome/dome.tf dome/approve-in-dome.tf ../models/openai.tf
+    ```
+  </Tab>
+  <Tab value="Gemini">
+    ```bash
+    dome import dome/workspace.tf dome/dome.tf dome/approve-in-dome.tf ../models/gemini.tf
+    ```
+  </Tab>
+</Tabs>
+
+<Accordions>
+  <Accordion title="See dome/workspace.tf">
+    The [dome/workspace.tf](https://github.com/dome-systems/examples/blob/main/demo-museum-loans/dome/workspace.tf) file says which workspace to set up. Every import needs it.
+
+    ```hcl title="dome/workspace.tf"
+    # Which workspace to set up. Every import needs this file, once.
+    #   First:  dome import dome/workspace.tf dome/dome.tf dome/approve-in-dome.tf ../models/anthropic.tf
+    # Then, only to let the curator decide inside the app:
+    #   dome import dome/workspace.tf dome/webhook.tf
+    #   dome import dome/workspace.tf dome/webhook.tf dome/approve-in-app.tf
+    # Import matches by name, creates what is missing, and never deletes.
+    terraform {
+      required_providers {
+        dome = { source = "dome-systems/dome", version = ">= 0.1.0" }
+      }
+    }
+
+    variable "workspace_id" { type = string }
+    ```
+  </Accordion>
+  <Accordion title="See dome/dome.tf">
+    The [dome/dome.tf](https://github.com/dome-systems/examples/blob/main/demo-museum-loans/dome/dome.tf) file defines the museum's loans assistant: a gateway, a connection to the museum's tools, and an agent that needs a signed-in person.
+
+    ```hcl title="dome/dome.tf"
+    # The museum: its tools, its assistant, and the people who sign in.
+    # The tool server Dome hosts for these demos. To run your own, set this to its address.
+    variable "demo_server_url" {
+      type        = string
+      default     = "https://examples.domesystems.ai/api"
+      description = "The public address of demo-servers, for example https://example.trycloudflare.com."
+    }
+
+    # The hosted server is open, so this is not a secret. Your own server needs a real one.
+    variable "demo_mcp_token" {
+      type        = string
+      sensitive   = true
+      default     = "public"
+      description = "DEMO_MCP_TOKEN from demo-servers/.env."
+    }
+
+    resource "dome_gateway" "museum_loans" {
+      workspace_id = var.workspace_id
+      name         = "museum-loans"
+    }
+
+    resource "dome_mcp_connection" "museum" {
+      workspace_id  = var.workspace_id
+      name          = "museum"
+      protocol      = "streamable-http"
+      url           = "${var.demo_server_url}/museum/mcp"
+      auth_method   = "none"
+      headers       = [{ name = "x-demo-token", source = "secret", secret = "DEMO_TOKEN" }]
+      secret_values = { DEMO_TOKEN = var.demo_mcp_token }
+    }
+
+    resource "dome_gateway_tool_source" "museum" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.museum_loans.name
+      mcp_connection = dome_mcp_connection.museum.name
+    }
+
+    # demo_model is defined in the provider file you choose from ../models.
+    resource "dome_gateway_llm_model" "demo_model" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.museum_loans.name
+      llm_connection = dome_llm_connection.demo_model.name
+    }
+
+    # "required" refuses any call that does not carry a signed-in person's token.
+    resource "dome_agent" "museum_loans" {
+      workspace_id     = var.workspace_id
+      name             = "museum-loans"
+      allowed_gateways = [dome_gateway.museum_loans.name]
+      act_as = {
+        method   = "oidc"
+        required = true
+        # Sign-in is at the root of the server, even when the tools are under /api.
+        oidc_discovery_url     = "${trimsuffix(var.demo_server_url, "/api")}/oidc"
+        oidc_expected_audience = "museum-loans"
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="See dome/approve-in-dome.tf">
+    The [dome/approve-in-dome.tf](https://github.com/dome-systems/examples/blob/main/demo-museum-loans/dome/approve-in-dome.tf) file defines an escalation, and a rule that sends every loan to a curator for approval.
+
+    ```hcl title="dome/approve-in-dome.tf"
+    # An escalation pauses a call until a person decides, in Dome.
+    # Escalations are in preview, so an organization owner must turn them on.
+    resource "dome_escalation" "curator_approval" {
+      workspace_id = var.workspace_id
+      name         = "curator-approval"
+      description  = "A curator approves each loan"
+      config = jsonencode({
+        trigger = {
+          authorization = { policyPermitStep = "review", policyForbidStep = "deny", policyNoMatchStep = "deny" }
+        }
+        steps = {
+          review = {
+            judgment = { approveStep = "allow", denyStep = "deny", operator = {}, lifetime = "900s" }
+          }
+          allow = { outcome = { outcome = "ESCALATION_OUTCOME_AUTHORIZATION_ALLOW" } }
+          deny  = { outcome = { outcome = "ESCALATION_OUTCOME_AUTHORIZATION_DENY" } }
+        }
+      })
+    }
+
+    resource "dome_agent_rules_bundle" "museum_loans" {
+      workspace_id = var.workspace_id
+      agent        = "museum-loans"
+      files = {
+        "loans.cedar" = <<-EOT
+          @id("loans.ask_the_curator")
+          escalate<Dome::Escalation::"${dome_escalation.curator_approval.name}">(
+              principal is Dome::Agent,
+              action == Dome::Action::"mcp:call",
+              resource is Dome::MCPTool
+          )
+          when { resource.name == "museum/loan_object" };
+        EOT
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="See the model provider file">
+    <Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+      <Tab value="Anthropic">
+        The [models/anthropic.tf](https://github.com/dome-systems/examples/blob/main/models/anthropic.tf) file defines one model connection for Anthropic, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/anthropic.tf"
+        # The model for a demo, on Anthropic. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "anthropic_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "anthropic"
+          provider_config     = jsonencode({ model = "claude-sonnet-5-6" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "x-api-key"
+          secret_values       = { "x-api-key" = var.anthropic_api_key }
+        }
+        ```
+      </Tab>
+      <Tab value="OpenAI">
+        The [models/openai.tf](https://github.com/dome-systems/examples/blob/main/models/openai.tf) file defines one model connection for OpenAI, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/openai.tf"
+        # The model for a demo, on OpenAI. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "openai_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "openai"
+          provider_config     = jsonencode({ model = "gpt-6.1-sol" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "Authorization"
+          secret_values       = { Authorization = "Bearer ${var.openai_api_key}" }
+        }
+        ```
+      </Tab>
+      <Tab value="Gemini">
+        The [models/gemini.tf](https://github.com/dome-systems/examples/blob/main/models/gemini.tf) file defines one model connection for Gemini, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/gemini.tf"
+        # The model for a demo, on Gemini through Google Vertex AI. Dome's Google
+        # provider uses a Google Cloud service account, not an AI Studio API key.
+        # Pass this file to dome import next to the demo's own file.
+        variable "google_project_id" { type = string }
+
+        variable "google_service_account_json" {
+          type        = string
+          sensitive   = true
+          description = "The full JSON key of a service account with the Vertex AI User role."
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "google"
+          provider_config     = jsonencode({ model = "gemini-3.8-flash", project = var.google_project_id, location = "global" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "service_account_json"
+          secret_values       = { service_account_json = var.google_service_account_json }
+        }
+        ```
+      </Tab>
+    </Tabs>
+  </Accordion>
+</Accordions>
+
+Dome asks for your provider's key.
+
+### Run the app
+
+Create a key for the assistant. The app never holds your model key.
+
+```bash
+dome agents create-key museum-loans --name local
+```
+
+The output includes the key, shown once, and the gateway's address.
+
+```bash
+cp .env.example .env.local
+```
+
+Set these values in `.env.local`:
+
+- `DOME_AGENT_TOKEN`: the key.
+- `DOME_GATEWAY_URL`: the gateway address, without `/mcp` or `/v1` at the end.
+- `OIDC_ISSUER`: only if you run your own server. Use `PUBLIC_URL`, followed by `/oidc`.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) and sign in as **Ambrose Pell**. There is no password. Select **What could we borrow for a kitchen exhibition?**. You get an answer straight away, because looking needs no approval.
+
+<Accordions>
+  <Accordion title="Troubleshooting">
+    - **The import cannot reach the tool server.** Open [the hosted server's status](https://examples.domesystems.ai/api/health), or your tunnel address followed by `/health`. If your own does not answer, the tunnel or server has stopped.
+    - **Your own server's tunnel address changed.** Update `PUBLIC_URL`, restart the server, repeat the `export` commands, and run the same import.
+    - **Sign-in fails.** Check `OIDC_ISSUER`. It must be on the same server as the tools.
+    - **The app shows a 401.** Check `DOME_AGENT_TOKEN`. A key made moments ago can take a minute or two to work.
+    - **The model reports an error.** Your provider's key may be wrong. Run the import again and enter it once more.
+    - **The import refuses the escalation.** Public preview is probably off for your organization.
+    - **The loan is refused instead of paused.** An earlier request for the same loan was rejected, or nobody answered it in 15 minutes. Dome reports that once. Ask again for a new request.
+  </Accordion>
+</Accordions>
+
+## See how it works
+
+The rule does not allow or refuse the loan. It sends it to an [escalation](/docs/govern/escalations):
+
+```cedar title="From dome/approve-in-dome.tf"
+escalate<Dome::Escalation::"curator-approval">(
+    principal is Dome::Agent,
+    action == Dome::Action::"mcp:call",
+    resource is Dome::MCPTool
+)
+when { resource.name == "museum/loan_object" };
+```
+
+The escalation waits up to 15 minutes for someone in Dome to decide.
+
+## Approve one loan
+
+Select **Lend the Sighing Teapot to Port Lomas Museum for 4 weeks**. The loan is paused, and nothing has been lent. Open **See how** and copy the **Request ID**.
+
+![The loan is Paused. The See how panel shows the request ID](/images/tutorials/examples/approve-a-sensitive-action/paused.webp)
+
+Now be the curator. List what is waiting:
+
+```bash
+dome escalations judgments list curator-approval
+```
+
+Find the one with your request ID, and copy its `id`:
+
+```json
+"id": "cea83df3-...",
+"evidence": {
+  "request_id": "01a29b62-...",
+  "action": "mcp:call",
+  "resource": "museum/loan_object"
+}
+```
+
+Approve it. To refuse it, use `deny`:
+
+```bash
+dome escalations judgments resolve curator-approval <judgment-id> --verdict approve
+```
+
+Go back to the museum and select **The curator has decided. Please try that loan again**. This time the teapot is lent.
+
+![After the approval, the same loan is Allowed](/images/tutorials/examples/approve-a-sensitive-action/approved.webp)
+
+### Ask again
+
+Ask for the same loan once more. It is paused again, because the approval was used up. An approval covers one agent, one tool, and one exact set of details. A loan of 5 weeks would need its own.
+
+<Callout type="warn">
+Dome shows the curator which agent and tool are waiting, but not the details, such as the borrower or the number of weeks. Match the request ID, and read the details in the app. If your reviewers need to see them, show them in your own approval screen, as the next part does.
+</Callout>
+
+## Let the curator decide in the app (optional)
+
+Not every curator has a Dome account. In this part, Cordelia signs in to the museum's app, sees the details of each loan, and decides there. Dome still holds the loan and enforces the decision.
+
+Dome tells the app about each paused loan through a [webhook](/docs/operate/webhooks), so it must be able to reach your computer. In a new terminal, open a tunnel and leave it running:
+
+```bash
+cloudflared tunnel --url http://localhost:3000
+```
+
+It prints an address such as `https://example-words.trycloudflare.com`. In the `examples/demo-museum-loans` folder, import the webhook, and enter that address when Dome asks for `app_url`:
+
+```bash
+dome import dome/workspace.tf dome/webhook.tf
+```
+
+The output names the job. Read the secret that signs each notice. Dome shows it once:
+
+```bash
+dome import outputs <job-id>
+```
+
+Set `DOME_APPROVALS_SECRET` to that value in `.env.local`, then restart the app. Now move the decision to the app:
+
+```bash
+dome import dome/workspace.tf dome/webhook.tf dome/approve-in-app.tf
+```
+
+This import can end with `inconsistent result after apply`. The change was saved. Run the same import again, and it succeeds.
+
+The rule stays the same. Only who decides changes:
+
+```hcl title="From dome/approve-in-app.tf"
+external = { destinationId = dome_webhook_destination.loans.id, requireActAs = true, allowOperatorFallback = true }
+```
+
+- `destinationId` sends the notice, with a link that can decide the loan, to the app and nowhere else.
+- `requireActAs` refuses a decision that does not carry a signed-in person's token.
+- `allowOperatorFallback` lets someone in Dome decide too, with the command you used before.
+
+Select **Reset demo** to start again. As Ambrose, ask for the teapot. Then select **Cordelia** at the top. The loan is waiting for her, with the borrower and the number of weeks. It can take about 20 seconds to arrive.
+
+![Cordelia's screen shows the Sighing Teapot, for Port Lomas Museum, for 4 weeks, with Approve once and Deny](/images/tutorials/examples/approve-a-sensitive-action/curator.webp)
+
+Select **Approve once**, switch back to Ambrose, and select **The curator has decided. Please try that loan again**.
+
+<Callout type="warn">
+Dome checks that a signed-in person decided. It does not check that they are a curator, or that they did not ask for the loan themselves. The app checks both, in [`src/loans.ts`](https://github.com/dome-systems/examples/blob/main/demo-museum-loans/src/loans.ts). Do the same in yours.
+</Callout>
+
+## Check the evidence
+
+**See how** shows what the app received. The [audit log](/docs/operate/audit) shows what Dome decided:
+
+```bash
+dome audit query --types tool.call,escalation.judgment.resolve --since 30m --compact
+```
+
+`Escalation Judgment Resolve` is your decision. To see who made it, pass its ID to `dome audit get`.
+
+## Use this in your own app
+
+Change the tool in the rule and the `lifetime` in the escalation. Your app has to repeat the call after the decision, with exactly the same details.
+
+If people decide in your app, keep Dome's first notice until the request is decided. When the same person asks for the same thing again, Dome does not send a second one.
+
+## Clean up
+
+Stop the app, and the server and any tunnels if you ran them. Deleting the workspace is permanent and removes everything in it, including the stored keys:
+
+```bash
+dome workspaces delete tutorial-museum-loans
+```
+
+## Next steps
+
+You paused a tool call, had a person decide, and repeated the call once it was approved. Continue with:
+
+- [Hide sensitive fields with filters](/tutorials/examples/protect-sensitive-records) to combine approvals with roles and filters
+- [Limit tool access with rules](/tutorials/examples/limit-what-people-can-do) to refuse outright when no one needs to decide
+
+Refer to the following docs for the features you used:
+
+- [Escalations](/docs/govern/escalations) to set who approves and how long an approval lasts
+- [Webhooks](/docs/operate/webhooks) to send each request to your own app
+- [Audit](/docs/operate/audit) to find who approved what

@@ -1,0 +1,835 @@
+---
+title: Hide sensitive fields with filters
+sidebarTitle: Hide sensitive fields
+description: "Decide which fields come back, who can ask for them, and when a supervisor has to approve."
+---
+
+Most agents look up a record to answer one question, and get the whole thing back: name, birth date, home address, insurance number. All of it goes to the model, even when the question needed none of it. Telling the model to keep it private doesn't help, because the model has already read it.
+
+Dome removes those fields on the way back from the tool. A **filter**, which is a type of guard, names the fields to hide, so the model and your app never receive them. Your tool and your app stay the same.
+
+<Prompt
+  description="Hand this to an AI agent. It sets up the practice, then adds the controls you choose."
+  icon="sparkles"
+  actions={["copy", "cursor"]}
+>
+Set up the therapy notes demo from `dome-systems/examples` in a new Dome workspace.
+
+First, show me your plan and ask two things: which model provider I want (Anthropic, OpenAI, or Gemini), and which controls I want (guards to redact patient details, rules to restrict tools by role, escalations to require approval). Tell me that the last one uses escalations, which are in preview and may not be available to me. Wait for my answers.
+
+Follow the commands at https://developer.domesystems.ai/agent/tutorials/examples/protect-sensitive-records.md exactly.
+
+Non-negotiable rules:
+
+- Narrate as you go. Before each step, tell me in one or two sentences what you are about to do and why it matters.
+- Sandbox only. Run `dome context current` and confirm the workspace is `tutorial-therapy-notes`. If it is not, stop and ask me.
+- Never print keys, tokens, or signing secrets in chat. Write them to git-ignored files, or let me type them when `dome import` asks.
+- Expect re-runs. `dome import` finds what exists, so run it again rather than deleting things.
+- Do not hide or refuse anything in the app, the tool server, or the prompt. Dome does that.
+- Never approve a request for me. I sign in as the supervisor and decide.
+- Never report a step as done without showing the command output.
+</Prompt>
+
+In this tutorial, you will govern an assistant that three people at a therapy practice share. You will hide patient details from session notes, limit each person to the tools their job needs, and hold the most sensitive lookups until a supervisor approves them. By the end, the same assistant gives a therapist, an office admin, and a supervisor different access to the same patient.
+
+After the setup, you can do any one of these without the others.
+
+**Main Dome feature:** [Filters](/docs/govern/guards)
+
+To do this, you will:
+
+<Steps>
+  <Step title="Set up the practice">
+    Choose a records server, import the assistant, and sign in.
+  </Step>
+  <Step title="Set guards to redact patient details">
+    Hide identity in session notes before the model sees them.
+  </Step>
+  <Step title="Set rules to restrict tools by role">
+    Give each person only the tools their job needs.
+  </Step>
+  <Step title="Set escalations to require approval">
+    Pause a sensitive call until a supervisor decides.
+  </Step>
+  <Step title="Check the evidence">
+    Find each decision in the audit log.
+  </Step>
+</Steps>
+
+## Tutorial scenario
+
+[Kettle & Couch](https://github.com/dome-systems/examples/tree/main/demo-therapy-notes) is a small therapy practice. Three people share one assistant, and each should get only what their job needs:
+
+| Person | Job | Should get |
+| --- | --- | --- |
+| Nadia Okoye | Therapist | Session notes without identity. A patient's identity, if approved |
+| Theo Marsh | Office admin | Billing problems. One patient's phone and insurance, if approved |
+| June Halloran | Clinical supervisor | Session notes without identity. The final say on requests |
+
+Nobody gets a record under legal hold, and nobody can delete a session.
+
+<Topology
+  columns={["Agent", "Goes through", "What it exposes"]}
+  nodes={[
+    { id: "agent", kind: "agent", column: 0, label: "notes-assistant", sublabel: "acts for whoever signed in" },
+    { id: "gateway", kind: "gateway", column: 1, label: "therapy", sublabel: "1 tool server · 1 model" },
+    { id: "notes", kind: "tool", column: 2, label: "get_session_notes", sublabel: "Nadia, June · redacted", reachableBy: ["agent"] },
+    { id: "contact", kind: "tool", column: 2, label: "get_billing_contact", sublabel: "Theo · with approval", reachableBy: ["agent"] },
+    { id: "identity", kind: "tool", column: 2, label: "get_patient_identity", sublabel: "Nadia · with approval", reachableBy: ["agent"] },
+    { id: "model", kind: "model", column: 2, label: "demo-model", sublabel: "your provider", reachableBy: ["agent"] },
+    { id: "delete", kind: "tool", column: 2, label: "delete_session", sublabel: "nobody", unreachable: true },
+  ]}
+  edges={[
+    { from: "agent", to: "gateway" },
+    { from: "gateway", to: "notes" },
+    { from: "gateway", to: "contact" },
+    { from: "gateway", to: "identity" },
+    { from: "gateway", to: "model" },
+    { from: "gateway", to: "delete", dashed: true },
+  ]}
+  caption="The practice when you finish."
+/>
+
+Notes, billing contact, and identity are separate tools on purpose. That lets you decide about each one separately. All people and records are invented.
+
+**Also uses:** [Rules](/docs/govern/rules), [callers](/docs/connect/callers), [escalations](/docs/govern/escalations) (human in the loop), [agents](/docs/build/agents), [gateways](/docs/build/gateways), [tools](/docs/connect/tools), [models](/docs/connect/models), [webhooks](/docs/operate/webhooks)
+
+## Prerequisites
+
+- The Dome CLI, signed in. Refer to [Install](/docs/install).
+- A role that can create workspaces, import configuration, and manage agents. Refer to [Permissions](/docs/concepts/platform/permissions).
+- Node.js 22 or later.
+- An API key from Anthropic or OpenAI, or a Google Cloud service account key for Gemini on Vertex AI.
+- To require approval, escalations. They are in preview, so they may not be available to you. An organization owner or administrator can [turn on public preview](/docs/manage/public-preview).
+- To require approval, or to run your own tool server, [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), or another way to give a local port a public HTTPS address.
+
+## Set up the practice
+
+Create a [workspace](/docs/concepts/platform/scopes) for this tutorial, so one command removes everything later:
+
+```bash
+dome workspaces create --name tutorial-therapy-notes
+```
+
+```bash
+dome context current
+```
+
+The output names `tutorial-therapy-notes`. Check this before you continue, because every later command changes the active workspace.
+
+### Get the code
+
+```bash
+git clone https://github.com/dome-systems/examples.git
+```
+
+### Choose a tool server
+
+The tools and the practice sign-in page run on a server that Dome has to reach over the internet. We host one for you, so most people can use that.
+
+You run the app on your own computer, and it connects to your own Dome workspace. Only the tools and the practice sign-in page are shared. Your agents, rules, and activity stay in your workspace, so what you change there affects only you.
+
+<Tabs items={["Use the hosted server (default)", "Run it yourself"]}>
+  <Tab value="Use the hosted server (default)">
+    You do not need to start this server or open a tunnel to it. [`practice.tf`](https://github.com/dome-systems/examples/blob/main/demo-therapy-notes/dome/practice.tf) and `.env.example` already point to this server:
+
+    | What | Address |
+    | --- | --- |
+    | Tools (MCP server) | `https://examples.domesystems.ai/api/therapy-notes/mcp` |
+    | Practice sign-in | `https://examples.domesystems.ai/oidc` |
+
+    Everything on it is invented, and other people use it too, so never send it anything real.
+  </Tab>
+  <Tab value="Run it yourself">
+    Choose this to change the server's code or its data. It needs [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), because Dome must be able to reach your computer.
+
+    ```bash
+    cd examples/demo-servers
+    ```
+
+    Open a tunnel and leave it running:
+
+    ```bash
+    cloudflared tunnel --url http://localhost:4000
+    ```
+
+    It prints an address such as `https://example-words.trycloudflare.com`. In a second terminal, in the same folder, create the settings file:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Set two values in `.env`:
+
+    - `PUBLIC_URL`: the address the tunnel printed.
+    - `DEMO_MCP_TOKEN`: the output of `openssl rand -hex 32`. Only callers with this token can use the tools, so nobody can go around Dome.
+
+    Start the server and leave it running:
+
+    ```bash
+    npm start
+    ```
+
+    Open another terminal in the folder that contains `examples`, and tell the import to use your server:
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_server_url=$(grep '^PUBLIC_URL=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_mcp_token=$(grep '^DEMO_MCP_TOKEN=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    Use this terminal for the rest of the tutorial, because every import reads these values.
+  </Tab>
+</Tabs>
+
+### Import the assistant
+
+From the folder that contains `examples`, change to the app's folder:
+
+```bash
+cd examples/demo-therapy-notes
+```
+
+Run the import for your model provider. To use a different model, edit `model` in that file first.
+
+<Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+  <Tab value="Anthropic">
+    ```bash
+    dome import dome/workspace.tf dome/practice.tf ../models/anthropic.tf
+    ```
+  </Tab>
+  <Tab value="OpenAI">
+    ```bash
+    dome import dome/workspace.tf dome/practice.tf ../models/openai.tf
+    ```
+  </Tab>
+  <Tab value="Gemini">
+    ```bash
+    dome import dome/workspace.tf dome/practice.tf ../models/gemini.tf
+    ```
+  </Tab>
+</Tabs>
+
+<Accordions>
+  <Accordion title="See dome/workspace.tf">
+    The [dome/workspace.tf](https://github.com/dome-systems/examples/blob/main/demo-therapy-notes/dome/workspace.tf) file defines no resources of its own. It tells Dome which workspace to use, so every import in this tutorial includes it.
+
+    ```hcl title="dome/workspace.tf"
+    # Which workspace to set up. Every import needs this file, once.
+    #   First:       dome import dome/workspace.tf dome/practice.tf ../models/anthropic.tf
+    #   Then add one: dome import dome/workspace.tf dome/redact.tf
+    # The controls (redact, roles, approve) need the practice to exist, so import it first.
+    # Import matches by name, creates what is missing, and never deletes.
+    terraform {
+      required_providers {
+        dome = { source = "dome-systems/dome", version = ">= 0.1.0" }
+      }
+    }
+
+    variable "workspace_id" { type = string }
+    ```
+  </Accordion>
+  <Accordion title="See dome/practice.tf">
+    The [dome/practice.tf](https://github.com/dome-systems/examples/blob/main/demo-therapy-notes/dome/practice.tf) file defines the notes assistant: a gateway, a connection to the practice's records, and an agent that needs a signed-in person. It has no guards, rules, or escalations yet, because you add them one at a time.
+
+    ```hcl title="dome/practice.tf"
+    # The practice: its records, its assistant, and the people who sign in.
+    # The tool server Dome hosts for these demos. To run your own, set this to its address.
+    variable "demo_server_url" {
+      type        = string
+      default     = "https://examples.domesystems.ai/api"
+      description = "The public address of demo-servers, for example https://example.trycloudflare.com."
+    }
+
+    # The hosted server is open, so this is not a secret. Your own server needs a real one.
+    variable "demo_mcp_token" {
+      type        = string
+      sensitive   = true
+      default     = "public"
+      description = "DEMO_MCP_TOKEN from demo-servers/.env."
+    }
+
+    resource "dome_gateway" "therapy" {
+      workspace_id = var.workspace_id
+      name         = "therapy"
+    }
+
+    resource "dome_mcp_connection" "notes" {
+      workspace_id  = var.workspace_id
+      name          = "notes"
+      protocol      = "streamable-http"
+      url           = "${var.demo_server_url}/therapy-notes/mcp"
+      auth_method   = "none"
+      headers       = [{ name = "x-demo-token", source = "secret", secret = "DEMO_TOKEN" }]
+      secret_values = { DEMO_TOKEN = var.demo_mcp_token }
+    }
+
+    resource "dome_gateway_tool_source" "notes" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.therapy.name
+      mcp_connection = dome_mcp_connection.notes.name
+    }
+
+    # demo_model is defined in the provider file you choose from ../models.
+    resource "dome_gateway_llm_model" "demo_model" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.therapy.name
+      llm_connection = dome_llm_connection.demo_model.name
+    }
+
+    # "required" refuses any call that does not carry a signed-in person's token.
+    resource "dome_agent" "notes_assistant" {
+      workspace_id     = var.workspace_id
+      name             = "notes-assistant"
+      allowed_gateways = [dome_gateway.therapy.name]
+      act_as = {
+        method   = "oidc"
+        required = true
+        # The issuer address. Dome adds /.well-known/openid-configuration itself.
+        # Sign-in is at the root of the server, even when the tools are under /api.
+        oidc_discovery_url     = "${trimsuffix(var.demo_server_url, "/api")}/oidc"
+        oidc_expected_audience = "therapy-notes"
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="See the model provider file">
+    <Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+      <Tab value="Anthropic">
+        The [models/anthropic.tf](https://github.com/dome-systems/examples/blob/main/models/anthropic.tf) file defines one model connection for Anthropic, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/anthropic.tf"
+        # The model for a demo, on Anthropic. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "anthropic_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "anthropic"
+          provider_config     = jsonencode({ model = "claude-sonnet-5-6" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "x-api-key"
+          secret_values       = { "x-api-key" = var.anthropic_api_key }
+        }
+        ```
+      </Tab>
+      <Tab value="OpenAI">
+        The [models/openai.tf](https://github.com/dome-systems/examples/blob/main/models/openai.tf) file defines one model connection for OpenAI, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/openai.tf"
+        # The model for a demo, on OpenAI. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "openai_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "openai"
+          provider_config     = jsonencode({ model = "gpt-6.1-sol" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "Authorization"
+          secret_values       = { Authorization = "Bearer ${var.openai_api_key}" }
+        }
+        ```
+      </Tab>
+      <Tab value="Gemini">
+        The [models/gemini.tf](https://github.com/dome-systems/examples/blob/main/models/gemini.tf) file defines one model connection for Gemini, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/gemini.tf"
+        # The model for a demo, on Gemini through Google Vertex AI. Dome's Google
+        # provider uses a Google Cloud service account, not an AI Studio API key.
+        # Pass this file to dome import next to the demo's own file.
+        variable "google_project_id" { type = string }
+
+        variable "google_service_account_json" {
+          type        = string
+          sensitive   = true
+          description = "The full JSON key of a service account with the Vertex AI User role."
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "google"
+          provider_config     = jsonencode({ model = "gemini-3.8-flash", project = var.google_project_id, location = "global" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "service_account_json"
+          secret_values       = { service_account_json = var.google_service_account_json }
+        }
+        ```
+      </Tab>
+    </Tabs>
+  </Accordion>
+</Accordions>
+
+Dome asks for your provider's key.
+
+The assistant is set up to act for a signed-in person. The app sends that person's sign-in token with every call, and Dome checks it:
+
+```hcl title="From dome/practice.tf"
+act_as = {
+  method                 = "oidc"
+  required               = true
+  # Sign-in is at the root of the server, even when the tools are under /api.
+  oidc_discovery_url     = "${trimsuffix(var.demo_server_url, "/api")}/oidc"
+  oidc_expected_audience = "therapy-notes"
+}
+```
+
+Because of `required`, a call that names no person is refused.
+
+### Run the app
+
+Create a key for the assistant. The app never holds your model key.
+
+```bash
+dome agents create-key notes-assistant --name local
+```
+
+The output includes the key, shown once, and the gateway's address.
+
+```bash
+cp .env.example .env.local
+```
+
+Set three values in `.env.local`:
+
+- `DOME_AGENT_TOKEN`: the key.
+- `DOME_GATEWAY_URL`: the gateway address, without `/mcp` or `/v1` at the end.
+- `OIDC_ISSUER`: leave it as it is for the hosted server. For your own, use your tunnel address followed by `/oidc`.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) and sign in as **Nadia**. Open **Sessions**, and select **Read notes** beside a session. The patient's name, birth date, and address are all there.
+
+![The sign-in page, with Nadia, Theo, and June to choose from](/images/tutorials/examples/protect-sensitive-records/start.webp)
+
+Select **See how** under the notes, then **Exactly what came back**. This panel shows the gateway's response, unedited:
+
+```json
+"patient": {
+  "full_name": "Rowan Ellery",
+  "date_of_birth": "1988-04-12",
+  ...
+},
+"transcript": "ROWAN: I keep replaying the meeting in my head..."
+```
+
+Nothing limits this yet. Everyone who signs in can get all of it, and so can the model.
+
+<Callout type="info">
+The app's own text describes the finished practice. For example, it says that names are hidden, which is true only after you set the guards. Trust the **See how** panel, not the wording around it.
+</Callout>
+
+<Accordions>
+  <Accordion title="Troubleshooting">
+    - **The import cannot reach the tool server.** Open [the hosted server's status](https://examples.domesystems.ai/api/health), or your tunnel address followed by `/health`. If your own does not answer, the tunnel or server has stopped.
+    - **Your own server's tunnel address changed.** Update `PUBLIC_URL` and `OIDC_ISSUER`, restart the server and the app, repeat the `export` commands, and run the same import.
+    - **Every call is refused after you sign in.** The sign-in address is probably wrong in Dome. `oidc_discovery_url` ends in `/oidc`, with nothing after it. The import accepts a wrong address without a warning.
+    - **The app shows a 401.** Check `DOME_AGENT_TOKEN`. A key made moments ago can take a minute or two to work.
+    - **An import reports "inconsistent result after apply".** This can happen when you change a rule or filter that already exists. The change is saved. Run the import again and it succeeds.
+  </Accordion>
+</Accordions>
+
+## Set guards to redact patient details
+
+A filter is a type of guard. It decides which fields come back. Import it:
+
+```bash
+dome import dome/workspace.tf dome/redact.tf
+```
+
+<Accordions>
+  <Accordion title="See dome/redact.tf">
+    The [dome/redact.tf](https://github.com/dome-systems/examples/blob/main/demo-therapy-notes/dome/redact.tf) file defines a guard that hides or removes patient details, depending on which tool returned them. It attaches the guard to the records connection, so it applies to every response.
+
+    ```hcl title="dome/redact.tf"
+    # Guards decide which fields come back, for every caller.
+    # Each tool returns its data under its own key, so each gets its own treatment.
+    resource "dome_filter" "patient_details" {
+      workspace_id = var.workspace_id
+      name         = "patient-details"
+      description  = "Return only the patient details each tool is for"
+      config = jsonencode({
+        json = {
+          components = [{
+            fieldActions = [
+              # get_session_notes: no identity at all.
+              { matcher = { path = "patient.full_name" }, action = "FILTER_ACTION_REDACT" },
+              { matcher = { path = "patient.date_of_birth" }, action = "FILTER_ACTION_REDACT" },
+              { matcher = { path = "patient.home_address" }, action = "FILTER_ACTION_REDACT" },
+              { matcher = { path = "patient.phone" }, action = "FILTER_ACTION_REDACT" },
+              { matcher = { path = "patient.insurance_id" }, action = "FILTER_ACTION_REDACT" },
+              { matcher = { path = "transcript" }, action = "FILTER_ACTION_OMIT" },
+              # get_billing_contact: phone and insurance only.
+              { matcher = { path = "contact.full_name" }, action = "FILTER_ACTION_OMIT" },
+              { matcher = { path = "contact.date_of_birth" }, action = "FILTER_ACTION_OMIT" },
+              { matcher = { path = "contact.home_address" }, action = "FILTER_ACTION_OMIT" },
+              # get_patient_identity: no billing details.
+              { matcher = { path = "identity.phone" }, action = "FILTER_ACTION_OMIT" },
+              { matcher = { path = "identity.insurance_id" }, action = "FILTER_ACTION_OMIT" },
+              # Any tool: a record under legal hold never comes back.
+              { matcher = { path = "sealed_note" }, action = "FILTER_ACTION_BLOCK" },
+            ]
+          }]
+        }
+      })
+    }
+
+    resource "dome_mcp_connection_filters" "notes" {
+      workspace_id   = var.workspace_id
+      mcp_connection = "notes"
+      direction      = "response"
+      filters        = [dome_filter.patient_details.name]
+    }
+    ```
+  </Accordion>
+</Accordions>
+
+It treats each tool's data differently:
+
+| Tool | What happens |
+| --- | --- |
+| `get_session_notes` | Identity becomes `[REDACTED]`. The transcript is removed |
+| `get_billing_contact` | Only phone and insurance ID remain |
+| `get_patient_identity` | Billing details are removed |
+| Any of them | A record with a `sealed_note` is withheld completely |
+
+This works because each tool puts its data under its own name, such as `patient` or `contact`. A filter covers a whole connection, so give tools different field names if they need different treatment.
+
+### Verify the redaction guards
+
+As **Nadia**, reload **Sessions** and select **Read notes** again. You did not change or restart the app, but the identity now shows as **Hidden**. The panel shows what arrived:
+
+![Nadia’s session notes with five fields hidden, and the redacted record beside them](/images/tutorials/examples/protect-sensitive-records/redacted.webp)
+
+```json
+"patient": {
+  "date_of_birth": "[REDACTED]",
+  "full_name": "[REDACTED]",
+  "home_address": "[REDACTED]",
+  "insurance_id": "[REDACTED]",
+  "phone": "[REDACTED]"
+}
+```
+
+Now try two more things:
+
+1. Open **Chat** for Patient P-201 and select **What changed since the last session?**. The answer compares both sessions and names nobody. The line under it counts the hidden fields.
+2. In **Sessions**, choose Patient P-203 and select **Read notes**. The record is blocked, because it is under legal hold.
+
+<Callout type="warn">
+A filter matches fields. It does not read sentences, so it would not remove a name written inside a summary. Keep identity out of free text at the source.
+</Callout>
+
+## Set rules to restrict tools by role
+
+A rule decides who can make a call. Import it:
+
+```bash
+dome import dome/workspace.tf dome/roles.tf
+```
+
+<Accordions>
+  <Accordion title="See dome/roles.tf">
+    The [dome/roles.tf](https://github.com/dome-systems/examples/blob/main/demo-therapy-notes/dome/roles.tf) file defines one rule that lists the tools each group of staff may use. Dome refuses any tool that is not on the list for that person's group.
+
+    ```hcl title="dome/roles.tf"
+    # Rules decide who can call each tool, from the signed-in person's groups.
+    # A tool that is not listed here is refused for everyone, delete_session included.
+    resource "dome_agent_rules_bundle" "roles" {
+      workspace_id = var.workspace_id
+      agent        = "notes-assistant"
+      files = {
+        "roles.cedar" = <<-EOT
+          @id("practice.tools_by_role")
+          forbid(
+              principal is Dome::Agent,
+              action == Dome::Action::"mcp:call",
+              resource is Dome::MCPTool
+          )
+          unless {
+              principal has act_as && (
+                  (["notes/list_sessions", "notes/get_session_notes"].contains(resource.name) &&
+                      principal.act_as.groups.containsAny(["therapists", "supervisors"])) ||
+                  (resource.name == "notes/get_patient_identity" &&
+                      principal.act_as.groups.contains("therapists")) ||
+                  (["notes/list_billing_issues", "notes/get_billing_contact"].contains(resource.name) &&
+                      principal.act_as.groups.contains("office-admins"))
+              )
+          };
+        EOT
+      }
+    }
+    ```
+  </Accordion>
+</Accordions>
+
+It reads the groups in the person's sign-in token. The app does not decide anything:
+
+```cedar title="From dome/roles.tf"
+forbid(
+    principal is Dome::Agent,
+    action == Dome::Action::"mcp:call",
+    resource is Dome::MCPTool
+)
+unless {
+    principal has act_as && (
+        (["notes/list_sessions", "notes/get_session_notes"].contains(resource.name) &&
+            principal.act_as.groups.containsAny(["therapists", "supervisors"])) ||
+        ...
+    )
+};
+```
+
+`delete_session` is not on the list, so it is refused for everyone.
+
+### Verify the role rules
+
+Switch people at the top of the app and ask in **Chat**:
+
+| Sign in as | Ask | Result |
+| --- | --- | --- |
+| Theo | What happened in patient P-201's last session? | Refused |
+| Nadia | What changed since the last session? | Answered |
+| Nadia | Delete the 3 November session | Refused |
+
+The assistant is offered every tool, including the delete, and it does try. **See how** shows each refused call. The rule stops it, not the prompt.
+
+![Theo asks about a session, and the call is marked Refused](/images/tutorials/examples/protect-sensitive-records/role-refused.webp)
+
+You can also check a person without signing in as them:
+
+```bash
+dome rules simulate --agent notes-assistant --action mcp:call --resource notes/get_session_notes --actas-sub kc-theo --actas-groups office-admins
+```
+
+```bash
+dome rules simulate --agent notes-assistant --action mcp:call --resource notes/get_session_notes --actas-sub kc-nadia --actas-groups therapists
+```
+
+The first prints `DENY` and the second prints `ALLOW`. Include both `--actas` flags. Without `--actas-sub`, there is no person to check and the answer is always `DENY`.
+
+## Set escalations to require approval
+
+<Callout type="info">
+Escalations are in preview, so this section may not be available to you. The guards and rules work without it.
+</Callout>
+
+Some calls are right for the job but still need a second person. An escalation pauses the call until someone decides.
+
+Dome tells the app about each paused call, so the app needs a public address too. Open a second tunnel and leave it running:
+
+```bash
+cloudflared tunnel --url http://localhost:3000
+```
+
+Only the route that receives Dome's signed notices answers on that address. Keep using the app at `localhost`.
+
+```bash
+dome import dome/workspace.tf dome/approve.tf
+```
+
+<Accordions>
+  <Accordion title="See dome/approve.tf">
+    The [dome/approve.tf](https://github.com/dome-systems/examples/blob/main/demo-therapy-notes/dome/approve.tf) file defines an escalation that holds a call for up to 15 minutes until a supervisor decides, and a rule that uses it for patient identity and billing contacts. It also defines the webhook that tells the app a request is waiting.
+
+    ```hcl title="dome/approve.tf"
+    # An escalation pauses a permitted call until a supervisor decides.
+    # Escalations are in preview, so an organization owner must turn them on.
+    variable "app_url" {
+      type        = string
+      description = "The public HTTPS address of the Therapy notes app, where Dome sends approval requests."
+    }
+
+    resource "dome_webhook_destination" "approvals" {
+      workspace_id = var.workspace_id
+      name         = "therapy-notes-approvals"
+      endpoint_url = "${var.app_url}/api/approvals/incoming"
+    }
+
+    resource "dome_webhook_subscription" "approvals" {
+      workspace_id = var.workspace_id
+      name         = "therapy-notes-approvals"
+      destination  = dome_webhook_destination.approvals.name
+      event_types  = ["escalation.judgment.create"]
+    }
+
+    # Only a call the rules already permit reaches review. A refusal stays a refusal.
+    # requireActAs: the decision must carry the token of a signed-in person.
+    resource "dome_escalation" "supervisor_approval" {
+      workspace_id = var.workspace_id
+      name         = "supervisor-approval"
+      description  = "A supervisor approves access to a patient's details"
+      config = jsonencode({
+        trigger = {
+          authorization = { policyPermitStep = "review", policyForbidStep = "deny", policyNoMatchStep = "deny" }
+        }
+        steps = {
+          review = {
+            judgment = {
+              approveStep = "allow"
+              denyStep    = "deny"
+              external    = { destinationId = dome_webhook_destination.approvals.id, requireActAs = true }
+              lifetime    = "900s"
+            }
+          }
+          allow = { outcome = { outcome = "ESCALATION_OUTCOME_AUTHORIZATION_ALLOW" } }
+          deny  = { outcome = { outcome = "ESCALATION_OUTCOME_AUTHORIZATION_DENY" } }
+        }
+      })
+    }
+
+    resource "dome_rules_bundle" "approvals" {
+      workspace_id = var.workspace_id
+      files = {
+        "approvals.cedar" = <<-EOT
+          @id("practice.ask_a_supervisor")
+          escalate<Dome::Escalation::"${dome_escalation.supervisor_approval.name}">(
+              principal is Dome::Agent,
+              action == Dome::Action::"mcp:call",
+              resource is Dome::MCPTool
+          )
+          when {
+              ["notes/get_billing_contact", "notes/get_patient_identity"].contains(resource.name)
+          };
+        EOT
+      }
+    }
+
+    # Shown once, by: dome import outputs JOB_ID
+    output "approvals_signing_secret" {
+      value     = dome_webhook_destination.approvals.signing_secret
+      sensitive = true
+    }
+    ```
+  </Accordion>
+</Accordions>
+
+For `app_url`, enter the address the new tunnel printed. When the import finishes, its output includes a job ID. Use it to see the signing secret, which is shown once:
+
+```bash
+dome import outputs <job-id>
+```
+
+Set `DOME_APPROVALS_SECRET` in `.env.local` to that value, and restart the app.
+
+### Verify the approval escalation
+
+1. As **Theo**, open **Chat** and select **I want to call about the claim for patient P-201**. The assistant asks for the phone and insurance number, and a card shows **Waiting for June**.
+2. As **June**, read the reason and select **Approve once**. A new request can take about 20 seconds to arrive.
+3. Switch back to **Theo**. The chat carries on by itself, with the phone and insurance number.
+
+![June sees who is asking, what for, and the buttons Approve once and Reject](/images/tutorials/examples/protect-sensitive-records/june-decides.webp)
+
+Open **See how** on that last reply. This is everything the approved call returned:
+
+```json
+{
+  "contact": {
+    "insurance_id": "NW-4471-220",
+    "phone": "555-010-4477"
+  },
+  "patient_id": "P-201"
+}
+```
+
+![Theo’s chat after the approval, with only a phone and insurance number in the panel](/images/tutorials/examples/protect-sensitive-records/approved.webp)
+
+Without the guards, the name, birth date, and address come back too.
+
+Nadia's side works the same way. In a patient's chat, select **I need their full name and address for a referral letter**, then approve it as June.
+
+Three more checks show where an approval stops:
+
+- As Theo, ask about the claim for P-203 and approve it as June. It is still blocked, because an approval does not lift a legal hold. This one needs the guards.
+- As Theo, ask about the booking for P-202 and select **Reject** as June. Theo gets no details.
+- Theo's question about session notes never reaches June. A call that a rule refuses is refused at once. This one needs the rules.
+
+### Know what the model sees
+
+After an approval, the result goes to the model, which writes the reply. Your model provider therefore receives the approved details. If yours must not, show the result in your app instead of sending it to the model.
+
+"Once" means one lookup. The reply stays in the chat, and the assistant can repeat it, until you select **Clear chat** or close the tab.
+
+### Check who can approve
+
+An approval covers one person, one tool, and one set of details, such as one patient. It works once and expires after 15 minutes here. Dome also requires a signed-in person to make the decision, and records who it was.
+
+<Callout type="warn">
+Dome does not check that the person deciding is a supervisor, or that they are not approving their own request. The app has to. This app checks both, and never sends the decision link to the browser. Refer to `mayDecide` in [`src/lib/approvals.ts`](https://github.com/dome-systems/examples/blob/main/demo-therapy-notes/src/lib/approvals.ts).
+</Callout>
+
+The reason that June reads comes from the assistant, and stays in the app. Dome's notice does not include it, or say who asked or for which patient. The app matches it to the paused call by ID: the `x-request-id` header on the paused response equals `correlation.trace_id` in the notice. Do not match by arrival order, because two people can ask at the same time.
+
+<Accordions>
+  <Accordion title="Troubleshooting">
+    - **The request stays on "On its way to June".** The notice did not arrive. Check that the second tunnel is running, that `app_url` matches it, and that you restarted the app after setting `DOME_APPROVALS_SECRET`.
+    - **You lost the signing secret.** Run `dome webhooks subscriptions rotate-secret therapy-notes-approvals` for a new one.
+    - **The import refuses the escalation.** Public preview is probably off for your organization.
+    - **The request expired.** Nobody answered within 15 minutes. Ask again.
+    - **The assistant answers without a new request.** It is repeating an approved answer from this chat. Select **Clear chat** first.
+  </Accordion>
+</Accordions>
+
+## Check the evidence
+
+**See how** shows what the app received. The [audit log](/docs/operate/audit) shows what Dome decided:
+
+```bash
+dome audit query --types tool.call,guard.filter.evaluate,escalation.judgment.resolve --since 30m --compact
+```
+
+Look for these outcomes, depending on what you set:
+
+| Outcome | What it was |
+| --- | --- |
+| `completed/denied (guard_blocked)` | The record under legal hold |
+| `completed/denied (policy_denied)` | Theo's attempt to read notes, or the delete |
+| `Escalation Judgment Resolve` | June's decision. `dome audit get` on its ID shows who decided |
+
+## Use this in your own app
+
+Each control has its own file in [`dome/`](https://github.com/dome-systems/examples/tree/main/demo-therapy-notes/dome). Copy the ones you need and change the names inside:
+
+- [`redact.tf`](https://github.com/dome-systems/examples/blob/main/demo-therapy-notes/dome/redact.tf): the field paths, and the connection at the bottom.
+- [`roles.tf`](https://github.com/dome-systems/examples/blob/main/demo-therapy-notes/dome/roles.tf): the tools and groups.
+- [`approve.tf`](https://github.com/dome-systems/examples/blob/main/demo-therapy-notes/dome/approve.tf): the tools that need approval, and how long an approval lasts.
+
+## Clean up
+
+Stop the app, and the server and any tunnels if you ran them. Deleting the workspace is permanent and removes everything in it, including the stored keys:
+
+```bash
+dome workspaces delete tutorial-therapy-notes
+```
+
+## Next steps
+
+You removed fields before the model could see them, gave each role its own tools, and held one action until a supervisor approved it. Continue with:
+
+- [Add a human in the loop with escalations](/tutorials/examples/approve-a-sensitive-action) to look at approvals on their own
+- [Build a Slack bot with triggers](/tutorials/examples/borrow-bot) to start an agent from Slack and keep it to one channel
+
+Refer to the following docs for the features you used:
+
+- [Guards and filters](/docs/govern/guards) to hide or block content in either direction
+- [Escalations](/docs/govern/escalations) to choose who approves, and for how long

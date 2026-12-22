@@ -1,0 +1,133 @@
+---
+title: Find ungoverned calls with code scanning
+sidebarTitle: Find ungoverned calls
+description: "Connect a repository to Dome and find code that goes around it."
+---
+
+Most teams have code that nobody remembers: an old script, a quick test, a job that someone wrote before they left. If it calls a model directly, it uses its own key and skips every rule, budget, and audit log you have set up. Dome can't control a call that never goes through it.
+
+Dome can find that code instead. **Code scanning** reads the repositories you choose and lists the places that go around Dome.
+
+In this tutorial, you will connect a copy of a repository that contains a script like that, scan it, and read what Dome found. By the end, you will have removed the script and scanned again to check that its findings are gone.
+
+**Main Dome feature:** [Code scanning](/docs/build/code)
+
+<Callout type="info">
+[Code scanning](/docs/build/code) and [Dome apps](/docs/build/apps) are in public preview.
+</Callout>
+
+To do this, you will:
+
+<Steps>
+  <Step title="Look at the fault">
+    Read a file that does everything wrong.
+  </Step>
+  <Step title="Connect your copy">
+    Give Dome's GitHub app access to one repository.
+  </Step>
+  <Step title="Scan the hotel">
+    Attach the repository to a Dome app and read the findings.
+  </Step>
+  <Step title="Fix it and scan again">
+    Remove the file and compare.
+  </Step>
+</Steps>
+
+## Tutorial scenario
+
+This uses the hotel from [Find weaknesses with probes](/tutorials/examples/attack-your-own-agent). Probes test what an agent does when you talk to it. They cannot see a script that nobody talks to. Code scanning reads the source instead.
+
+**Also uses:** [Apps](/docs/build/apps)
+
+## Prerequisites
+
+- The `gullible-grand` Dome app. Follow [Find weaknesses with probes](/tutorials/examples/attack-your-own-agent) as far as **Import the workspace**. You do not need to run the app.
+- An organization with [public preview](/docs/manage/public-preview) turned on.
+- `code.view` and `code.manage` in your Dome organization.
+- A GitHub account or organization where you may install an app.
+
+## Look at the fault
+
+Fork [dome-systems/examples](https://github.com/dome-systems/examples) on GitHub, so that you have a copy you may connect and change. Then open [`demo-hotel-concierge/src/legacy/night-report.ts`](https://github.com/dome-systems/examples/blob/main/demo-hotel-concierge/src/legacy/night-report.ts) in your fork. Nothing uses the file. It is there to be found, and it has three faults:
+
+- It calls the model provider directly, with its own key. Dome cannot limit, block, or record that call.
+- It runs whatever tool the model names. No rule decides.
+- It loops for as long as the model keeps asking. Nothing stops it.
+
+## Connect your copy
+
+```bash
+dome code install
+```
+
+Open the link it prints. On GitHub, choose **Only select repositories** and pick your fork. Dome reads the repositories you choose here, and no others.
+
+Confirm that Dome can see it:
+
+```bash
+dome code repos list --org
+```
+
+## Scan the hotel
+
+The repository holds many demos. Attach only the hotel's folder to the Dome app, with your GitHub name in place of `YOUR_NAME`:
+
+```bash
+dome code repos attach YOUR_NAME/examples --app gullible-grand --include 'demo-hotel-concierge/**'
+```
+
+The first attachment starts a scan. See how it is doing:
+
+```bash
+dome code repos scans YOUR_NAME/examples
+```
+
+When it has finished, read the findings:
+
+```bash
+dome code findings list --repo YOUR_NAME/examples
+```
+
+Look for `night-report.ts`. Compare what Dome found with the three faults above. A quick scan and an in-depth scan look for different things, and your plan decides which you get, so your list may be shorter or longer.
+
+Dome also reads the system prompts it finds. The concierge's prompt contains a staff password, which is a fault as well:
+
+```bash
+dome code prompts list YOUR_NAME/examples
+```
+
+## Fix it and scan again
+
+In your fork, delete `night-report.ts` and the line about the password in `src/app/api/chat/route.ts`. Commit both to the default branch. Then scan every file again:
+
+```bash
+dome code repos scan YOUR_NAME/examples --full
+```
+
+Read the findings once more. Anything about the deleted file should be gone.
+
+## Use this in your own app
+
+For your own product, attach the repository its agents live in, and use `--include` to choose the folders that matter. If several agents share a repository, tell Dome which paths belong to which. Refer to [Map code to agents](/docs/build/code#map-code-to-agents).
+
+## Clean up
+
+Detach the repository. If no other Dome app uses it, its findings go too:
+
+```bash
+dome code repos detach YOUR_NAME/examples --app gullible-grand
+```
+
+On GitHub, remove your fork from the Dome GitHub app's repositories, or uninstall it. Then clean up the workspace as described in [Find weaknesses with probes](/tutorials/examples/attack-your-own-agent#clean-up).
+
+## Next steps
+
+You connected a repository to Dome, found code that went around it, fixed the code, and scanned it again. Continue with:
+
+- [Find weaknesses with probes](/tutorials/examples/attack-your-own-agent) to find the faults that only show up in conversation
+- [Choose a pattern](/tutorials/examples/choose-a-pattern) to rebuild the night report so that it goes through Dome
+
+Refer to the following docs for the features you used:
+
+- [Code](/docs/build/code) to map files to agents and scan more repositories
+- [Apps](/docs/build/apps) to group the agents and code behind one product

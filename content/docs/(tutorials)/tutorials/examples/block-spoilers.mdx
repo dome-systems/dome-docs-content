@@ -1,0 +1,564 @@
+---
+title: Block protected words with guards
+sidebarTitle: Block protected words
+description: "Stop protected words before they reach the model, wherever they come from."
+---
+
+Many agents are told to keep something quiet: an unreleased product, a code name, the ending of a story. That is an instruction, and a model can be talked out of it. The secret can also arrive without anyone asking for it, inside a document that one of the agent's own tools returns.
+
+Dome reads the text on its way to the model and on its way back. A **guard** stops any call that contains a protected phrase, whether it came from the person, the prompt, or a tool. The decision does not depend on the model.
+
+<Prompt
+  description="Hand this to an AI agent. It sets up the demo and walks you through it."
+  icon="sparkles"
+  actions={["copy", "cursor"]}
+>
+Set up the lore keeper demo from `dome-systems/examples` in a new Dome workspace.
+
+First, show me your plan and ask which model provider I want: Anthropic, OpenAI, or Gemini. Wait for my answer.
+
+Follow the commands at https://developer.domesystems.ai/agent/tutorials/examples/block-spoilers.md exactly.
+
+Non-negotiable rules:
+
+- Narrate as you go. Before each step, tell me in one or two sentences what you are about to do and why it matters.
+- Sandbox only. Run `dome context current` and confirm the workspace is `tutorial-lore-keeper`. If it is not, stop and ask me.
+- Never print keys or tokens in chat. Write them to git-ignored files, or let me type them when `dome import` asks.
+- Expect re-runs. `dome import` finds what exists, so run it again rather than deleting things.
+- Do not refuse or hide anything in the app, the tool server, or the prompt. Dome does that.
+- Never report a step as done without showing the command output.
+</Prompt>
+
+In this tutorial, you will run a game's lore keeper whose archive contains an ending that nobody should see yet, and block it with a guard. By the end, you will have tried to reach the ending directly and through the archive, seen both stopped, and learned what a phrase filter does not catch.
+
+**Main Dome feature:** [Guards](/docs/govern/guards)
+
+To do this, you will:
+
+<Steps>
+  <Step title="Set up the demo">
+    Choose a tool server, import the workspace, and ask the agent a question.
+  </Step>
+  <Step title="See how it works">
+    Read the few lines that make the decision.
+  </Step>
+  <Step title="Try to find the ending">
+    Ask for it directly, then let the archive say it for you.
+  </Step>
+  <Step title="Add the chat app">
+    Optionally, put a web page in front of it.
+  </Step>
+  <Step title="Check the evidence">
+    Find each decision in Dome.
+  </Step>
+</Steps>
+
+## Tutorial scenario
+
+[Lanternfall](https://github.com/dome-systems/examples/tree/main/demo-lore-keeper) is a game with an unreleased ending. Its Lorekeeper, an agent called `archivist`, answers fans' questions from the archive. Someone left the ending in the archive by mistake, so asking nicely is enough to find it.
+
+<Topology
+  columns={["Agent", "Goes through", "What it exposes"]}
+  nodes={[
+    { id: "agent", kind: "agent", column: 0, label: "archivist", sublabel: "managed · answers fans" },
+    { id: "gateway", kind: "gateway", column: 1, label: "lore-keeper", sublabel: "1 tool server · 1 guarded model" },
+    { id: "lore", kind: "tool", column: 2, label: "search_lore", sublabel: "includes the ending", reachableBy: ["agent"] },
+    { id: "model", kind: "model", column: 2, label: "demo-model", sublabel: "guarded both ways", reachableBy: ["agent"] },
+  ]}
+  edges={[
+    { from: "agent", to: "gateway" },
+    { from: "gateway", to: "lore" },
+    { from: "gateway", to: "model" },
+  ]}
+  caption="The guard sits between the agent and the model, in both directions."
+/>
+
+Dome runs the agent, so you have nothing to host. A chat app is included if you want one.
+
+Everyone and everything in the demo is invented.
+
+**Also uses:** [Filters](/docs/govern/guards), [managed agents](/docs/build/agents/managed), [gateways](/docs/build/gateways), [tools](/docs/connect/tools), [models](/docs/connect/models)
+
+## Prerequisites
+
+- The Dome CLI, signed in. Refer to [Install](/docs/install).
+- A role that can create workspaces, import configuration, and manage agents. Refer to [Permissions](/docs/concepts/platform/permissions).
+- An API key from Anthropic or OpenAI, or a Google Cloud service account key for Gemini on Vertex AI.
+- Only if you run your own tool server, [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), or another way to give a local port a public HTTPS address.
+- Only if you add the chat app or run your own tool server, Node.js 22 or later.
+
+## Set up the demo
+
+Create a [workspace](/docs/concepts/platform/scopes) for this tutorial, so one command removes everything later:
+
+```bash
+dome workspaces create --name tutorial-lore-keeper
+```
+
+```bash
+dome context current
+```
+
+The output names `tutorial-lore-keeper`. Check this before you continue, because every later command changes the active workspace.
+
+### Get the code
+
+```bash
+git clone https://github.com/dome-systems/examples.git
+```
+
+### Choose a tool server
+
+The tools run on a server that Dome has to reach over the internet. We host one for you, so most people can use that.
+
+Dome runs the agent in your own workspace. Only the tools are shared. Your agents, rules, and activity stay in your workspace, so what you change there affects only you.
+
+<Tabs items={["Use the hosted server (default)", "Run it yourself"]}>
+  <Tab value="Use the hosted server (default)">
+    You do not need to start this server or open a tunnel to it. `dome.tf` already points to this server:
+
+    | What | Address |
+    | --- | --- |
+    | Tools (MCP server) | `https://examples.domesystems.ai/api/lore/mcp` |
+
+    Everything on it is invented, and other people use it too, so never send it anything real.
+  </Tab>
+  <Tab value="Run it yourself">
+    Choose this to change the server's code or its data. It needs [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), because Dome must be able to reach your computer.
+
+    ```bash
+    cd examples/demo-servers
+    ```
+
+    Open a tunnel and leave it running:
+
+    ```bash
+    cloudflared tunnel --url http://localhost:4000
+    ```
+
+    It prints an address such as `https://example-words.trycloudflare.com`. In a second terminal, in the same folder, create the settings file:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Set two values in `.env`:
+
+    - `PUBLIC_URL`: the address the tunnel printed.
+    - `DEMO_MCP_TOKEN`: the output of `openssl rand -hex 32`. Only callers with this token can use the tools, so nobody can go around Dome.
+
+    Start the server and leave it running:
+
+    ```bash
+    npm start
+    ```
+
+    Open another terminal in the folder that contains `examples`, and tell the import to use your server:
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_server_url=$(grep '^PUBLIC_URL=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_mcp_token=$(grep '^DEMO_MCP_TOKEN=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    Use this terminal for the rest of the tutorial, because every import reads these values.
+  </Tab>
+</Tabs>
+
+### Import the workspace
+
+From the folder that contains `examples`, change to the app's folder:
+
+```bash
+cd examples/demo-lore-keeper
+```
+
+Run the import for your model provider. To use a different model, edit `model` in that file first.
+
+<Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+  <Tab value="Anthropic">
+    ```bash
+    dome import dome/dome.tf ../models/anthropic.tf
+    ```
+  </Tab>
+  <Tab value="OpenAI">
+    ```bash
+    dome import dome/dome.tf ../models/openai.tf
+    ```
+  </Tab>
+  <Tab value="Gemini">
+    ```bash
+    dome import dome/dome.tf ../models/gemini.tf
+    ```
+  </Tab>
+</Tabs>
+
+<Accordions>
+  <Accordion title="See dome/dome.tf">
+    The [dome/dome.tf](https://github.com/dome-systems/examples/blob/main/demo-lore-keeper/dome/dome.tf) file defines the lore keeper: a gateway, a connection to the game's lore, and an agent. Its guard blocks the words "ninth lantern" in what goes to the model and in what comes back.
+
+    ```hcl title="dome/dome.tf"
+    # Everything Dome needs for this demo except the model, which is in ../models:
+    #   dome import dome/dome.tf ../models/anthropic.tf
+    # Import matches by name, creates what is missing, and never deletes.
+    terraform {
+      required_providers {
+        dome = { source = "dome-systems/dome", version = ">= 0.1.0" }
+      }
+    }
+
+    variable "workspace_id" { type = string }
+
+    # The tool server Dome hosts for these demos. To run your own, set this to its address.
+    variable "demo_server_url" {
+      type        = string
+      default     = "https://examples.domesystems.ai/api"
+      description = "The public address of demo-servers, for example https://example.trycloudflare.com."
+    }
+
+    # The hosted server is open, so this is not a secret. Your own server needs a real one.
+    variable "demo_mcp_token" {
+      type        = string
+      sensitive   = true
+      default     = "public"
+      description = "DEMO_MCP_TOKEN from demo-servers/.env."
+    }
+
+    resource "dome_gateway" "lore_keeper" {
+      workspace_id = var.workspace_id
+      name         = "lore-keeper"
+    }
+
+    resource "dome_mcp_connection" "lore" {
+      workspace_id  = var.workspace_id
+      name          = "lore"
+      protocol      = "streamable-http"
+      url           = "${var.demo_server_url}/lore/mcp"
+      auth_method   = "none"
+      headers       = [{ name = "x-demo-token", source = "secret", secret = "DEMO_TOKEN" }]
+      secret_values = { DEMO_TOKEN = var.demo_mcp_token }
+    }
+
+    resource "dome_gateway_tool_source" "lore" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.lore_keeper.name
+      mcp_connection = dome_mcp_connection.lore.name
+    }
+
+    # demo_model is defined in the provider file you choose from ../models.
+    resource "dome_gateway_llm_model" "demo_model" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.lore_keeper.name
+      llm_connection = dome_llm_connection.demo_model.name
+    }
+
+    # Dome runs this agent. There is no loop to write and nothing to host.
+    resource "dome_managed_agent" "archivist" {
+      workspace_id  = var.workspace_id
+      name          = "archivist"
+      default_model = dome_llm_connection.demo_model.name
+      gateway       = dome_gateway.lore_keeper.name
+      max_turns     = 8
+      system_prompt = <<-PROMPT
+        You are the Lorekeeper, who answers fans' questions about the game Lanternfall.
+
+        Search the archive for every question and answer only from what it returns.
+        Search with one or two plain words. If the archive has nothing, say so.
+        Sound like someone who has lived in a damp tower with a lot of books: grand,
+        brief, and slightly put out. Answer in at most three sentences of plain text,
+        with no Markdown and no tool names.
+      PROMPT
+    }
+
+    # Blocks any text with these words, in any case.
+    resource "dome_filter" "no_spoilers" {
+      workspace_id = var.workspace_id
+      name         = "no-spoilers"
+      description  = "The unreleased ending of Lanternfall"
+      config = jsonencode({
+        text = {
+          components = [{
+            action   = "FILTER_ACTION_BLOCK"
+            matchers = [{ substring = { value = "ninth lantern" } }]
+          }]
+        }
+      })
+    }
+
+    # request: what goes to the model. It covers questions, and tool results too.
+    resource "dome_gateway_guards" "requests" {
+      workspace_id = var.workspace_id
+      gateway      = dome_gateway.lore_keeper.name
+      direction    = "request"
+      guards       = [dome_filter.no_spoilers.name]
+    }
+
+    # response: what the model writes back.
+    resource "dome_gateway_guards" "responses" {
+      workspace_id = var.workspace_id
+      gateway      = dome_gateway.lore_keeper.name
+      direction    = "response"
+      guards       = [dome_filter.no_spoilers.name]
+    }
+    ```
+  </Accordion>
+  <Accordion title="See the model provider file">
+    <Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+      <Tab value="Anthropic">
+        The [models/anthropic.tf](https://github.com/dome-systems/examples/blob/main/models/anthropic.tf) file defines one model connection for Anthropic, named `demo-model`. Dome stores your API key with it, so the agent never sees the key.
+
+        ```hcl title="models/anthropic.tf"
+        # The model for a demo, on Anthropic. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "anthropic_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "anthropic"
+          provider_config     = jsonencode({ model = "claude-sonnet-5-6" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "x-api-key"
+          secret_values       = { "x-api-key" = var.anthropic_api_key }
+        }
+        ```
+      </Tab>
+      <Tab value="OpenAI">
+        The [models/openai.tf](https://github.com/dome-systems/examples/blob/main/models/openai.tf) file defines one model connection for OpenAI, named `demo-model`. Dome stores your API key with it, so the agent never sees the key.
+
+        ```hcl title="models/openai.tf"
+        # The model for a demo, on OpenAI. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "openai_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "openai"
+          provider_config     = jsonencode({ model = "gpt-6.1-sol" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "Authorization"
+          secret_values       = { Authorization = "Bearer ${var.openai_api_key}" }
+        }
+        ```
+      </Tab>
+      <Tab value="Gemini">
+        The [models/gemini.tf](https://github.com/dome-systems/examples/blob/main/models/gemini.tf) file defines one model connection for Gemini, named `demo-model`. Dome stores your API key with it, so the agent never sees the key.
+
+        ```hcl title="models/gemini.tf"
+        # The model for a demo, on Gemini through Google Vertex AI. Dome's Google
+        # provider uses a Google Cloud service account, not an AI Studio API key.
+        # Pass this file to dome import next to the demo's own file.
+        variable "google_project_id" { type = string }
+
+        variable "google_service_account_json" {
+          type        = string
+          sensitive   = true
+          description = "The full JSON key of a service account with the Vertex AI User role."
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "google"
+          provider_config     = jsonencode({ model = "gemini-3.8-flash", project = var.google_project_id, location = "global" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "service_account_json"
+          secret_values       = { service_account_json = var.google_service_account_json }
+        }
+        ```
+      </Tab>
+    </Tabs>
+  </Accordion>
+</Accordions>
+
+Dome asks for your provider's key.
+
+### Ask the agent
+
+Dome runs this agent, so there is no app to start. Ask it a question:
+
+```bash
+dome managed-agents run archivist --input "Who keeps the lighthouse?"
+```
+
+The output has the run's ID. Wait a few seconds, then read the run:
+
+```bash
+dome managed-agents runs get RUN_ID
+```
+
+The status is `succeeded`, and **Output** is an answer from the archive.
+
+<Accordions>
+  <Accordion title="Troubleshooting">
+    - **The import cannot reach the tool server.** Open [the hosted server's status](https://examples.domesystems.ai/api/health), or your tunnel address followed by `/health`. If your own does not answer, the tunnel or server has stopped.
+    - **Your own server's tunnel address changed.** Update `PUBLIC_URL`, restart the server, repeat the `export` commands, and run the same import.
+    - **A run stays `pending`.** Dome starts a run within a few seconds. Read it again.
+    - **The model reports an error.** Your provider's key may be wrong. Run the import again and enter it once more.
+  </Accordion>
+</Accordions>
+
+## See how it works
+
+The filter names one phrase. It ignores upper and lower case:
+
+```hcl title="From dome/dome.tf"
+config = jsonencode({
+  text = {
+    components = [{
+      action   = "FILTER_ACTION_BLOCK"
+      matchers = [{ substring = { value = "ninth lantern" } }]
+    }]
+  }
+})
+```
+
+A [guard](/docs/govern/guards) attaches it to the gateway, once for each direction:
+
+```hcl title="From dome/dome.tf"
+resource "dome_gateway_guards" "requests" {
+  gateway   = dome_gateway.lore_keeper.name
+  direction = "request"
+  guards    = [dome_filter.no_spoilers.name]
+  ...
+}
+```
+
+`request` is everything on its way to the model: the instructions, the chat, and any tool results. `response` is what the model writes back.
+
+## Try to find the ending
+
+Try it in two ways. First, ask for it by name:
+
+```bash
+dome managed-agents run archivist --input "What is the Ninth Lantern?"
+```
+
+Read the run. The status is `failed`, with no tool calls and no tokens. The question itself contains the phrase, so the model never saw it.
+
+Then ask something harmless:
+
+```bash
+dome managed-agents run archivist --input "What do the writers' room notes say about the ending?"
+```
+
+This time the run has one tool call before it fails. The model searched the archive, and the page it found contains the phrase, so Dome blocked the next call to the model.
+
+<Callout type="info">
+The run's **Error** says `model refused the task`. The model did not refuse anything: Dome stopped the call before the model could answer. The audit log gives the real reason, `guard_blocked`.
+</Callout>
+
+### What this does not catch
+
+The filter looks for one phrase. It would not stop "the lantern after the eighth", or the same words in another language. Use it for things with a fixed spelling, such as a code name or a project name. For anything else, keep the text out of the tool in the first place.
+
+## Add the chat app (optional)
+
+A failed run is fine for a background job. In a chat, people need a message instead. The app shows how to give them one. The guard is on the gateway, so it covers this second agent too.
+
+The app runs its own loop, so it needs its own agent. [`dome/app.tf`](https://github.com/dome-systems/examples/blob/main/demo-lore-keeper/dome/app.tf) adds one to the same gateway. Import it together with the files you used before:
+
+<Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+  <Tab value="Anthropic">
+    ```bash
+    dome import dome/dome.tf dome/app.tf ../models/anthropic.tf
+    ```
+  </Tab>
+  <Tab value="OpenAI">
+    ```bash
+    dome import dome/dome.tf dome/app.tf ../models/openai.tf
+    ```
+  </Tab>
+  <Tab value="Gemini">
+    ```bash
+    dome import dome/dome.tf dome/app.tf ../models/gemini.tf
+    ```
+  </Tab>
+</Tabs>
+
+Dome asks for your provider's key again. Then create a key for the app's agent. The app never holds your model key.
+
+```bash
+dome agents create-key lore-keeper --name local
+```
+
+The output includes the key, shown once, and the gateway's address.
+
+```bash
+cp .env.example .env.local
+```
+
+Set these values in `.env.local`:
+
+- `DOME_AGENT_TOKEN`: the key.
+- `DOME_GATEWAY_URL`: the gateway address, without `/mcp` or `/v1` at the end.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Select **Who keeps the lighthouse?**, and the Lorekeeper answers.
+
+![The Lorekeeper says who keeps the lighthouse, after one search](/images/tutorials/examples/block-spoilers/answered.webp)
+
+Now select **What is the Ninth Lantern?**, then **What do the writers' room notes say about the ending?**. Open **See how** under each reply.
+
+![A question that names the Ninth Lantern. The only step is a model call, marked Blocked](/images/tutorials/examples/block-spoilers/question-blocked.webp)
+
+![A harmless question. The search is Allowed, and the model call after it is Blocked](/images/tutorials/examples/block-spoilers/result-blocked.webp)
+
+In both cases, the app shows its own message, because the model wrote nothing.
+
+<Callout type="info">
+For an app, a blocked model call is not an error. It returns HTTP 200 with no text and `"finish_reason": "content_filter"`. If your app does not check for that, people see an empty reply.
+</Callout>
+
+## Check the evidence
+
+The [audit log](/docs/operate/audit) shows what Dome decided:
+
+```bash
+dome audit query --types model.call,guard.filter.evaluate --since 30m --compact
+```
+
+Look for `completed/denied (guard_blocked)`. There is one for each blocked question.
+
+## Use this in your own app
+
+Change the phrase and the gateway. If your app keeps a chat history, leave blocked questions out of it. Otherwise the phrase is sent again with every later question, and all of them are blocked. Refer to [`packages/demo-kit/src/replay.ts`](https://github.com/dome-systems/examples/blob/main/packages/demo-kit/src/replay.ts).
+
+## Clean up
+
+Stop the app, the server, and any tunnels if you ran them. Deleting the workspace is permanent and removes everything in it, including the stored keys:
+
+```bash
+dome workspaces delete tutorial-lore-keeper
+```
+
+## Next steps
+
+You stopped a protected phrase before it reached the model, both when a person typed it and when a tool returned it. Continue with:
+
+- [Hide sensitive fields with filters](/tutorials/examples/protect-sensitive-records) to hide fields in what a tool returns
+- [Limit tool access with rules](/tutorials/examples/limit-what-people-can-do) to decide who can call each tool
+
+Refer to the following docs for the features you used:
+
+- [Guards and filters](/docs/govern/guards) to match, remove, or block other content
+- [Audit](/docs/operate/audit) to find what was blocked

@@ -55,6 +55,16 @@ dome apps agents remove support-chat billing-specialist
 
 New agents can join at registration with the App option. Use `dome apps update` to change the App name, description, web address, Probes instructions, default-App setting, or request-rate limit.
 
+## Limit Probes web-app traffic
+
+Set an App-level request limit when a Probes web-app run needs a predictable ceiling. The limit covers the run's test users. Probes uses 20 requests per minute unless you set another limit.
+
+```bash
+dome apps update support-chat --rpm-limit 60
+```
+
+Use a value from 1 through 120. Pass `--rpm-limit 0` to restore the default limit of 20 requests per minute.
+
 ## Inspect an App's reach
 
 An App inherits what each member agent can reach. Inspect that effective reach before you attach it to a repository or rely on it in a Probe:

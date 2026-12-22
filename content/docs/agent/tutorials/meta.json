@@ -3,6 +3,7 @@
   "defaultOpen": false,
   "pages": [
     "get-started",
+    "examples",
     "production",
     "role"
   ]

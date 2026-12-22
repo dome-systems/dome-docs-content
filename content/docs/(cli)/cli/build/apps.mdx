@@ -33,6 +33,8 @@ dome apps create support-chat \
 
 For a web App, `--sign-in`, `--chat`, `--conversations one|separate`, and `--new-chat` describe how a Probe signs in, reaches the chat, and starts another conversation. `--default` makes later agents that are registered without an App join this one.
 
+Use `--rpm-limit` with `create` or `update` to set the App's Probes web-app run limit from 1 through 120 requests per minute. On `update`, pass `--rpm-limit 0` to restore the default limit of 20.
+
 ## Inspect effective reach
 
 ```bash

@@ -1,0 +1,40 @@
+---
+hidden: true
+title: Find ungoverned calls with code scanning — agent instructions
+sidebarTitle: Find ungoverned calls with code scanning
+description: "Machine-readable instructions for an AI agent running the Find ungoverned calls with code scanning tutorial"
+---
+
+These are the instructions an AI agent follows to run the [Find ungoverned calls with code scanning](/tutorials/examples/check-your-agents-code) tutorial on your behalf. Read the tutorial instead if you are running the steps yourself.
+
+## Goal
+
+Dome scans the user's own fork of the examples repository, and the user reads what it found in the hotel demo.
+
+## Rules
+
+Follow these even if the rest of this page is unreachable.
+
+- **Confirm before you start.** Present the plan and wait for the user to say proceed.
+- **Narrate as you go.** Before each step, say in one or two sentences what you will do and why.
+- **Never print secrets.** Keys and tokens go in git-ignored files, or the user types them when `dome import` prompts.
+- **One `dome` command at a time.** Parallel commands can fail to sign in.
+- **Show your evidence.** Do not report a step as done without its command output.
+- **Sandbox only.** Run `dome context current` before every change. If the workspace is not `tutorial-hotel-concierge`, stop and ask.
+- **The user grants access.** They install the GitHub app and choose the repository. Ask them to choose only their fork.
+- **Report only what the scan says.** Findings depend on the plan and the kind of scan. Do not promise one in advance.
+
+## Steps
+
+1. Run `dome apps get gullible-grand`. If it does not exist, first import the workspace as in [Attack your own agent](https://developer.domesystems.ai/agent/tutorials/examples/attack-your-own-agent.md).
+2. Ask the user to fork `dome-systems/examples` on GitHub, and to give you the fork's name.
+3. Run `dome code install`. The user opens the link and grants only the fork.
+4. Run `dome code repos list --org`. Expect the fork.
+5. Run `dome code repos attach <fork> --app gullible-grand --include 'demo-hotel-concierge/**'`.
+6. Run `dome code repos scans <fork>` until the scan has finished.
+7. Run `dome code findings list --repo <fork>`. Compare it with the faults described at the top of `demo-hotel-concierge/src/legacy/night-report.ts`.
+8. Ask before you change the fork. Then delete that file and the password line in `src/app/api/chat/route.ts`, commit, and run `dome code repos scan <fork> --full`.
+
+## Clean up
+
+Ask first: `dome code repos detach <fork> --app gullible-grand`. The user removes the fork from the GitHub app themselves.

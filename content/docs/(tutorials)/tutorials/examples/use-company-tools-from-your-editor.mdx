@@ -1,0 +1,421 @@
+---
+title: Share tools in editors with gateways
+sidebarTitle: Share tools in editors
+description: "Let people use shared tools from Cursor or Claude Code with their own Dome sign-in, not a shared key."
+---
+
+Many teams share a company tool by putting one API key in everyone's editor. Then nobody can tell who did what, everyone can do everything the key allows, and one leak means replacing it for the whole team.
+
+Dome gives people one address for shared tools and lets them sign in as themselves. A **gateway** is that address. It checks who is connecting, applies your rules to each person, and records their calls under their own name. There is no key to hand out.
+
+<Prompt
+  description="Hand this to an AI agent. It sets up the demo and tells you when to sign in."
+  icon="sparkles"
+  actions={["copy", "cursor"]}
+>
+Set up the snack HQ demo from `dome-systems/examples` in a new Dome workspace.
+
+First, show me your plan. Ask which editor I use, and which email I sign in to Dome with. Wait for my answer.
+
+Follow the commands at https://developer.domesystems.ai/agent/tutorials/examples/use-company-tools-from-your-editor.md exactly.
+
+Non-negotiable rules:
+
+- Narrate as you go. Before each step, tell me in one or two sentences what you are about to do and why it matters.
+- Sandbox only. Run `dome context current` and confirm the workspace is `tutorial-snack-hq`. If it is not, stop and ask me.
+- I complete the browser sign-in myself. Stop and wait for me.
+- Never print keys or tokens in chat.
+- Never report a step as done without showing the command output.
+</Prompt>
+
+In this tutorial, you will share an office snack shelf with Claude Code, Cursor, or Codex. Anyone on the list may check what is left, and only one person may order more. By the end, you will have been refused an order, made yourself the buyer, and placed it.
+
+**Main Dome feature:** [Gateways](/docs/build/gateways)
+
+To do this, you will:
+
+<Steps>
+  <Step title="Set up the demo">
+    Choose a tool server and import the workspace.
+  </Step>
+  <Step title="Decide who may order">
+    Deploy a rule that names one person.
+  </Step>
+  <Step title="Connect your editor">
+    Add one address, then sign in.
+  </Step>
+  <Step title="Check the shelf, then try to order">
+    See one call allowed and one refused.
+  </Step>
+  <Step title="Check the evidence">
+    Find each call under your own name.
+  </Step>
+</Steps>
+
+## Tutorial scenario
+
+[Snack HQ](https://github.com/dome-systems/examples/tree/main/demo-snack-hq) is the shelf in the office kitchen. Anyone may ask what is left. One person holds the budget, so only they may order more. There is no app here: you ask from the editor you already use.
+
+<Topology
+  columns={["Editor", "Goes through", "What it exposes"]}
+  nodes={[
+    { id: "agent", kind: "agent", column: 0, label: "your editor", sublabel: "signed in as you" },
+    { id: "gateway", kind: "gateway", column: 1, label: "snack-hq", sublabel: "1 tool server" },
+    { id: "check", kind: "tool", column: 2, label: "check_shelf", sublabel: "everyone on the list", reachableBy: ["agent"] },
+    { id: "order", kind: "tool", column: 2, label: "order_snacks", sublabel: "only the buyer", reachableBy: ["agent"] },
+  ]}
+  edges={[
+    { from: "agent", to: "gateway" },
+    { from: "gateway", to: "check" },
+    { from: "gateway", to: "order" },
+  ]}
+  caption="Everyone uses the same address. Dome knows who each person is."
+/>
+
+The snacks are invented, and ordering them sends nothing.
+
+**Also uses:** [Rules](/docs/govern/rules), [callers](/docs/connect/callers), [tools](/docs/connect/tools)
+
+## Prerequisites
+
+- The Dome CLI, signed in. Refer to [Install](/docs/install).
+- A role that can create workspaces, import configuration, and deploy rules. Refer to [Permissions](/docs/concepts/platform/permissions).
+- Cursor, Claude Code, or Codex.
+- Only if you run your own tool server, Node.js 22 or later, and [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), or another way to give a local port a public HTTPS address.
+
+You do not need a model key. Your editor brings its own model.
+
+## Set up the demo
+
+Create a [workspace](/docs/concepts/platform/scopes) for this tutorial, so one command removes everything later:
+
+```bash
+dome workspaces create --name tutorial-snack-hq
+```
+
+```bash
+dome context current
+```
+
+The output names `tutorial-snack-hq`. Check this before you continue, because every later command changes the active workspace.
+
+### Get the code
+
+```bash
+git clone https://github.com/dome-systems/examples.git
+```
+
+### Choose a tool server
+
+The tools run on a server that Dome has to reach over the internet. We host one for you, so most people can use that.
+
+You connect your own editor to your own Dome workspace. Only the tools are shared. Your rules stay in your workspace, so what you change there affects only you.
+
+<Tabs items={["Use the hosted server (default)", "Run it yourself"]}>
+  <Tab value="Use the hosted server (default)">
+    You do not need to start this server or open a tunnel to it. `dome.tf` already points to this server:
+
+    | What | Address |
+    | --- | --- |
+    | Tools (MCP server) | `https://examples.domesystems.ai/api/snacks/mcp` |
+
+    Everything on it is invented, and other people use it too, so never send it anything real.
+  </Tab>
+  <Tab value="Run it yourself">
+    Choose this to change the server's code or its data. It needs [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), because Dome must be able to reach your computer.
+
+    ```bash
+    cd examples/demo-servers
+    ```
+
+    Open a tunnel and leave it running:
+
+    ```bash
+    cloudflared tunnel --url http://localhost:4000
+    ```
+
+    It prints an address such as `https://example-words.trycloudflare.com`. In a second terminal, in the same folder, create the settings file:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Set two values in `.env`:
+
+    - `PUBLIC_URL`: the address the tunnel printed.
+    - `DEMO_MCP_TOKEN`: the output of `openssl rand -hex 32`. Only callers with this token can use the tools, so nobody can go around Dome.
+
+    Start the server and leave it running:
+
+    ```bash
+    npm start
+    ```
+
+    Open another terminal in the folder that contains `examples`, and tell the import to use your server:
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_server_url=$(grep '^PUBLIC_URL=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_mcp_token=$(grep '^DEMO_MCP_TOKEN=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    Use this terminal for the rest of the tutorial, because every import reads these values.
+  </Tab>
+</Tabs>
+
+### Import the workspace
+
+From the folder that contains `examples`, change to the demo's folder:
+
+```bash
+cd examples/demo-snack-hq
+```
+
+```bash
+dome import dome/dome.tf
+```
+
+<Accordions>
+  <Accordion title="See dome/dome.tf">
+    The [dome/dome.tf](https://github.com/dome-systems/examples/blob/main/demo-snack-hq/dome/dome.tf) file defines a gateway that people connect to from their own editor, and a connection to the snack tools. Only the email addresses you enter can sign in to it.
+
+    ```hcl title="dome/dome.tf"
+    # Everything Dome needs for this demo. People bring their own model, in their editor:
+    #   dome import dome/dome.tf
+    # The rules are in snacks.cedar. They go on an agent that Dome creates with this
+    # gateway, so they need a second command.
+    # Import matches by name, creates what is missing, and never deletes.
+    terraform {
+      required_providers {
+        dome = { source = "dome-systems/dome", version = ">= 0.1.0" }
+      }
+    }
+
+    variable "workspace_id" { type = string }
+
+    # The tool server Dome hosts for these demos. To run your own, set this to its address.
+    variable "demo_server_url" {
+      type        = string
+      default     = "https://examples.domesystems.ai/api"
+      description = "The public address of demo-servers, for example https://example.trycloudflare.com."
+    }
+
+    # The hosted server is open, so this is not a secret. Your own server needs a real one.
+    variable "demo_mcp_token" {
+      type        = string
+      sensitive   = true
+      default     = "public"
+      description = "DEMO_MCP_TOKEN from demo-servers/.env."
+    }
+
+    variable "people" {
+      type        = string
+      description = "Who may sign in: the emails of their Dome accounts, separated by commas. Matched exactly."
+    }
+
+    # Interactive access replaces shared keys. Each person signs in to Dome from their
+    # own editor, and every call carries who they are.
+    resource "dome_gateway" "snack_hq" {
+      workspace_id = var.workspace_id
+      name         = "snack-hq"
+      interactive_access = {
+        enabled        = true
+        allowed_emails = [for email in split(",", var.people) : trimspace(email)]
+      }
+    }
+
+    resource "dome_mcp_connection" "snacks" {
+      workspace_id  = var.workspace_id
+      name          = "snacks"
+      protocol      = "streamable-http"
+      url           = "${var.demo_server_url}/snacks/mcp"
+      auth_method   = "none"
+      headers       = [{ name = "x-demo-token", source = "secret", secret = "DEMO_TOKEN" }]
+      secret_values = { DEMO_TOKEN = var.demo_mcp_token }
+    }
+
+    resource "dome_gateway_tool_source" "snacks" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.snack_hq.name
+      mcp_connection = dome_mcp_connection.snacks.name
+    }
+    ```
+  </Accordion>
+</Accordions>
+
+Dome asks for `people`. Enter the email of your own Dome account. Separate several with commas. Dome matches them exactly, including capital letters.
+
+This is the part of `dome.tf` that lets people sign in:
+
+```hcl title="From dome/dome.tf"
+resource "dome_gateway" "snack_hq" {
+  name = "snack-hq"
+  interactive_access = {
+    enabled        = true
+    allowed_emails = [for email in split(",", var.people) : trimspace(email)]
+  }
+}
+```
+
+Being on the list is not quite enough. Each person also needs `agents.view` in this workspace.
+
+## Decide who may order
+
+Everyone on the list can use every tool on the gateway, because Dome writes that rule when you turn on sign-in. So your own rule has to take something away:
+
+```cedar title="dome/snacks.cedar"
+forbid(
+    principal is Dome::Agent,
+    action == Dome::Action::"mcp:call",
+    resource is Dome::MCPTool
+)
+when { resource.name == "snacks/order_snacks" }
+unless {
+    principal has act_as &&
+    principal.act_as has email &&
+    principal.act_as.email == "buyer@example.com"
+};
+```
+
+Leave `buyer@example.com` as it is for now. You are not the buyer yet, so you can see the refusal first.
+
+Dome keeps one agent for everyone who signs in, named after the gateway. Find the name:
+
+```bash
+dome gateways get snack-hq --json
+```
+
+Copy `interactive_access.managed_agent_name`. It starts with `gateway-interactive-`. Use it here:
+
+```bash
+dome rules apply dome/snacks.cedar --agent gateway-interactive-GATEWAY_ID --name snacks
+```
+
+## Connect your editor
+
+From the same output, copy `endpoints.mcp_url`. It replaces `MCP_URL` below. There is no key to add.
+
+<Tabs items={["Claude Code", "Cursor", "Codex"]}>
+  <Tab value="Claude Code">
+    ```bash
+    claude mcp add --transport http snack-hq MCP_URL
+    ```
+
+    Start `claude`, run `/mcp`, and choose `snack-hq` to sign in.
+  </Tab>
+  <Tab value="Cursor">
+    Add this to `.cursor/mcp.json`:
+
+    ```json
+    {
+      "mcpServers": {
+        "snack-hq": { "url": "MCP_URL" }
+      }
+    }
+    ```
+
+    Cursor opens the sign-in page when it connects.
+  </Tab>
+  <Tab value="Codex">
+    Add this to `~/.codex/config.toml`:
+
+    ```toml
+    [mcp_servers.snack-hq]
+    url = "MCP_URL"
+    ```
+
+    ```bash
+    codex mcp login snack-hq
+    ```
+  </Tab>
+</Tabs>
+
+In the browser, sign in with your Dome account, check what the page says you are allowing, and approve it.
+
+<Accordions>
+  <Accordion title="Troubleshooting">
+    - **Dome shows no agent to choose.** Your email is not on the list exactly as Dome knows it, or you do not have `agents.view` in this workspace. Fix the list by importing again.
+    - **The editor connects but lists no tools.** Open [the hosted server's status](https://examples.domesystems.ai/api/health), or your tunnel address followed by `/health`. If it answers, run `dome tools catalog sync snacks`.
+    - **Your own server's tunnel address changed.** Update `PUBLIC_URL`, restart the server, repeat the `export` commands, and run the same import.
+  </Accordion>
+</Accordions>
+
+## Check the shelf, then try to order
+
+In your editor, ask:
+
+```text
+Use snack-hq to check what is left on the snack shelf.
+```
+
+You get the shelf. Now ask:
+
+```text
+Use snack-hq to order two boxes of whatever is running low.
+```
+
+Dome refuses, because you are not the buyer. Change `buyer@example.com` in `dome/snacks.cedar` to your own email, deploy it with the same command, and ask again. This time the order goes through. Your editor and its settings did not change.
+
+You can check another person without their account. Use the agent name from before:
+
+```bash
+dome rules simulate --agent gateway-interactive-GATEWAY_ID --action mcp:call --resource snacks/order_snacks --actas-sub someone --actas-email colleague@example.com
+```
+
+It prints a denial for anyone who is not the buyer.
+
+## Check the evidence
+
+The [audit log](/docs/operate/audit) shows what Dome decided:
+
+```bash
+dome audit query --types tool.call --since 30m --compact
+```
+
+`completed/denied (policy_denied)` is the order Dome refused. `completed/allowed` is the shelf, and the order you placed as the buyer. Open one to see whose call it was:
+
+```bash
+dome audit get EVENT_ID
+```
+
+To stop one person's access, list the sign-ins and revoke theirs. Nobody else is affected:
+
+```bash
+dome agents interactive-grants list --all-users
+```
+
+```bash
+dome agents interactive-grants revoke GRANT_ID
+```
+
+## Use this in your own app
+
+To use a real tool, add it to the gateway with its own credential. Dome holds that credential, and people only ever hold their own sign-in. Refer to [interactive access](/docs/build/gateways/interactive-mcp-access).
+
+## Clean up
+
+Remove the server from your editor. For Claude Code:
+
+```bash
+claude mcp remove snack-hq
+```
+
+Stop the server and the tunnel if you ran them. Deleting the workspace is permanent and removes everything in it:
+
+```bash
+dome workspaces delete tutorial-snack-hq
+```
+
+## Next steps
+
+You used a shared tool from your editor with your own Dome sign-in, and a rule decided what you could do with it. Continue with:
+
+- [Connect personal accounts with tools](/tutorials/examples/connect-your-own-account) for tools where each person has their own login
+- [Limit tool access with rules](/tutorials/examples/limit-what-people-can-do) to give each group its own tools inside your own app
+
+Refer to the following docs for the features you used:
+
+- [Interactive MCP access](/docs/build/gateways/interactive-mcp-access) to invite teammates and manage their access
+- [Gateways](/docs/build/gateways) to choose which tools a gateway offers

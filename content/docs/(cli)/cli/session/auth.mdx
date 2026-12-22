@@ -10,6 +10,7 @@ description: Authentication management
 | [Login](#login) | `dome auth login` |
 | [Logout](#logout) | `dome auth logout` |
 | [Status](#status) | `dome auth status` |
+| [Multi-factor authentication](#multi-factor-authentication) | `dome auth mfa status|enable|disable` |
 
 ## Login
 
@@ -44,3 +45,15 @@ dome auth status
 ```
 
 Show authentication status including active context, server, org, tenant, and role.
+
+## Multi-factor authentication
+
+Use an authenticator app to protect the Dome account used by this CLI. MFA belongs to your Dome account, not to a workspace or organization.
+
+```bash
+dome auth mfa status
+dome auth mfa enable
+dome auth mfa disable --code 123456
+```
+
+`enable` opens an interactive setup flow and requires a terminal. `disable` requires a current authenticator code, supplied with `--code` or entered when prompted. Use `dome auth mfa status` to confirm whether MFA is enabled.

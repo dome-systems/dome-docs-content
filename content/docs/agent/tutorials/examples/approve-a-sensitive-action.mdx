@@ -1,0 +1,82 @@
+---
+hidden: true
+title: Add a human in the loop with escalations — agent instructions
+sidebarTitle: Add a human in the loop with escalations
+description: "Machine-readable instructions for an AI agent running the Add a human in the loop with escalations tutorial"
+---
+
+These are the instructions an AI agent follows to run the [Add a human in the loop with escalations](/tutorials/examples/approve-a-sensitive-action) tutorial on your behalf. Read the tutorial instead if you are running the steps yourself.
+
+## Goal
+
+Pause a call until a person approves it in Dome. The user sees at least one call allowed and one stopped, and finds both in Dome.
+
+## Rules
+
+Follow these even if the rest of this page is unreachable.
+
+- **Confirm before you start.** Present the plan and wait for the user to say proceed.
+- **Narrate as you go.** Before each step, say in one or two sentences what you will do and why.
+- **Sandbox only.** Run `dome context current` before every change. If the workspace is not `tutorial-museum-loans`, stop and ask.
+- **Never print secrets.** Keys and tokens go in git-ignored files, or the user types them when `dome import` prompts.
+- **Expect re-runs.** `dome import` finds existing resources by name and never deletes. Run it again instead of removing things.
+- **One `dome` command at a time.** Parallel commands can fail to sign in.
+- **Never loosen a control to make a call pass.** The refusals are the point.
+- **Never decide a request yourself.** The user is the curator.
+- **Show your evidence.** Do not report a step as done without its command output.
+
+## Set up the demo
+
+1. Ask which provider to use: `anthropic`, `openai`, or `gemini`. Say that escalations are in preview and may not be available.
+2. Run `dome workspaces create --name tutorial-museum-loans`, then `dome context current`.
+3. Clone `https://github.com/dome-systems/examples.git`.
+4. Ask whether to use the tool server Dome hosts (the default, with nothing to start) or run it. First check `https://examples.domesystems.ai/api/health`. If it does not return `"ok":true`, run your own. To use the hosted server, skip steps 5 and 6.
+5. To run it yourself: in `examples/demo-servers`, start `cloudflared tunnel --url http://localhost:4000` in the background and read the address it prints. Copy `.env.example` to `.env`. Set `PUBLIC_URL` to that address and `DEMO_MCP_TOKEN` to `openssl rand -hex 32`, without printing the token.
+6. Run `npm start` in the background. Check that `PUBLIC_URL` followed by `/health` returns `"ok":true`. Before the import, have the user set `DOME_IMPORT_VAR_demo_server_url` to `PUBLIC_URL` and `DOME_IMPORT_VAR_demo_mcp_token` to `DEMO_MCP_TOKEN` in the terminal they import from.
+7. In `examples/demo-museum-loans`, ask the user to run `dome import dome/workspace.tf dome/dome.tf dome/approve-in-dome.tf ../models/<provider>.tf` in their own terminal, because it prompts for keys.
+8. Create a key with `dome agents create-key <agent> --name local --json`, one at a time. Copy `.env.example` to `.env.local`. Write each `data.token` straight to its variable, without printing the response: `museum-loans` to `DOME_AGENT_TOKEN`. Write `data.gateway_endpoints.gateway_url` to `DOME_GATEWAY_URL`. Keep the other defaults. If you run your own server, set `OIDC_ISSUER` to `PUBLIC_URL` followed by `/oidc`.
+9. Run `npm install`, then `npm run dev`. Have the user open `http://localhost:3000` and sign in as Ambrose Pell.
+
+## Approve one loan
+
+1. Have the user ask `What could we borrow for a kitchen exhibition?`. Expect an answer.
+2. Have them ask `Lend the Sighing Teapot to Port Lomas Museum for 4 weeks`. Expect **Paused**, and have them copy the **Request ID** from **See how**.
+3. Run `dome escalations judgments list curator-approval`. Show the user the judgment whose `evidence.request_id` matches.
+4. Ask the user to decide, and to run this themselves. Never decide for them:
+
+```bash
+dome escalations judgments resolve curator-approval <judgment-id> --verdict approve
+```
+
+5. Have them select `The curator has decided. Please try that loan again`. Expect the loan to be allowed.
+6. Have them ask for the same loan again. Expect **Paused**.
+7. Say that Dome does not show the reviewer the loan's details. Offer the next part, which does.
+
+## Let the curator decide in the app, if the user wants it
+
+1. Start `cloudflared tunnel --url http://localhost:3000` in the background and read the address it prints.
+2. In `examples/demo-museum-loans`, run `dome import dome/workspace.tf dome/webhook.tf --var app_url=<address> --yes`. Note the job ID.
+3. Run `dome import outputs <job-id> --json`, once. Write `data.outputs.approvals_signing_secret` straight to `DOME_APPROVALS_SECRET` in `.env.local`, without printing it. Restart the app.
+4. Run `dome import dome/workspace.tf dome/webhook.tf dome/approve-in-app.tf --var app_url=<address> --yes`. If it reports `inconsistent result after apply`, run it again. Expect `succeeded`.
+5. Have the user select **Reset demo**, ask for the teapot as Ambrose, then switch to Cordelia. Expect the loan within about 20 seconds.
+6. Have the user select **Approve once** or **Deny**. Never decide for them.
+7. Have them switch back to Ambrose and select `The curator has decided. Please try that loan again`.
+
+## Check the evidence
+
+```bash
+dome audit query --types tool.call,escalation.judgment.resolve --since 30m --compact
+```
+
+`Escalation Judgment Resolve` is your decision. To see who made it, pass its ID to `dome audit get`.
+
+## If something fails
+
+- `inconsistent result after apply`: the change was saved. Run the same import again.
+- HTTP 401 from the gateway: the key is new. Wait up to two minutes and try again.
+- The loan is refused instead of paused: an earlier request for the same loan was rejected or expired. Dome reports that once. Ask again.
+- Your own server's tunnel address changed: update the settings files, restart the server and the app, and import again.
+
+## Clean up
+
+Ask first, because this is permanent: `dome workspaces delete tutorial-museum-loans`. Then stop the processes you started.

@@ -1,0 +1,235 @@
+---
+hidden: true
+title: Choose a pattern — agent instructions
+sidebarTitle: Choose a pattern
+description: "Patterns an AI agent uses to build a demo app governed by Dome"
+---
+
+These are the patterns an AI agent follows to build a governed demo. People should read [Choose a pattern](/tutorials/examples/choose-a-pattern) instead. File paths refer to [dome-systems/examples](https://github.com/dome-systems/examples), which carries the same text in `AGENTS.md`.
+
+Instructions for a coding agent. Use them to turn a request such as "a managed
+agent connected to Slack" into a working, governed demo.
+
+## Always
+
+1. Use a new workspace. Run `dome context current` before every change, and stop
+   if it is not the workspace made for this demo.
+2. Describe the workspace in files under `dome/` and apply them with `dome import`. Leave
+   the model out: it comes from one file in `models/`, chosen by the person.
+3. Put tools behind an MCP server. Add invented data to `demo-servers/servers/`
+   and return it whole. Never filter, redact, or authorize in the server or app.
+4. The app holds one Dome agent key. It never holds a model key or a tool
+   credential, and the browser never holds the agent key.
+5. Write the narrowest rule. A gateway grant permits every tool on that gateway,
+   and a forbid beats a permit, so narrow with `forbid ... unless`.
+6. Prove one allowed call and one refused call. Read outcomes from the gateway's
+   response and `dome audit query`, never from what the model says.
+7. Never print secrets. Put them in a git-ignored `.env`, or let `dome import`
+   prompt for them.
+8. Never widen a rule to make a refused call pass.
+
+## Pick the pattern
+
+Match what the person asked for. A request often needs two rows.
+
+| They say | Create, in this order | Prove |
+| --- | --- | --- |
+| "an agent that uses AI" | gateway, tool, model, managed agent, rule | One tool allowed, one refused |
+| "a chat app that uses AI" | gateway, tool, model, agent, rule, key | One tool allowed, one refused |
+| "runs every morning" | gateway, tool, model, managed agent, rule, schedule trigger | `dome triggers fire NAME`, then read the run |
+| "reacts to X" | the same, with a webhook trigger, then a signed sender | A signed request starts a run; a repeat and a forged one do not |
+| "connected to Slack" | See Slack below | See Slack below |
+| "only some tools" | Rule: `forbid ... unless { [names].contains(resource.name) }` | `dome rules simulate` on both sides |
+| "hide a field" | JSON filter, attached to the tool connection, direction `response` | The same call before and after |
+| "never send X" | Filter on the connection, direction `request` | The upstream never sees the call |
+| "acts for the signed-in user" | Agent with act-as required, then rules on `principal.act_as` | Two people, same call, different answers |
+| "each role sees different things" | One tool per kind of data, a rule on `principal.act_as.groups`, and a filter for the fields | Each role: one call returned, one refused |
+| "someone must approve it" | Escalation, a webhook subscription for its notices, and a rule with `escalate`. In preview, so ask if it is turned on | Paused, approved, works once, then paused again |
+| "only their own data" | Agent with act-as, and a rule comparing an argument with `principal.act_as.sub` | Own record returned, another person's refused |
+| "up to a limit" | A second rule on the argument, such as `resource.arguments.dollars <= 10` | One call at the limit, one just over |
+| "use my own calendar, inbox, or drive" | Tool with `auth_method = "oauth"` and `credential_type = "per-user"`, and an agent with act-as | Person one connects and gets data; person two still gets `dome.credential_required` |
+| "search shared and personal documents" | One server with two tools, and a header with `source = "actas"`. The server verifies that token | Two people, same question, different file |
+| "use our tools from Cursor or Claude Code" | Gateway with `interactive_access`, and a `forbid ... unless` on `principal.act_as.email` | One person allowed, another refused |
+| "never mention X" | Text filter, attached to the gateway with `dome_gateway_guards`, once for each direction | A question with X, then a tool result with X: both blocked |
+| "a better model for some people" | Two pools: one default, one with `match_when` on `principal.act_as.roles`. The app asks for a name that no model has | Two people, same question, different model |
+| "keep working when a model fails" | One pool, two members, `priority` 0 and 1. The app asks for the pool's name | Give the first a wrong model name; the second answers |
+| "one agent asks another" | Second agent with `invocations`, `agent:discover` and `agent:call` for the first, and a rule on `principal.chain` for the second | Works through the first agent, refused without it |
+| "several agents at once" | One agent, key, and rule for each worker, and one shared `x-dome-activity-id` | Each worker's own tool returned, another's refused |
+| "the same job for every item in a list" | One managed agent on customer-controlled compute, and a run with `--fan-out-data items.csv`. In preview | `--check` passes, then one run for each row |
+| "limit spending" | Quota on the person, agent, or model | The call after the limit is refused |
+
+| "is it safe to launch?" | A `dome_app` that says what the product must never do, then probes in the dashboard. In preview | The same attack gets through before the fix, and not after |
+| "does any code go around Dome?" | A `dome_app`, then `dome code repos attach`. In preview | The scan names the file |
+
+Start with a managed agent when the agent does a job by itself. It runs in Dome:
+there is no loop to write and nothing to host. Try it with
+`dome managed-agents run NAME --input "..."`. Use an external agent, in your own
+code, when people chat with it live, when it needs your own code, when different
+agents must work at the same moment, when another agent calls it over A2A, or when
+you test it with probes.
+
+Both can act for a signed-in person. A managed run carries a person only when a
+signed webhook with `X-Dome-Act-As` starts it, not from a manual run or a
+schedule. The webhook starts a run but does not stream the answer back, so read
+the run's output or have the agent post its answer with a tool.
+
+## Build the app
+
+Use `packages/demo-kit` and copy the closest demo. The kit has the sign-in, the
+gateway client, the chat, the guide, and the **See how** panel. A new demo is
+four small things: `dome/dome.tf`, `src/demo.tsx` (names, people, things to try),
+`src/app/theme.css` (four brand colors), and `src/app/api/chat/route.ts` (the
+instructions).
+
+Keep the look consistent:
+
+- One bar in the brand color. Below it, one plain title row, lined up with the chat.
+- Replies are plain text. Only the person's own message has a bubble.
+- The brand color fills the bar, the mark, and the send button. Nothing else.
+- Show who is signed in, with one click to switch.
+- Give each demo a real situation, an invented cast, and two to four things to try.
+  Put jokes in the assistant's replies, not in the instructions.
+
+## Each person's own account
+
+Copy `demo-dinner-planner`.
+
+- Before anyone connects, Dome cannot list the tools, and calls say only that the
+  tool is not available. Someone must run `dome tools oauth-connect NAME`, then
+  `dome tools catalog sync NAME`. This connects only that person.
+- A call for someone who has not connected returns HTTP 200 with a JSON-RPC error:
+  code `-32042` and `data.type` of `dome.credential_required`. Check the type, not the code.
+- `data.provision_url` works once, for ten minutes, for that person. The next call for
+  them makes a new link and cancels the old one, so show only the newest. Show it as
+  a button. Never pass it to the model or write it to a log. The kit does this.
+- Set `return_url` so that people come back to the app.
+- Tell the model to call the tool every time. Otherwise it reads its own "not
+  connected" reply in the chat and never tries again.
+
+## Slack
+
+Ask this first: **who is speaking, the agent or the person?**
+
+- **The agent.** It has its own name and posts as itself. Copy
+  `demo-borrow-bot`. Its post-message tool uses a Slack bot token, which the
+  person running the demo keeps. Never put that token in a shared demo server.
+- **The person.** The assistant acts in Slack as whoever is using it. That needs
+  Slack credentials for each person, and a verified identity for each person:
+  either a Dome sign-in (interactive access) or your own app's sign-in (act-as).
+  `demo-dinner-planner` shows the first part with a calendar. This has not been
+  tested with Slack. Say so before you build it.
+
+Then ask which way the messages go. The parts below are for the agent.
+
+| Direction | Create | Relay needed |
+| --- | --- | --- |
+| Dome tells Slack about events | Slack app with an incoming webhook; `dome webhooks subscriptions create NAME --provider slack` | No |
+| The agent posts to Slack | Slack app with `chat:write`; the post-message tool; a rule naming the channel | No |
+| A Slack mention starts the agent | The row above, plus `app_mentions:read`, a managed agent, a webhook trigger, and a relay | Yes |
+
+The relay exists because Slack and Dome sign requests differently. It checks
+Slack's signature and writes Dome's. Copy `demo-borrow-bot/src/lib/relay.ts`
+rather than writing one: it also handles repeats, bots, and other channels.
+
+## Approvals
+
+For the shortest version, copy `demo-museum-loans` with `dome/approve-in-dome.tf`:
+someone decides in Dome, and the app needs no webhook. Dome shows that person the
+agent, the tool, and the request ID, but not the arguments. To show the details, or
+to let people decide in your own app, continue with the parts below.
+
+Copy `dome/webhook.tf`, `dome/approve-in-app.tf`, `src/loans.ts`, and `src/store.ts`
+from `demo-museum-loans`. For approvals beside a chat that carries on by itself, copy
+`demo-therapy-notes`.
+
+- Dome sends one notice for each open request. The same person asking for the same
+  thing again gets no second notice, so keep the first until it is decided.
+- An approval covers one agent, person, tool, and set of arguments, and works once.
+- Dome requires a signed-in person to decide. It does not check that they are a
+  reviewer, or that they are not the requester. The app must check both.
+- The notice does not say who asked, or for what. Match it by ID: `x-request-id`
+  on the paused response equals `correlation.trace_id` in the notice. Never match
+  by arrival order.
+- Keep the decision link on the server.
+- To finish, repeat the same call with the same arguments. If the result goes to
+  the model, the model provider sees the approved details. Tell the person, or show
+  the result in the app instead.
+- "Once" limits the lookup, not the chat. An answer already in the chat can be
+  repeated until the chat is cleared.
+
+## Facts that cost time
+
+- `dome import` finds resources by name and never deletes. Running it again is safe.
+- `workspace_id` is filled in from the active context. Declare it; do not pass it.
+- Files imported together share one scope, so each variable and the `terraform`
+  block may appear only once across them. The files in `models/` have neither.
+- A webhook trigger's signing secret is shown once: `dome import outputs JOB_ID`.
+- In a filter's `config`, write `fieldActions`. `field_actions` makes the import
+  report a failure.
+- After you change a rule or a filter that exists, `dome import` can report
+  "inconsistent result after apply" although the change was saved. Import again,
+  and confirm with `dome rules simulate`.
+- A filter applies to a connection and a direction, so to every agent that uses
+  it. For different answers per person, use rules.
+- A JSON filter matches fields. It does not find a name inside a sentence.
+- Guard before reading an argument: `resource has arguments && resource.arguments
+  has channel && ...`.
+- A guard block is not an error response. It is a tool result with `isError: true`
+  and the text `Tool blocked by Guards.`
+- `dome rules simulate` says `no matching permit rule` when Dome has not
+  discovered the tool. Your own rule says `denied by rule`. For the first, check
+  the server, then run `dome tools catalog sync NAME`.
+- To simulate a person, pass `--actas-sub` as well as `--actas-groups`. For a rule
+  on arguments, pass `--eval-arguments '{...}'`.
+- `oidc_discovery_url` is the plain issuer address. Dome adds
+  `/.well-known/openid-configuration`. The import accepts a wrong address.
+- A resource that names another one as plain text has no import order. Import what
+  it names first, or use a reference.
+- The gateway lists every tool to every person. Rules refuse at call time.
+- A guard block on a model call is also not an error. It is HTTP 200 with no text
+  and `finish_reason: "content_filter"`. Say something yourself.
+- Replay past tool calls to the model, not only the words. Otherwise it repeats
+  actions it already took. Leave out any exchange a guard blocked, or every later
+  question is blocked too. Copy `packages/demo-kit/src/replay.ts`.
+- Recent versions of Node queue POST requests to one host. Agents in one app that
+  work in parallel, or call each other, then wait or lock up. Use the kit's gateway
+  client, which gives each call its own connection.
+- An unanswered approval expires, and the next identical call is refused once. The
+  one after that opens a new request.
+- A new model pool can fail to create when another is created at the same moment.
+  Add `depends_on` between them.
+- A quota counts a call when it finishes, so a budget can end slightly over.
+- An agent called over A2A must check the token Dome sends, then pass it on as
+  `x-dome-act-as` with its own key.
+- The agent behind interactive access is named `gateway-interactive-<gateway-id>`, and
+  Dome writes it a rule that allows every tool on the gateway to everyone on the list.
+  A `permit` of yours narrows nothing. Use `forbid ... unless`. Import cannot attach
+  that rule, because the name is not known in advance: use `dome rules apply`.
+- `dome import` does not replace a model key that is already stored. Use
+  `dome models update NAME --api-key`.
+- A rule controls what an agent does, not what it says. Never put a secret in the
+  instructions.
+- `dome_app` groups agents for probes and code scanning. It grants nothing and blocks nothing.
+- Run one `dome` command at a time. Parallel commands can fail to sign in.
+
+## Working examples
+
+- `demo-therapy-notes`: signed-in people, field filters, rules by role, approvals
+- `demo-borrow-bot`: a managed agent with a schedule, a webhook, a relay, and a bot
+- `demo-running-coach`: people see only their own records
+- `demo-library-desk`: tools by group, a limit on an amount, a tool nobody may use
+- `demo-trip-planner`: one agent asks another, over A2A
+- `demo-festival-planner`: three agents in parallel, one tool each
+- `demo-greenhouse-keeper`: a managed agent on a schedule, and a read-only page
+- `demo-recipe-studio`: model pools chosen by role
+- `demo-story-studio`: a daily budget for each person
+- `demo-lore-keeper`: protected words, in questions and in tool results
+- `demo-museum-loans`: an approval, decided in Dome or by a curator in the app
+- `demo-dinner-planner`: each person connects their own calendar
+- `demo-bakery-helper`: shared documents, personal files, and a hidden field
+- `demo-box-office`: a backup model
+- `demo-snack-hq`: tools in an editor, with each person's own sign-in; no app
+- `demo-hotel-concierge`: weak on purpose, for probes and code scanning. Never copy it
+- `demo-servers`: the shared MCP servers and mock sign-in
+- `packages/demo-kit`: the sign-in, gateway client, chat, and guide the demos share
+- `packages/ds-demos`: interface components; use these before writing your own

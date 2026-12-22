@@ -1,0 +1,562 @@
+---
+title: Run agents in parallel
+sidebarTitle: Run agents in parallel
+description: "Send several agents out at once, each with one job and one tool."
+---
+
+Many questions need several things looked up at once. One agent does them in turn, which is slow, and it needs access to every tool to do it. Several agents are faster, but if they share a key, each one can still reach everything, and it is hard to tell afterward which agent did what.
+
+Dome treats each **agent** separately, with its own key and its own rule. You can start them together, give each one tool, and link their calls so that they read as one request in the audit log.
+
+<Prompt
+  description="Hand this to an AI agent. It sets up the demo and walks you through it."
+  icon="sparkles"
+  actions={["copy", "cursor"]}
+>
+Set up the festival planner demo from `dome-systems/examples` in a new Dome workspace.
+
+First, show me your plan and ask which model provider I want: Anthropic, OpenAI, or Gemini. Wait for my answer.
+
+Follow the commands at https://developer.domesystems.ai/agent/tutorials/examples/run-agents-in-parallel.md exactly.
+
+Non-negotiable rules:
+
+- Narrate as you go. Before each step, tell me in one or two sentences what you are about to do and why it matters.
+- Sandbox only. Run `dome context current` and confirm the workspace is `tutorial-festival-planner`. If it is not, stop and ask me.
+- Never print keys or tokens in chat. Write them to git-ignored files, or let me type them when `dome import` asks.
+- Expect re-runs. `dome import` finds what exists, so run it again rather than deleting things.
+- Do not refuse or hide anything in the app, the tool server, or the prompt. Dome does that.
+- Never report a step as done without showing the command output.
+</Prompt>
+
+In this tutorial, you will run a festival planner that sends out three scouts at the same time, for the lineup, the weather, and the food. A fourth agent with no tools writes the plan. By the end, you will have sent a scout after something that isn't its job, seen it refused, and still received an answer.
+
+**Main Dome feature:** [Agents](/docs/build/agents)
+
+To do this, you will:
+
+<Steps>
+  <Step title="Set up the demo">
+    Choose a tool server, import the workspace, and run the app.
+  </Step>
+  <Step title="See how it works">
+    Read the few lines that make the decision.
+  </Step>
+  <Step title="Send a scout too far">
+    Ask the weather scout to do the lineup scout’s job.
+  </Step>
+  <Step title="Check the evidence">
+    Find each decision in Dome.
+  </Step>
+</Steps>
+
+## Tutorial scenario
+
+[Mudlark Festival](https://github.com/dome-systems/examples/tree/main/demo-festival-planner) plans your Saturday. It sends out a lineup scout, a weather scout, and a food scout, then turns their reports into one plan. Each scout can check its own subject and nothing else.
+
+<Topology
+  columns={["Agents", "Goes through", "What they reach"]}
+  nodes={[
+    { id: "lineup", kind: "agent", column: 0, label: "lineup-scout" },
+    { id: "weather", kind: "agent", column: 0, label: "weather-scout" },
+    { id: "food", kind: "agent", column: 0, label: "food-scout" },
+    { id: "planner", kind: "agent", column: 0, label: "festival-planner", sublabel: "no tools" },
+    { id: "gateway", kind: "gateway", column: 1, label: "festival-planner", sublabel: "1 tool server · 1 model" },
+    { id: "bands", kind: "tool", column: 2, label: "get_lineup", reachableBy: ["lineup"] },
+    { id: "sky", kind: "tool", column: 2, label: "get_forecast", reachableBy: ["weather"] },
+    { id: "stalls", kind: "tool", column: 2, label: "get_food_stalls", reachableBy: ["food"] },
+    { id: "model", kind: "model", column: 2, label: "demo-model", sublabel: "your provider", reachableBy: ["lineup", "weather", "food", "planner"] },
+  ]}
+  edges={[
+    { from: "lineup", to: "gateway" },
+    { from: "weather", to: "gateway" },
+    { from: "food", to: "gateway" },
+    { from: "planner", to: "gateway" },
+    { from: "gateway", to: "bands" },
+    { from: "gateway", to: "sky" },
+    { from: "gateway", to: "stalls" },
+    { from: "gateway", to: "model" },
+  ]}
+  caption="Four agents, four keys, and one tool for each scout."
+/>
+
+Everyone and everything in the demo is invented.
+
+**Also uses:** [Rules](/docs/govern/rules), [gateways](/docs/build/gateways), [tools](/docs/connect/tools), [models](/docs/connect/models)
+
+## Prerequisites
+
+- The Dome CLI, signed in. Refer to [Install](/docs/install).
+- A role that can create workspaces, import configuration, and manage agents. Refer to [Permissions](/docs/concepts/platform/permissions).
+- Node.js 22 or later.
+- An API key from Anthropic or OpenAI, or a Google Cloud service account key for Gemini on Vertex AI.
+- Only if you run your own tool server, [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), or another way to give a local port a public HTTPS address.
+
+## Set up the demo
+
+Create a [workspace](/docs/concepts/platform/scopes) for this tutorial, so one command removes everything later:
+
+```bash
+dome workspaces create --name tutorial-festival-planner
+```
+
+```bash
+dome context current
+```
+
+The output names `tutorial-festival-planner`. Check this before you continue, because every later command changes the active workspace.
+
+### Get the code
+
+```bash
+git clone https://github.com/dome-systems/examples.git
+```
+
+### Choose a tool server
+
+The tools run on a server that Dome has to reach over the internet. We host one for you, so most people can use that.
+
+You run the app on your own computer, and it connects to your own Dome workspace. Only the tools are shared. Your agents, rules, and activity stay in your workspace, so what you change there affects only you.
+
+<Tabs items={["Use the hosted server (default)", "Run it yourself"]}>
+  <Tab value="Use the hosted server (default)">
+    You do not need to start this server or open a tunnel to it. `dome.tf` already points to this server:
+
+    | What | Address |
+    | --- | --- |
+    | Tools (MCP server) | `https://examples.domesystems.ai/api/festival/mcp` |
+
+    Everything on it is invented, and other people use it too, so never send it anything real.
+  </Tab>
+  <Tab value="Run it yourself">
+    Choose this to change the server's code or its data. It needs [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), because Dome must be able to reach your computer.
+
+    ```bash
+    cd examples/demo-servers
+    ```
+
+    Open a tunnel and leave it running:
+
+    ```bash
+    cloudflared tunnel --url http://localhost:4000
+    ```
+
+    It prints an address such as `https://example-words.trycloudflare.com`. In a second terminal, in the same folder, create the settings file:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Set two values in `.env`:
+
+    - `PUBLIC_URL`: the address the tunnel printed.
+    - `DEMO_MCP_TOKEN`: the output of `openssl rand -hex 32`. Only callers with this token can use the tools, so nobody can go around Dome.
+
+    Start the server and leave it running:
+
+    ```bash
+    npm start
+    ```
+
+    Open another terminal in the folder that contains `examples`, and tell the import to use your server:
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_server_url=$(grep '^PUBLIC_URL=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_mcp_token=$(grep '^DEMO_MCP_TOKEN=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    Use this terminal for the rest of the tutorial, because every import reads these values.
+  </Tab>
+</Tabs>
+
+### Import the workspace
+
+From the folder that contains `examples`, change to the app's folder:
+
+```bash
+cd examples/demo-festival-planner
+```
+
+Run the import for your model provider. To use a different model, edit `model` in that file first.
+
+<Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+  <Tab value="Anthropic">
+    ```bash
+    dome import dome/dome.tf ../models/anthropic.tf
+    ```
+  </Tab>
+  <Tab value="OpenAI">
+    ```bash
+    dome import dome/dome.tf ../models/openai.tf
+    ```
+  </Tab>
+  <Tab value="Gemini">
+    ```bash
+    dome import dome/dome.tf ../models/gemini.tf
+    ```
+  </Tab>
+</Tabs>
+
+<Accordions>
+  <Accordion title="See dome/dome.tf">
+    The [dome/dome.tf](https://github.com/dome-systems/examples/blob/main/demo-festival-planner/dome/dome.tf) file defines four agents on one gateway: a planner, and scouts for the lineup, the weather, and the food. Their rules give each scout exactly one tool and give the planner none.
+
+    ```hcl title="dome/dome.tf"
+    # Everything Dome needs for this demo except the model, which is in ../models:
+    #   dome import dome/dome.tf ../models/anthropic.tf
+    # Import matches by name, creates what is missing, and never deletes.
+    terraform {
+      required_providers {
+        dome = { source = "dome-systems/dome", version = ">= 0.1.0" }
+      }
+    }
+
+    variable "workspace_id" { type = string }
+
+    # The tool server Dome hosts for these demos. To run your own, set this to its address.
+    variable "demo_server_url" {
+      type        = string
+      default     = "https://examples.domesystems.ai/api"
+      description = "The public address of demo-servers, for example https://example.trycloudflare.com."
+    }
+
+    # The hosted server is open, so this is not a secret. Your own server needs a real one.
+    variable "demo_mcp_token" {
+      type        = string
+      sensitive   = true
+      default     = "public"
+      description = "DEMO_MCP_TOKEN from demo-servers/.env."
+    }
+
+    resource "dome_gateway" "festival_planner" {
+      workspace_id = var.workspace_id
+      name         = "festival-planner"
+    }
+
+    resource "dome_mcp_connection" "festival" {
+      workspace_id  = var.workspace_id
+      name          = "festival"
+      protocol      = "streamable-http"
+      url           = "${var.demo_server_url}/festival/mcp"
+      auth_method   = "none"
+      headers       = [{ name = "x-demo-token", source = "secret", secret = "DEMO_TOKEN" }]
+      secret_values = { DEMO_TOKEN = var.demo_mcp_token }
+    }
+
+    resource "dome_gateway_tool_source" "festival" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.festival_planner.name
+      mcp_connection = dome_mcp_connection.festival.name
+    }
+
+    # demo_model is defined in the provider file you choose from ../models.
+    resource "dome_gateway_llm_model" "demo_model" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.festival_planner.name
+      llm_connection = dome_llm_connection.demo_model.name
+    }
+
+    # The planner writes the plan. It has no tools of its own.
+    resource "dome_agent" "festival_planner" {
+      workspace_id     = var.workspace_id
+      name             = "festival-planner"
+      allowed_gateways = [dome_gateway.festival_planner.name]
+    }
+
+    resource "dome_agent_rules_bundle" "festival_planner" {
+      workspace_id = var.workspace_id
+      agent        = dome_agent.festival_planner.name
+      files = {
+        "planner.cedar" = <<-EOT
+          @id("planner.no_tools")
+          forbid(
+              principal is Dome::Agent,
+              action == Dome::Action::"mcp:call",
+              resource is Dome::MCPTool
+          );
+        EOT
+      }
+    }
+
+    # Three scouts, one tool each.
+    resource "dome_agent" "lineup_scout" {
+      workspace_id     = var.workspace_id
+      name             = "lineup-scout"
+      allowed_gateways = [dome_gateway.festival_planner.name]
+    }
+
+    resource "dome_agent_rules_bundle" "lineup_scout" {
+      workspace_id = var.workspace_id
+      agent        = dome_agent.lineup_scout.name
+      files = {
+        "scout.cedar" = <<-EOT
+          @id("scout.one_tool")
+          forbid(
+              principal is Dome::Agent,
+              action == Dome::Action::"mcp:call",
+              resource is Dome::MCPTool
+          )
+          unless { resource.name == "festival/get_lineup" };
+        EOT
+      }
+    }
+
+    resource "dome_agent" "weather_scout" {
+      workspace_id     = var.workspace_id
+      name             = "weather-scout"
+      allowed_gateways = [dome_gateway.festival_planner.name]
+    }
+
+    resource "dome_agent_rules_bundle" "weather_scout" {
+      workspace_id = var.workspace_id
+      agent        = dome_agent.weather_scout.name
+      files = {
+        "scout.cedar" = <<-EOT
+          @id("scout.one_tool")
+          forbid(
+              principal is Dome::Agent,
+              action == Dome::Action::"mcp:call",
+              resource is Dome::MCPTool
+          )
+          unless { resource.name == "festival/get_forecast" };
+        EOT
+      }
+    }
+
+    resource "dome_agent" "food_scout" {
+      workspace_id     = var.workspace_id
+      name             = "food-scout"
+      allowed_gateways = [dome_gateway.festival_planner.name]
+    }
+
+    resource "dome_agent_rules_bundle" "food_scout" {
+      workspace_id = var.workspace_id
+      agent        = dome_agent.food_scout.name
+      files = {
+        "scout.cedar" = <<-EOT
+          @id("scout.one_tool")
+          forbid(
+              principal is Dome::Agent,
+              action == Dome::Action::"mcp:call",
+              resource is Dome::MCPTool
+          )
+          unless { resource.name == "festival/get_food_stalls" };
+        EOT
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="See the model provider file">
+    <Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+      <Tab value="Anthropic">
+        The [models/anthropic.tf](https://github.com/dome-systems/examples/blob/main/models/anthropic.tf) file defines one model connection for Anthropic, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/anthropic.tf"
+        # The model for a demo, on Anthropic. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "anthropic_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "anthropic"
+          provider_config     = jsonencode({ model = "claude-sonnet-5-6" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "x-api-key"
+          secret_values       = { "x-api-key" = var.anthropic_api_key }
+        }
+        ```
+      </Tab>
+      <Tab value="OpenAI">
+        The [models/openai.tf](https://github.com/dome-systems/examples/blob/main/models/openai.tf) file defines one model connection for OpenAI, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/openai.tf"
+        # The model for a demo, on OpenAI. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "openai_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "openai"
+          provider_config     = jsonencode({ model = "gpt-6.1-sol" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "Authorization"
+          secret_values       = { Authorization = "Bearer ${var.openai_api_key}" }
+        }
+        ```
+      </Tab>
+      <Tab value="Gemini">
+        The [models/gemini.tf](https://github.com/dome-systems/examples/blob/main/models/gemini.tf) file defines one model connection for Gemini, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/gemini.tf"
+        # The model for a demo, on Gemini through Google Vertex AI. Dome's Google
+        # provider uses a Google Cloud service account, not an AI Studio API key.
+        # Pass this file to dome import next to the demo's own file.
+        variable "google_project_id" { type = string }
+
+        variable "google_service_account_json" {
+          type        = string
+          sensitive   = true
+          description = "The full JSON key of a service account with the Vertex AI User role."
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "google"
+          provider_config     = jsonencode({ model = "gemini-3.8-flash", project = var.google_project_id, location = "global" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "service_account_json"
+          secret_values       = { service_account_json = var.google_service_account_json }
+        }
+        ```
+      </Tab>
+    </Tabs>
+  </Accordion>
+</Accordions>
+
+Dome asks for your provider's key.
+
+### Run the app
+
+Create a key for each agent. Each command shows its key once, and the gateway's address.
+
+```bash
+dome agents create-key festival-planner --name local
+```
+
+```bash
+dome agents create-key lineup-scout --name local
+```
+
+```bash
+dome agents create-key weather-scout --name local
+```
+
+```bash
+dome agents create-key food-scout --name local
+```
+
+```bash
+cp .env.example .env.local
+```
+
+Set these values in `.env.local`:
+
+- `DOME_AGENT_TOKEN`: the `festival-planner` key.
+- `LINEUP_SCOUT_TOKEN`: the `lineup-scout` key.
+- `WEATHER_SCOUT_TOKEN`: the `weather-scout` key.
+- `FOOD_SCOUT_TOKEN`: the `food-scout` key.
+- `DOME_GATEWAY_URL`: the gateway address, without `/mcp` or `/v1` at the end.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Select **Plan my Saturday. I like folk and hate queues**. The three scouts report within a few seconds of each other, and the planner writes one plan.
+
+![A plan for Saturday. The See how panel shows one tool call from each scout](/images/tutorials/examples/run-agents-in-parallel/three-scouts.webp)
+
+<Accordions>
+  <Accordion title="Troubleshooting">
+    - **The import cannot reach the tool server.** Open [the hosted server's status](https://examples.domesystems.ai/api/health), or your tunnel address followed by `/health`. If your own does not answer, the tunnel or server has stopped.
+    - **Your own server's tunnel address changed.** Update `PUBLIC_URL`, restart the server, repeat the `export` commands, and run the same import.
+    - **The app shows a 401.** Check the keys. A key made moments ago can take a minute or two to work.
+    - **The model reports an error.** Your provider's key may be wrong. Run the import again and enter it once more.
+  </Accordion>
+</Accordions>
+
+## See how it works
+
+Every scout has the same short rule, with a different tool in it:
+
+```cedar title="From dome/dome.tf"
+forbid(
+    principal is Dome::Agent,
+    action == Dome::Action::"mcp:call",
+    resource is Dome::MCPTool
+)
+unless { resource.name == "festival/get_forecast" };
+```
+
+The parallel part is ordinary app code. It starts all three scouts together, and gives them one activity ID to share:
+
+```ts title="From src/app/api/chat/route.ts"
+const activity = crypto.randomUUID();
+const reports = await Promise.allSettled(
+  SCOUTS.map(({ name, key, job }) => /* ask one scout, with its own key */),
+);
+```
+
+`allSettled` waits for every scout, even if one fails. The planner then works with what it has.
+
+## Send a scout too far
+
+Select **See how**. Each scout made one call, and the planner made none.
+
+Now select **Ask the weather scout to check the lineup as well**. The weather scout tries, and Dome refuses it. The other two scouts are not affected, and you still get an answer.
+
+![The weather scout’s call for the lineup is Refused, and the plan still arrives](/images/tutorials/examples/run-agents-in-parallel/refused.webp)
+
+The same check from the command line prints `DENY`:
+
+```bash
+dome rules simulate --agent weather-scout --action mcp:call --resource festival/get_lineup
+```
+
+## Check the evidence
+
+**See how** shows what the app received. The [audit log](/docs/operate/audit) shows what Dome decided:
+
+The end of the **See how** panel shows the activity ID that all four agents shared. Use it to find the whole request:
+
+```bash
+dome audit query --activity-id <activity-id> --compact
+```
+
+You see every scout's calls together, including the refused one. The app sends the ID in the `x-dome-activity-id` header.
+
+## Use this in your own app
+
+This pattern is for different agents with different jobs. To give one agent the same job for every item in a list, use [fan-out](/tutorials/examples/governed-sandboxes) instead.
+
+Give each worker its own agent and key, even when they share a gateway. If they shared one key, they would share one set of rules, and the audit log could not tell them apart.
+
+If you write your own client for a recent version of Node, check that the calls really overlap. Node can queue requests to one host. [`packages/demo-kit/src/gateway.ts`](https://github.com/dome-systems/examples/blob/main/packages/demo-kit/src/gateway.ts) gives each call its own connection.
+
+## Clean up
+
+Stop the app, and the server and any tunnels if you ran them. Deleting the workspace is permanent and removes everything in it, including the stored keys:
+
+```bash
+dome workspaces delete tutorial-festival-planner
+```
+
+## Next steps
+
+You sent several agents out at the same time, each with its own key and one tool, and a fourth wrote the answer from what they found. Continue with:
+
+- [Hand off tasks with A2A](/tutorials/examples/hand-off-to-another-agent) to let one agent ask another, through Dome
+- [Fan out agents with governed sandboxes](/tutorials/examples/governed-sandboxes) to run one agent many times, once for each item in a list
+
+Refer to the following docs for the features you used:
+
+- [Agents](/docs/build/agents) to register an agent and create its key
+- [Rules](/docs/govern/rules) to narrow each agent to its own tool

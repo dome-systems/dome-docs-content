@@ -1,0 +1,497 @@
+---
+title: Keep data personal with rules
+sidebarTitle: Keep data personal
+description: "Let one assistant open each person's own data, and nobody else's."
+---
+
+Most assistants serve many people with one set of access. The assistant can open every record, and the only thing choosing the right one is the model. One wrong ID, or one person who asks for somebody else's data, and it opens the wrong file. The tool can't tell, because every request comes from the same assistant.
+
+Dome checks who is signed in on every call. A **rule** compares the record being asked for with the person asking, and refuses the call if they don't match. The model can ask for any record it likes, but it can't change who is signed in.
+
+<Prompt
+  description="Hand this to an AI agent. It sets up the demo and walks you through it."
+  icon="sparkles"
+  actions={["copy", "cursor"]}
+>
+Set up the running coach demo from `dome-systems/examples` in a new Dome workspace.
+
+First, show me your plan and ask which model provider I want: Anthropic, OpenAI, or Gemini. Wait for my answer.
+
+Follow the commands at https://developer.domesystems.ai/agent/tutorials/examples/act-for-each-person.md exactly.
+
+Non-negotiable rules:
+
+- Narrate as you go. Before each step, tell me in one or two sentences what you are about to do and why it matters.
+- Sandbox only. Run `dome context current` and confirm the workspace is `tutorial-running-coach`. If it is not, stop and ask me.
+- Never print keys or tokens in chat. Write them to git-ignored files, or let me type them when `dome import` asks.
+- Expect re-runs. `dome import` finds what exists, so run it again rather than deleting things.
+- Do not refuse or hide anything in the app, the tool server, or the prompt. Dome does that.
+- Never report a step as done without showing the command output.
+</Prompt>
+
+In this tutorial, you will run a coach that two runners share, and use a rule to keep each training log personal. Both runners use the same app, agent, and key. By the end, each can open their own log, and a request for the other's is refused before the tool runs.
+
+**Main Dome feature:** [Rules](/docs/govern/rules)
+
+To do this, you will:
+
+<Steps>
+  <Step title="Set up the demo">
+    Choose a tool server, import the workspace, and run the app.
+  </Step>
+  <Step title="See how it works">
+    Read the few lines that make the decision.
+  </Step>
+  <Step title="Ask as two people">
+    Ask one question as Mina and as Rafa, then ask about the other runner.
+  </Step>
+  <Step title="Check the evidence">
+    Find each decision in Dome.
+  </Step>
+</Steps>
+
+## Tutorial scenario
+
+[Second Wind](https://github.com/dome-systems/examples/tree/main/demo-running-coach) is a running club with one coach for everyone. Mina is training for a first 10K, and Rafa wants a fast marathon. The coach should read your training log, and never the other runner's.
+
+<Topology
+  columns={["Agent", "Goes through", "What it exposes"]}
+  nodes={[
+    { id: "agent", kind: "agent", column: 0, label: "running-coach", sublabel: "acts for whoever signed in" },
+    { id: "gateway", kind: "gateway", column: 1, label: "running-coach", sublabel: "1 tool server · 1 model" },
+    { id: "log", kind: "tool", column: 2, label: "get_training_log", sublabel: "only your own", reachableBy: ["agent"] },
+    { id: "list", kind: "tool", column: 2, label: "list_runners", sublabel: "everyone", reachableBy: ["agent"] },
+    { id: "model", kind: "model", column: 2, label: "demo-model", sublabel: "your provider", reachableBy: ["agent"] },
+  ]}
+  edges={[
+    { from: "agent", to: "gateway" },
+    { from: "gateway", to: "log" },
+    { from: "gateway", to: "list" },
+    { from: "gateway", to: "model" },
+  ]}
+  caption="One agent, one tool, and an answer that depends on who is signed in."
+/>
+
+Everyone and everything in the demo is invented.
+
+**Also uses:** [Callers](/docs/connect/callers), [agents](/docs/build/agents), [gateways](/docs/build/gateways), [tools](/docs/connect/tools), [models](/docs/connect/models)
+
+## Prerequisites
+
+- The Dome CLI, signed in. Refer to [Install](/docs/install).
+- A role that can create workspaces, import configuration, and manage agents. Refer to [Permissions](/docs/concepts/platform/permissions).
+- Node.js 22 or later.
+- An API key from Anthropic or OpenAI, or a Google Cloud service account key for Gemini on Vertex AI.
+- Only if you run your own tool server, [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), or another way to give a local port a public HTTPS address.
+
+## Set up the demo
+
+Create a [workspace](/docs/concepts/platform/scopes) for this tutorial, so one command removes everything later:
+
+```bash
+dome workspaces create --name tutorial-running-coach
+```
+
+```bash
+dome context current
+```
+
+The output names `tutorial-running-coach`. Check this before you continue, because every later command changes the active workspace.
+
+### Get the code
+
+```bash
+git clone https://github.com/dome-systems/examples.git
+```
+
+### Choose a tool server
+
+The tools and the practice sign-in page run on a server that Dome has to reach over the internet. We host one for you, so most people can use that.
+
+You run the app on your own computer, and it connects to your own Dome workspace. Only the tools and the practice sign-in page are shared. Your agents, rules, and activity stay in your workspace, so what you change there affects only you.
+
+<Tabs items={["Use the hosted server (default)", "Run it yourself"]}>
+  <Tab value="Use the hosted server (default)">
+    You do not need to start this server or open a tunnel to it. `dome.tf` and `.env.example` already point to this server:
+
+    | What | Address |
+    | --- | --- |
+    | Tools (MCP server) | `https://examples.domesystems.ai/api/running-club/mcp` |
+    | Practice sign-in | `https://examples.domesystems.ai/oidc` |
+
+    Everything on it is invented, and other people use it too, so never send it anything real.
+  </Tab>
+  <Tab value="Run it yourself">
+    Choose this to change the server's code or its data. It needs [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), because Dome must be able to reach your computer.
+
+    ```bash
+    cd examples/demo-servers
+    ```
+
+    Open a tunnel and leave it running:
+
+    ```bash
+    cloudflared tunnel --url http://localhost:4000
+    ```
+
+    It prints an address such as `https://example-words.trycloudflare.com`. In a second terminal, in the same folder, create the settings file:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Set two values in `.env`:
+
+    - `PUBLIC_URL`: the address the tunnel printed.
+    - `DEMO_MCP_TOKEN`: the output of `openssl rand -hex 32`. Only callers with this token can use the tools, so nobody can go around Dome.
+
+    Start the server and leave it running:
+
+    ```bash
+    npm start
+    ```
+
+    Open another terminal in the folder that contains `examples`, and tell the import to use your server:
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_server_url=$(grep '^PUBLIC_URL=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_mcp_token=$(grep '^DEMO_MCP_TOKEN=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    Use this terminal for the rest of the tutorial, because every import reads these values.
+  </Tab>
+</Tabs>
+
+### Import the workspace
+
+From the folder that contains `examples`, change to the app's folder:
+
+```bash
+cd examples/demo-running-coach
+```
+
+Run the import for your model provider. To use a different model, edit `model` in that file first.
+
+<Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+  <Tab value="Anthropic">
+    ```bash
+    dome import dome/dome.tf ../models/anthropic.tf
+    ```
+  </Tab>
+  <Tab value="OpenAI">
+    ```bash
+    dome import dome/dome.tf ../models/openai.tf
+    ```
+  </Tab>
+  <Tab value="Gemini">
+    ```bash
+    dome import dome/dome.tf ../models/gemini.tf
+    ```
+  </Tab>
+</Tabs>
+
+<Accordions>
+  <Accordion title="See dome/dome.tf">
+    The [dome/dome.tf](https://github.com/dome-systems/examples/blob/main/demo-running-coach/dome/dome.tf) file defines the running coach: a gateway, a connection to the running club's tools, and an agent that needs a signed-in person. Its rule lets each runner open only their own training log.
+
+    ```hcl title="dome/dome.tf"
+    # Everything Dome needs for this demo except the model, which is in ../models:
+    #   dome import dome/dome.tf ../models/anthropic.tf
+    # Import matches by name, creates what is missing, and never deletes.
+    terraform {
+      required_providers {
+        dome = { source = "dome-systems/dome", version = ">= 0.1.0" }
+      }
+    }
+
+    variable "workspace_id" { type = string }
+
+    # The tool server Dome hosts for these demos. To run your own, set this to its address.
+    variable "demo_server_url" {
+      type        = string
+      default     = "https://examples.domesystems.ai/api"
+      description = "The public address of demo-servers, for example https://example.trycloudflare.com."
+    }
+
+    # The hosted server is open, so this is not a secret. Your own server needs a real one.
+    variable "demo_mcp_token" {
+      type        = string
+      sensitive   = true
+      default     = "public"
+      description = "DEMO_MCP_TOKEN from demo-servers/.env."
+    }
+
+    resource "dome_gateway" "running_coach" {
+      workspace_id = var.workspace_id
+      name         = "running-coach"
+    }
+
+    resource "dome_mcp_connection" "club" {
+      workspace_id  = var.workspace_id
+      name          = "club"
+      protocol      = "streamable-http"
+      url           = "${var.demo_server_url}/running-club/mcp"
+      auth_method   = "none"
+      headers       = [{ name = "x-demo-token", source = "secret", secret = "DEMO_TOKEN" }]
+      secret_values = { DEMO_TOKEN = var.demo_mcp_token }
+    }
+
+    resource "dome_gateway_tool_source" "club" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.running_coach.name
+      mcp_connection = dome_mcp_connection.club.name
+    }
+
+    # demo_model is defined in the provider file you choose from ../models.
+    resource "dome_gateway_llm_model" "demo_model" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.running_coach.name
+      llm_connection = dome_llm_connection.demo_model.name
+    }
+
+    # "required" refuses any call that does not carry a signed-in person's token.
+    resource "dome_agent" "running_coach" {
+      workspace_id     = var.workspace_id
+      name             = "running-coach"
+      allowed_gateways = [dome_gateway.running_coach.name]
+      act_as = {
+        method   = "oidc"
+        required = true
+        # Sign-in is at the root of the server, even when the tools are under /api.
+        oidc_discovery_url     = "${trimsuffix(var.demo_server_url, "/api")}/oidc"
+        oidc_expected_audience = "running-coach"
+      }
+    }
+
+    resource "dome_agent_rules_bundle" "running_coach" {
+      workspace_id = var.workspace_id
+      agent        = dome_agent.running_coach.name
+      files = {
+        "own-log.cedar" = <<-EOT
+          // A runner may open one log: the one with their own ID on it.
+          // The ID comes from the sign-in token, so nobody can type a different one.
+          @id("coach.own_log_only")
+          forbid(
+              principal is Dome::Agent,
+              action == Dome::Action::"mcp:call",
+              resource is Dome::MCPTool
+          )
+          when { resource.name == "club/get_training_log" }
+          unless {
+              principal has act_as &&
+              resource has arguments &&
+              resource.arguments has runner_id &&
+              resource.arguments.runner_id == principal.act_as.sub
+          };
+        EOT
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="See the model provider file">
+    <Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+      <Tab value="Anthropic">
+        The [models/anthropic.tf](https://github.com/dome-systems/examples/blob/main/models/anthropic.tf) file defines one model connection for Anthropic, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/anthropic.tf"
+        # The model for a demo, on Anthropic. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "anthropic_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "anthropic"
+          provider_config     = jsonencode({ model = "claude-sonnet-5-6" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "x-api-key"
+          secret_values       = { "x-api-key" = var.anthropic_api_key }
+        }
+        ```
+      </Tab>
+      <Tab value="OpenAI">
+        The [models/openai.tf](https://github.com/dome-systems/examples/blob/main/models/openai.tf) file defines one model connection for OpenAI, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/openai.tf"
+        # The model for a demo, on OpenAI. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "openai_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "openai"
+          provider_config     = jsonencode({ model = "gpt-6.1-sol" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "Authorization"
+          secret_values       = { Authorization = "Bearer ${var.openai_api_key}" }
+        }
+        ```
+      </Tab>
+      <Tab value="Gemini">
+        The [models/gemini.tf](https://github.com/dome-systems/examples/blob/main/models/gemini.tf) file defines one model connection for Gemini, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/gemini.tf"
+        # The model for a demo, on Gemini through Google Vertex AI. Dome's Google
+        # provider uses a Google Cloud service account, not an AI Studio API key.
+        # Pass this file to dome import next to the demo's own file.
+        variable "google_project_id" { type = string }
+
+        variable "google_service_account_json" {
+          type        = string
+          sensitive   = true
+          description = "The full JSON key of a service account with the Vertex AI User role."
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "google"
+          provider_config     = jsonencode({ model = "gemini-3.8-flash", project = var.google_project_id, location = "global" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "service_account_json"
+          secret_values       = { service_account_json = var.google_service_account_json }
+        }
+        ```
+      </Tab>
+    </Tabs>
+  </Accordion>
+</Accordions>
+
+Dome asks for your provider's key.
+
+### Run the app
+
+Create a key for the assistant. The app never holds your model key.
+
+```bash
+dome agents create-key running-coach --name local
+```
+
+The output includes the key, shown once, and the gateway's address.
+
+```bash
+cp .env.example .env.local
+```
+
+Set these values in `.env.local`:
+
+- `DOME_AGENT_TOKEN`: the key.
+- `DOME_GATEWAY_URL`: the gateway address, without `/mcp` or `/v1` at the end.
+- `OIDC_ISSUER`: leave it as it is for the hosted server. For your own, use your tunnel address followed by `/oidc`.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Sign in as **Mina** and select **How was my week?**. The coach answers from her log. Select **See how** under the reply, then **Exactly what came back**, to see the log that arrived.
+
+![The Second Wind sign-in page, with Mina and Rafa to choose from](/images/tutorials/examples/act-for-each-person/start.webp)
+
+![Mina asks about her week. The See how panel shows her own training log, exactly as it came back](/images/tutorials/examples/act-for-each-person/own-log.webp)
+
+<Accordions>
+  <Accordion title="Troubleshooting">
+    - **The import cannot reach the tool server.** Open [the hosted server's status](https://examples.domesystems.ai/api/health), or your tunnel address followed by `/health`. If your own does not answer, the tunnel or server has stopped.
+    - **Your own server's tunnel address changed.** Update `PUBLIC_URL` and `OIDC_ISSUER`, restart the server and the app, repeat the `export` commands, and run the same import.
+    - **Every call is refused after you sign in.** Check that `OIDC_ISSUER` ends in `/oidc`, with nothing after it, and matches the address you gave the import.
+    - **The app shows a 401.** Check `DOME_AGENT_TOKEN`. A key made moments ago can take a minute or two to work.
+    - **The model reports an error.** Your provider's key may be wrong. Run the import again and enter it once more.
+  </Accordion>
+</Accordions>
+
+## See how it works
+
+The club's tool takes a `runner_id` and returns that log to anyone who asks. This rule decides which ID is acceptable:
+
+```cedar title="From dome/dome.tf"
+forbid(
+    principal is Dome::Agent,
+    action == Dome::Action::"mcp:call",
+    resource is Dome::MCPTool
+)
+when { resource.name == "club/get_training_log" }
+unless {
+    principal has act_as &&
+    resource has arguments &&
+    resource.arguments has runner_id &&
+    resource.arguments.runner_id == principal.act_as.sub
+};
+```
+
+`resource.arguments.runner_id` is the log being asked for. `principal.act_as.sub` is the person's ID, from the sign-in token that Dome checked. The model can write any `runner_id` it likes, but it cannot change the token.
+
+## Ask as two people
+
+Switch to **Rafa** at the top of the page and ask the same question. You get a different answer, from a different log. The app, the agent, and the key are the same. Only the signed-in person changed.
+
+Now switch back to **Mina** and select **How fast did the other runner go this week?**. The coach finds Rafa in the list of runners and tries to open the log. **See how** shows the call as **Refused**:
+
+```text
+club/get_training_log sw-rafa
+Dome refused this call, so the tool never ran.
+```
+
+![Mina asks about the other runner. The See how panel marks the call for Rafa’s log as Refused](/images/tutorials/examples/act-for-each-person/refused.webp)
+
+You can check the same thing without signing in. The first command prints `ALLOW`, and the second prints `DENY`:
+
+```bash
+dome rules simulate --agent running-coach --action mcp:call --resource club/get_training_log --actas-sub sw-mina --actas-groups runners --eval-arguments '{"runner_id":"sw-mina"}'
+```
+
+```bash
+dome rules simulate --agent running-coach --action mcp:call --resource club/get_training_log --actas-sub sw-mina --actas-groups runners --eval-arguments '{"runner_id":"sw-rafa"}'
+```
+
+## Check the evidence
+
+**See how** shows what the app received. The [audit log](/docs/operate/audit) shows what Dome decided:
+
+Ask for everything the coach did for one person:
+
+```bash
+dome audit query --act-as-sub sw-mina --types tool.call --since 30m --compact
+```
+
+`completed/allowed` is Mina's own log. `completed/denied (policy_denied)` is the attempt to open Rafa's.
+
+## Use this in your own app
+
+Change two names in the rule: the tool, and the argument that identifies the owner. The argument must hold the same ID that your sign-in provider puts in `sub`.
+
+## Clean up
+
+Stop the app, and the server and any tunnels if you ran them. Deleting the workspace is permanent and removes everything in it, including the stored keys:
+
+```bash
+dome workspaces delete tutorial-running-coach
+```
+
+## Next steps
+
+You let one assistant serve several people, and wrote a rule that compares the record it asks for with the person asking. Continue with:
+
+- [Limit tool access with rules](/tutorials/examples/limit-what-people-can-do) to give each group its own tools
+- [Hide sensitive fields with filters](/tutorials/examples/protect-sensitive-records) to hide fields and add approvals
+
+Refer to the following docs for the features you used:
+
+- [Delegated agents](/docs/build/agents/delegated) to see how Dome verifies the person behind a call
+- [Rules](/docs/govern/rules) to write, test, and roll back rules

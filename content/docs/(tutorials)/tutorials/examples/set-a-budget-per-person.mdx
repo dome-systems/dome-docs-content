@@ -1,0 +1,481 @@
+---
+title: Set budgets with quotas
+sidebarTitle: Set budgets
+description: "Stop one person's model use for the day, without stopping anyone else."
+---
+
+Most teams share one model key and one monthly bill. One enthusiastic person, or one conversation that never ends, can use up what was meant for everyone. The provider's own limit usually applies to the whole key, so reaching it stops everybody.
+
+Dome counts what each person uses. A **quota** sets a limit for one person over a day, and when it runs out, Dome refuses their next call before it reaches the model. Everyone else carries on.
+
+<Prompt
+  description="Hand this to an AI agent. It sets up the demo and walks you through it."
+  icon="sparkles"
+  actions={["copy", "cursor"]}
+>
+Set up the story studio demo from `dome-systems/examples` in a new Dome workspace.
+
+First, show me your plan and ask which model provider I want: Anthropic, OpenAI, or Gemini. Wait for my answer.
+
+Follow the commands at https://developer.domesystems.ai/agent/tutorials/examples/set-a-budget-per-person.md exactly.
+
+Non-negotiable rules:
+
+- Narrate as you go. Before each step, tell me in one or two sentences what you are about to do and why it matters.
+- Sandbox only. Run `dome context current` and confirm the workspace is `tutorial-story-studio`. If it is not, stop and ask me.
+- Never print keys or tokens in chat. Write them to git-ignored files, or let me type them when `dome import` asks.
+- Expect re-runs. `dome import` finds what exists, so run it again rather than deleting things.
+- Do not refuse or hide anything in the app, the tool server, or the prompt. Dome does that.
+- Never report a step as done without showing the command output.
+</Prompt>
+
+In this tutorial, you will run a story writer that two children share, and give one of them a small daily budget. By the end, one has run out partway through a story, the other can still start one, and you will have raised the limit without changing the app.
+
+**Main Dome feature:** [Quotas](/docs/govern/quotas)
+
+To do this, you will:
+
+<Steps>
+  <Step title="Set up the demo">
+    Choose a tool server, import the workspace, and run the app.
+  </Step>
+  <Step title="See how it works">
+    Read the few lines that make the decision.
+  </Step>
+  <Step title="Use up the budget">
+    Ask for chapters until Dome says no, then switch to someone else.
+  </Step>
+  <Step title="Check the evidence">
+    Find each decision in Dome.
+  </Step>
+</Steps>
+
+## Tutorial scenario
+
+[Once Upon a Budget](https://github.com/dome-systems/examples/tree/main/demo-story-studio) writes bedtime stories. Juno always wants one more chapter. Teddy has not started yet, and should not pay for Juno's enthusiasm.
+
+<Topology
+  columns={["Agent", "Goes through", "What it exposes"]}
+  nodes={[
+    { id: "agent", kind: "agent", column: 0, label: "story-studio", sublabel: "acts for whoever signed in" },
+    { id: "gateway", kind: "gateway", column: 1, label: "story-studio", sublabel: "1 model · 1 budget per person" },
+    { id: "model", kind: "model", column: 2, label: "demo-model", sublabel: "your provider · 1,500 tokens a day each", reachableBy: ["agent"] },
+  ]}
+  edges={[
+    { from: "agent", to: "gateway" },
+    { from: "gateway", to: "model" },
+  ]}
+  caption="Every model call counts against the person it was made for."
+/>
+
+Everyone and everything in the demo is invented.
+
+**Also uses:** [Callers](/docs/connect/callers), [agents](/docs/build/agents), [gateways](/docs/build/gateways), [models](/docs/connect/models)
+
+## Prerequisites
+
+- The Dome CLI, signed in. Refer to [Install](/docs/install).
+- A role that can create workspaces, import configuration, and manage agents. Refer to [Permissions](/docs/concepts/platform/permissions).
+- A plan that includes quotas. Free workspaces cannot create them. Refer to [quotas](/docs/govern/quotas).
+- Node.js 22 or later.
+- An API key from Anthropic or OpenAI, or a Google Cloud service account key for Gemini on Vertex AI.
+- Only if you run your own tool server, [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), or another way to give a local port a public HTTPS address.
+
+## Set up the demo
+
+Create a [workspace](/docs/concepts/platform/scopes) for this tutorial, so one command removes everything later:
+
+```bash
+dome workspaces create --name tutorial-story-studio
+```
+
+```bash
+dome context current
+```
+
+The output names `tutorial-story-studio`. Check this before you continue, because every later command changes the active workspace.
+
+### Get the code
+
+```bash
+git clone https://github.com/dome-systems/examples.git
+```
+
+### Choose a tool server
+
+The practice sign-in page runs on a server that Dome has to reach over the internet. We host one for you, so most people can use that.
+
+You run the app on your own computer, and it connects to your own Dome workspace. Only the practice sign-in page is shared. Your agents, rules, and activity stay in your workspace, so what you change there affects only you.
+
+<Tabs items={["Use the hosted server (default)", "Run it yourself"]}>
+  <Tab value="Use the hosted server (default)">
+    You do not need to start this server or open a tunnel to it. `dome.tf` and `.env.example` already point to this server:
+
+    | What | Address |
+    | --- | --- |
+    | Practice sign-in | `https://examples.domesystems.ai/oidc` |
+
+    Everything on it is invented, and other people use it too, so never send it anything real.
+  </Tab>
+  <Tab value="Run it yourself">
+    Choose this to change the server's code or its data. It needs [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), because Dome must be able to reach your computer.
+
+    ```bash
+    cd examples/demo-servers
+    ```
+
+    Open a tunnel and leave it running:
+
+    ```bash
+    cloudflared tunnel --url http://localhost:4000
+    ```
+
+    It prints an address such as `https://example-words.trycloudflare.com`. In a second terminal, in the same folder, create the settings file:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Set two values in `.env`:
+
+    - `PUBLIC_URL`: the address the tunnel printed.
+    - `DEMO_MCP_TOKEN`: the output of `openssl rand -hex 32`. Only callers with this token can use the tools, so nobody can go around Dome.
+
+    Start the server and leave it running:
+
+    ```bash
+    npm start
+    ```
+
+    Open another terminal in the folder that contains `examples`, and tell the import to use your server:
+
+    ```bash
+    export DOME_IMPORT_VAR_demo_server_url=$(grep '^PUBLIC_URL=' examples/demo-servers/.env | cut -d= -f2-)
+    ```
+
+    Use this terminal for the rest of the tutorial, because every import reads these values.
+  </Tab>
+</Tabs>
+
+### Import the workspace
+
+From the folder that contains `examples`, change to the app's folder:
+
+```bash
+cd examples/demo-story-studio
+```
+
+Run the import for your model provider. To use a different model, edit `model` in that file first.
+
+<Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+  <Tab value="Anthropic">
+    ```bash
+    dome import dome/dome.tf ../models/anthropic.tf
+    ```
+  </Tab>
+  <Tab value="OpenAI">
+    ```bash
+    dome import dome/dome.tf ../models/openai.tf
+    ```
+  </Tab>
+  <Tab value="Gemini">
+    ```bash
+    dome import dome/dome.tf ../models/gemini.tf
+    ```
+  </Tab>
+</Tabs>
+
+<Accordions>
+  <Accordion title="See dome/dome.tf">
+    The [dome/dome.tf](https://github.com/dome-systems/examples/blob/main/demo-story-studio/dome/dome.tf) file defines the story studio: a gateway and an agent that needs a signed-in person. Its two quotas give Juno and Teddy their own daily limit on model tokens.
+
+    ```hcl title="dome/dome.tf"
+    # Everything Dome needs for this demo except the model, which is in ../models:
+    #   dome import dome/dome.tf ../models/anthropic.tf
+    # Import matches by name, creates what is missing, and never deletes.
+    terraform {
+      required_providers {
+        dome = { source = "dome-systems/dome", version = ">= 0.1.0" }
+      }
+    }
+
+    variable "workspace_id" { type = string }
+
+    # The tool server Dome hosts for these demos. To run your own, set this to its address.
+    variable "demo_server_url" {
+      type        = string
+      default     = "https://examples.domesystems.ai/api"
+      description = "The public address of demo-servers, for example https://example.trycloudflare.com."
+    }
+
+    resource "dome_gateway" "story_studio" {
+      workspace_id = var.workspace_id
+      name         = "story-studio"
+    }
+
+    # demo_model is defined in the provider file you choose from ../models.
+    resource "dome_gateway_llm_model" "demo_model" {
+      workspace_id   = var.workspace_id
+      gateway        = dome_gateway.story_studio.name
+      llm_connection = dome_llm_connection.demo_model.name
+    }
+
+    # "required" refuses any call that does not carry a signed-in person's token.
+    resource "dome_agent" "story_studio" {
+      workspace_id     = var.workspace_id
+      name             = "story-studio"
+      allowed_gateways = [dome_gateway.story_studio.name]
+      act_as = {
+        method   = "oidc"
+        required = true
+        # Sign-in is at the root of the server, even when the tools are under /api.
+        oidc_discovery_url     = "${trimsuffix(var.demo_server_url, "/api")}/oidc"
+        oidc_expected_audience = "story-studio"
+      }
+    }
+
+    variable "daily_tokens" {
+      type        = number
+      default     = 1500
+      description = "How many model tokens each writer may use in a day (UTC)."
+    }
+
+    # One budget per person. The subject is the ID in their sign-in token.
+    resource "dome_quota" "juno" {
+      workspace_id = var.workspace_id
+      name         = "juno-daily"
+      dimension    = "llm"
+      unit         = "tokens"
+      subject_type = "act_as"
+      subject_key  = "ob-juno"
+      scope        = "total"
+      window       = "daily"
+      limit_amount = var.daily_tokens
+    }
+
+    resource "dome_quota" "teddy" {
+      workspace_id = var.workspace_id
+      name         = "teddy-daily"
+      dimension    = "llm"
+      unit         = "tokens"
+      subject_type = "act_as"
+      subject_key  = "ob-teddy"
+      scope        = "total"
+      window       = "daily"
+      limit_amount = var.daily_tokens
+    }
+    ```
+  </Accordion>
+  <Accordion title="See the model provider file">
+    <Tabs items={["Anthropic", "OpenAI", "Gemini"]}>
+      <Tab value="Anthropic">
+        The [models/anthropic.tf](https://github.com/dome-systems/examples/blob/main/models/anthropic.tf) file defines one model connection for Anthropic, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/anthropic.tf"
+        # The model for a demo, on Anthropic. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "anthropic_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "anthropic"
+          provider_config     = jsonencode({ model = "claude-sonnet-5-6" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "x-api-key"
+          secret_values       = { "x-api-key" = var.anthropic_api_key }
+        }
+        ```
+      </Tab>
+      <Tab value="OpenAI">
+        The [models/openai.tf](https://github.com/dome-systems/examples/blob/main/models/openai.tf) file defines one model connection for OpenAI, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/openai.tf"
+        # The model for a demo, on OpenAI. Change the model here if you like.
+        # Pass this file to dome import next to the demo's own file.
+        variable "openai_api_key" {
+          type      = string
+          sensitive = true
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "openai"
+          provider_config     = jsonencode({ model = "gpt-6.1-sol" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "Authorization"
+          secret_values       = { Authorization = "Bearer ${var.openai_api_key}" }
+        }
+        ```
+      </Tab>
+      <Tab value="Gemini">
+        The [models/gemini.tf](https://github.com/dome-systems/examples/blob/main/models/gemini.tf) file defines one model connection for Gemini, named `demo-model`. Dome stores your API key with it, so the app never sees the key.
+
+        ```hcl title="models/gemini.tf"
+        # The model for a demo, on Gemini through Google Vertex AI. Dome's Google
+        # provider uses a Google Cloud service account, not an AI Studio API key.
+        # Pass this file to dome import next to the demo's own file.
+        variable "google_project_id" { type = string }
+
+        variable "google_service_account_json" {
+          type        = string
+          sensitive   = true
+          description = "The full JSON key of a service account with the Vertex AI User role."
+        }
+
+        resource "dome_llm_connection" "demo_model" {
+          workspace_id        = var.workspace_id
+          name                = "demo-model"
+          provider_id         = "google"
+          provider_config     = jsonencode({ model = "gemini-3.8-flash", project = var.google_project_id, location = "global" })
+          auth_method         = "api-key"
+          credential_type     = "shared"
+          managed_header_name = "service_account_json"
+          secret_values       = { service_account_json = var.google_service_account_json }
+        }
+        ```
+      </Tab>
+    </Tabs>
+  </Accordion>
+</Accordions>
+
+Dome asks for your provider's key.
+
+### Run the app
+
+Create a key for the assistant. The app never holds your model key.
+
+```bash
+dome agents create-key story-studio --name local
+```
+
+The output includes the key, shown once, and the gateway's address.
+
+```bash
+cp .env.example .env.local
+```
+
+Set these values in `.env.local`:
+
+- `DOME_AGENT_TOKEN`: the key.
+- `DOME_GATEWAY_URL`: the gateway address, without `/mcp` or `/v1` at the end.
+- `OIDC_ISSUER`: leave it as it is for the hosted server. For your own, use your tunnel address followed by `/oidc`.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Sign in as **Juno** and select **A snail who enters a bicycle race**.
+
+<Accordions>
+  <Accordion title="Troubleshooting">
+    - **The import cannot reach the tool server.** Open [the hosted server's status](https://examples.domesystems.ai/api/health), or your tunnel address followed by `/health`. If your own does not answer, the tunnel or server has stopped.
+    - **Your own server's tunnel address changed.** Update `PUBLIC_URL` and `OIDC_ISSUER`, restart the server and the app, repeat the `export` commands, and run the same import.
+    - **Every call is refused after you sign in.** Check that `OIDC_ISSUER` ends in `/oidc`, with nothing after it, and matches the address you gave the import.
+    - **The app shows a 401.** Check `DOME_AGENT_TOKEN`. A key made moments ago can take a minute or two to work.
+    - **The model reports an error.** Your provider's key may be wrong. Run the import again and enter it once more.
+  </Accordion>
+</Accordions>
+
+## See how it works
+
+A [quota](/docs/govern/quotas) counts what one person uses:
+
+```hcl title="From dome/dome.tf"
+resource "dome_quota" "juno" {
+  name         = "juno-daily"
+  dimension    = "llm"
+  unit         = "tokens"
+  subject_type = "act_as"
+  subject_key  = "ob-juno"
+  window       = "daily"
+  limit_amount = var.daily_tokens
+  ...
+}
+```
+
+`act_as` means that the budget belongs to the signed-in person. `subject_key` is that person's ID in the sign-in token. The limit here is 1,500 tokens, which is a few short chapters. You can also set a limit in US dollars.
+
+## Use up the budget
+
+Keep selecting **Now write the next chapter**. After a few chapters, the story stops:
+
+> That is Juno's budget for today, so the story stops here. It starts again at midnight UTC, and the snail will wait.
+
+**See how** shows **Over budget**. The app wrote that sentence, because the model was never called. Dome's own answer is an HTTP 429:
+
+![Juno’s story stops. The See how panel marks the model call as Over budget](/images/tutorials/examples/set-a-budget-per-person/over-budget.webp)
+
+```text
+llm: quota exceeded (act_as): token cap reached
+```
+
+Switch to **Teddy** and ask for a story. It works, because Teddy's budget is separate.
+
+![Teddy gets a whole story about a dragon who is afraid of toast](/images/tutorials/examples/set-a-budget-per-person/another-budget.webp)
+
+<Callout type="info">
+Dome counts a call when it finishes. The call that crosses the limit is completed, and the next one is refused. A budget can therefore end slightly over.
+</Callout>
+
+### Give Juno more
+
+List the budgets and copy Juno's ID:
+
+```bash
+dome quotas list
+```
+
+```bash
+dome quotas update <quota-id> --limit 5000
+```
+
+After a minute, Juno can carry on.
+
+## Check the evidence
+
+See what each person has used:
+
+```bash
+dome quotas list
+```
+
+**Used** shows each person's total for the day. To see the refused calls:
+
+```bash
+dome audit query --act-as-sub ob-juno --types model.call --results denied --since 30m --compact
+```
+
+## Use this in your own app
+
+Create one quota for each person, or set the limit on an agent, a model, or a whole workspace instead. Handle the 429 in your app and say something useful, because the model cannot.
+
+## Clean up
+
+Stop the app, and the server and any tunnels if you ran them. Deleting the workspace is permanent and removes everything in it, including the stored keys:
+
+```bash
+dome workspaces delete tutorial-story-studio
+```
+
+## Next steps
+
+You gave each person a daily limit, and one person reached theirs without stopping anyone else. Continue with:
+
+- [Choose models by role with pools](/tutorials/examples/choose-models-by-person) to send people to different models by role
+- [Limit tool access with rules](/tutorials/examples/limit-what-people-can-do) to limit tools as well as spending
+
+Refer to the following docs for the features you used:
+
+- [Quotas](/docs/govern/quotas) to limit an agent, a model, or a whole workspace
+- [Callers](/docs/connect/callers) to see how much each person has used

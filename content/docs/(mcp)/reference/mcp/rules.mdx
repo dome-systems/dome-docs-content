@@ -19,6 +19,8 @@ Deploy a bundle of Cedar authorization rules. Each file has a name and Cedar pol
 |-----------|------|----------|-------------|
 | `files` | array | Yes | Array of `{name, content}` objects — Cedar rule files |
 | `name` | string | No | Optional friendly display name for this rule bundle |
+| `base_bundle_id` | string | No | `bundle.id` returned by `dome_rules_get_active`, or an empty string when there was no bundle. Refuses a deploy when the active bundle changed. |
+| `loaded_refs` | array | No | `bundle.display_refs` returned by `dome_rules_get_active`. Refuses a deploy when a referenced name now identifies a different resource. |
 | `scope_kind` | string | No | Scope kind: `tenant`, `workspace`, `agent` (defaults to `workspace` if a workspace context is active) |
 | `scope_id` | string | No | Scope ID (workspace or agent UUID) |
 
@@ -43,7 +45,7 @@ Deploy a bundle of Cedar authorization rules. Each file has a name and Cedar pol
   Cedar policies use a declarative syntax. Use `dome_rules_validate` to check syntax before deploying.
 </Callout>
 
-The response includes an advisory `warnings` array. After a successful
+The response includes an advisory `warnings` array. Supply `base_bundle_id` and `loaded_refs` from `dome_rules_get_active` when you edit a bundle. The deploy then refuses stale base bundles, references whose names now identify something else, and rules that can never match or that would allow every request. After a successful
 deploy, the control plane walks every policy for `Dome::MCPTool`
 references and cross-checks each `(connection, tool)` pair against the
 workspace's persisted MCP tool catalog. Mismatches surface as

@@ -1,0 +1,127 @@
+---
+title: Choose a pattern
+sidebarTitle: Choose a pattern
+description: "Match what you want to build to the Dome resources it needs, and the check that proves it works."
+---
+
+Most Dome apps combine a few patterns. Find what you want to build, create the parts in order, and finish with the check.
+
+<Prompt
+  description="Hand this to an AI agent, then describe the app you want."
+  icon="sparkles"
+  actions={["copy", "cursor"]}
+>
+Help me build a demo app governed by Dome.
+
+Read https://developer.domesystems.ai/agent/tutorials/examples/choose-a-pattern.md first, and use its patterns. Ask me what I want to build. If it involves Slack, ask who is speaking: the agent or the person. Then show me which patterns you will combine, what you will create in Dome, and how you will prove it works. Wait for my approval before you create anything.
+</Prompt>
+
+## Start here
+
+| You want | Create, in this order | Prove it with |
+| --- | --- | --- |
+| An agent that uses a model and tools | Gateway, tool, model, managed agent, rule | One call allowed and one refused |
+| A chat app that uses a model and tools | Gateway, tool, model, agent, rule, agent key | One call allowed and one refused |
+| Something that runs every morning | Gateway, tool, model, managed agent, rule, schedule trigger | `dome triggers fire`, then read the run |
+| Something that reacts to an event | The same, with a webhook trigger and a signed sender | A signed request starts a run, and a repeat does not |
+
+### Who runs the agent?
+
+Start with a [managed agent](/docs/build/agents/managed) when the agent does a job by itself. Dome runs it, so you have no agent to host. Use an [external agent](/docs/build/agents/external), which runs in your own code, when you need one of these:
+
+- **A live chat.** Each managed run starts fresh, and its answer comes back separately. An external agent answers on the same call.
+- **Your own code** in the agent's loop.
+- **Different agents working at the same moment.** Dome queues managed runs. In our tests, three agents started by one trigger ran one after another.
+- **Another agent to call it.** A managed agent cannot be asked over [A2A](/docs/connect/a2a).
+- **Probes.** [Probes](/docs/govern/probes) cannot test a managed agent.
+
+Both can act for a signed-in person. A managed run does so only when a signed webhook starts it. For a full comparison, refer to [Choose between managed and external](/docs/build/agents#choose-between-managed-and-external).
+
+You can use both kinds together. A guard on a gateway covers every agent that uses it. A rule covers one agent, or the whole workspace.
+
+## Add control
+
+| You want | Use | Remember |
+| --- | --- | --- |
+| Only some of a tool server's tools | A [rule](/docs/govern/rules) with `forbid … unless` | A gateway gives an agent every tool on it, so narrow it |
+| A tool limited to one channel, folder, or account | A rule on `resource.arguments` | Check that the argument exists before you compare it |
+| A field hidden from the model | A JSON [filter](/docs/govern/guards) on the tool's response | It covers every agent on the connection, and does not read sentences |
+| Something that must never be sent | A filter on the request | It runs before the other system sees the call |
+| Each person limited to their own records | A rule that compares an argument with the signed-in person | Follow [Keep data personal with rules](/tutorials/examples/act-for-each-person) |
+| Different tools for different groups | A rule on the person's groups | Follow [Limit tool access with rules](/tutorials/examples/limit-what-people-can-do) |
+| Words that must never reach the model | A text [guard](/docs/govern/guards) on the gateway | Follow [Block protected words with guards](/tutorials/examples/block-spoilers) |
+| Each run isolated in its own sandbox | [Compute](/docs/build/compute), in preview | Follow [Fan out agents with governed sandboxes](/tutorials/examples/governed-sandboxes) |
+| A human in the loop, to approve a call first | An [escalation](/docs/govern/escalations), in preview | Follow [Add a human in the loop with escalations](/tutorials/examples/approve-a-sensitive-action) |
+| A spending limit | A [quota](/docs/govern/quotas) | Follow [Set budgets with quotas](/tutorials/examples/set-a-budget-per-person) |
+| A backup when a model fails | One [pool](/docs/connect/pools) with two members | Follow [Switch failed models with pools](/tutorials/examples/switch-when-a-model-fails) |
+| A different model for some people | Two [pools](/docs/connect/pools) | Follow [Choose models by role with pools](/tutorials/examples/choose-models-by-person) |
+
+## Use what belongs to one person
+
+First ask who checks the person's identity: the tool, or you?
+
+| You want | Use | Remember |
+| --- | --- | --- |
+| A service where each person has a login, such as a calendar | A tool with OAuth and `per-user` credentials | Follow [Connect personal accounts with tools](/tutorials/examples/connect-your-own-account) |
+| Your own server to know who is asking | An `actas` header on the tool | Follow [Search personal files with callers](/tutorials/examples/search-shared-and-personal-documents) |
+| Tools in Cursor or Claude Code without a shared key | [Interactive access](/docs/build/gateways/interactive-mcp-access) on the gateway | Follow [Share tools in editors with gateways](/tutorials/examples/use-company-tools-from-your-editor) |
+
+## Test before you launch
+
+| You want | Use | Remember |
+| --- | --- | --- |
+| To find what a stranger could talk your agent into | [Probes](/docs/govern/probes), in preview | Follow [Find weaknesses with probes](/tutorials/examples/attack-your-own-agent) |
+| To find code that goes around Dome | An [app](/docs/build/apps) and [code scanning](/docs/build/code), in preview | Follow [Find ungoverned calls with code scanning](/tutorials/examples/check-your-agents-code) |
+
+## Use more than one agent
+
+| You want | Use | Remember |
+| --- | --- | --- |
+| One agent to ask another | [A2A](/docs/connect/a2a), and a rule on who asked | Follow [Hand off tasks with A2A](/tutorials/examples/hand-off-to-another-agent) |
+| Several agents working at once, each with a different job | One external agent and key for each | Follow [Run agents in parallel](/tutorials/examples/run-agents-in-parallel) |
+| The same job for every item in a list | [Fan-out](/docs/build/agents/managed#fan-out-a-managed-run) of one managed agent, in preview | It needs your own [compute](/docs/build/compute). Follow [Fan out agents with governed sandboxes](/tutorials/examples/governed-sandboxes) |
+| An agent that runs by itself | A managed agent and a schedule | Follow [Schedule agents with triggers](/tutorials/examples/run-an-agent-every-morning) |
+
+## Connect Slack
+
+Start with one question: who is speaking, the agent or the person?
+
+**The agent.** It has its own name and picture, and posts as itself. Follow [Build a Slack bot with triggers](/tutorials/examples/borrow-bot).
+
+**The person.** The assistant acts in Slack as whoever is using it. This needs two things that Borrow Bot does not have:
+
+- Slack credentials for each person. [Connect personal accounts with tools](/tutorials/examples/connect-your-own-account) shows this part with a calendar.
+- A verified identity for each person. It can come from a Dome sign-in, with [interactive access](/docs/build/gateways/interactive-mcp-access), or from your own app's sign-in, with [delegated agents](/docs/build/agents/delegated).
+
+We have not tested the second setup with Slack.
+
+If the agent is speaking, decide which way the messages go:
+
+| Direction | What to create | Code to run |
+| --- | --- | --- |
+| Dome tells Slack about an event | A Slack app with an incoming webhook, and a [webhook subscription](/docs/operate/webhooks) | None |
+| The agent posts to Slack | A Slack app, a post-message tool with its bot token, and a rule naming the channel | A small tool |
+| A Slack message starts the agent | The parts above, a managed agent, and a [webhook trigger](/docs/build/triggers) | The tool and a small relay |
+
+Borrow Bot does all three.
+
+## Set up with one command
+
+The examples describe their workspace in files, which `dome import` applies together. For Borrow Bot, one file is the demo and one is the model provider:
+
+```bash
+dome import dome/dome.tf ../models/anthropic.tf
+```
+
+Swap the second file to change provider. Refer to [Import and export](/docs/manage/import-export).
+
+## See them working
+
+<IconCards>
+  <IconCard icon="fingerprint" title="Hide sensitive fields with filters" href="/tutorials/examples/protect-sensitive-records">
+    Three signed-in people, with fields, roles, and approvals.
+  </IconCard>
+  <IconCard icon="message-square" title="Build a Slack bot with triggers" href="/tutorials/examples/borrow-bot">
+    A managed agent with a schedule, a webhook, and its own Slack identity.
+  </IconCard>
+</IconCards>

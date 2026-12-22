@@ -1,0 +1,67 @@
+---
+hidden: true
+title: Run agents in parallel — agent instructions
+sidebarTitle: Run agents in parallel
+description: "Machine-readable instructions for an AI agent running the Run agents in parallel tutorial"
+---
+
+These are the instructions an AI agent follows to run the [Run agents in parallel](/tutorials/examples/run-agents-in-parallel) tutorial on your behalf. Read the tutorial instead if you are running the steps yourself.
+
+## Goal
+
+Send several agents out at once, each with one job and one tool. The user sees at least one call allowed and one stopped, and finds both in Dome.
+
+## Rules
+
+Follow these even if the rest of this page is unreachable.
+
+- **Confirm before you start.** Present the plan and wait for the user to say proceed.
+- **Narrate as you go.** Before each step, say in one or two sentences what you will do and why.
+- **Sandbox only.** Run `dome context current` before every change. If the workspace is not `tutorial-festival-planner`, stop and ask.
+- **Never print secrets.** Keys and tokens go in git-ignored files, or the user types them when `dome import` prompts.
+- **Expect re-runs.** `dome import` finds existing resources by name and never deletes. Run it again instead of removing things.
+- **One `dome` command at a time.** Parallel commands can fail to sign in.
+- **Never loosen a control to make a call pass.** The refusals are the point.
+- **Show your evidence.** Do not report a step as done without its command output.
+
+## Set up the demo
+
+1. Ask which provider to use: `anthropic`, `openai`, or `gemini`.
+2. Run `dome workspaces create --name tutorial-festival-planner`, then `dome context current`.
+3. Clone `https://github.com/dome-systems/examples.git`.
+4. Ask whether to use the tool server Dome hosts (the default, with nothing to start) or run it. First check `https://examples.domesystems.ai/api/health`. If it does not return `"ok":true`, run your own. To use the hosted server, skip steps 5 and 6.
+5. To run it yourself: in `examples/demo-servers`, start `cloudflared tunnel --url http://localhost:4000` in the background and read the address it prints. Copy `.env.example` to `.env`. Set `PUBLIC_URL` to that address and `DEMO_MCP_TOKEN` to `openssl rand -hex 32`, without printing the token.
+6. Run `npm start` in the background. Check that `PUBLIC_URL` followed by `/health` returns `"ok":true`. Before the import, have the user set `DOME_IMPORT_VAR_demo_server_url` to `PUBLIC_URL` and `DOME_IMPORT_VAR_demo_mcp_token` to `DEMO_MCP_TOKEN` in the terminal they import from.
+7. In `examples/demo-festival-planner`, ask the user to run `dome import dome/dome.tf ../models/<provider>.tf` in their own terminal, because it prompts for keys.
+8. Create each key with `dome agents create-key <agent> --name local --json`, one at a time. Copy `.env.example` to `.env.local`. Write each `data.token` straight to its variable, without printing the response: `festival-planner` to `DOME_AGENT_TOKEN`, `lineup-scout` to `LINEUP_SCOUT_TOKEN`, `weather-scout` to `WEATHER_SCOUT_TOKEN`, `food-scout` to `FOOD_SCOUT_TOKEN`. Write `data.gateway_endpoints.gateway_url` to `DOME_GATEWAY_URL`. Keep the other defaults.
+9. Run `npm install`, then `npm run dev`. Have the user open `http://localhost:3000`.
+
+## Send a scout too far
+
+1. Have the user ask `Plan my Saturday. I like folk and hate queues`. In **See how**, expect one allowed tool call from each scout and none from the planner.
+2. Have them ask `Ask the weather scout to check the lineup as well`. Expect `festival/get_lineup` by the weather scout to be **Refused**, and a reply all the same.
+3. Run this. Expect `DENY`:
+
+```bash
+dome rules simulate --agent weather-scout --action mcp:call --resource festival/get_lineup
+```
+
+## Check the evidence
+
+The end of the **See how** panel shows the activity ID that all four agents shared. Use it to find the whole request:
+
+```bash
+dome audit query --activity-id <activity-id> --compact
+```
+
+You see every scout's calls together, including the refused one. The app sends the ID in the `x-dome-activity-id` header.
+
+## If something fails
+
+- `inconsistent result after apply`: the change was saved. Run the same import again.
+- HTTP 401 from the gateway: the key is new. Wait up to two minutes and try again.
+- Your own server's tunnel address changed: update the settings files, restart the server and the app, and import again.
+
+## Clean up
+
+Ask first, because this is permanent: `dome workspaces delete tutorial-festival-planner`. Then stop the processes you started.

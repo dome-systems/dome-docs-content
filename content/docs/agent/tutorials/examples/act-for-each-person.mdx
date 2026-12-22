@@ -1,0 +1,70 @@
+---
+hidden: true
+title: Keep data personal with rules — agent instructions
+sidebarTitle: Keep data personal with rules
+description: "Machine-readable instructions for an AI agent running the Keep data personal with rules tutorial"
+---
+
+These are the instructions an AI agent follows to run the [Keep data personal with rules](/tutorials/examples/act-for-each-person) tutorial on your behalf. Read the tutorial instead if you are running the steps yourself.
+
+## Goal
+
+Let one assistant open each person's own data, and nobody else's. The user sees at least one call allowed and one stopped, and finds both in Dome.
+
+## Rules
+
+Follow these even if the rest of this page is unreachable.
+
+- **Confirm before you start.** Present the plan and wait for the user to say proceed.
+- **Narrate as you go.** Before each step, say in one or two sentences what you will do and why.
+- **Sandbox only.** Run `dome context current` before every change. If the workspace is not `tutorial-running-coach`, stop and ask.
+- **Never print secrets.** Keys and tokens go in git-ignored files, or the user types them when `dome import` prompts.
+- **Expect re-runs.** `dome import` finds existing resources by name and never deletes. Run it again instead of removing things.
+- **One `dome` command at a time.** Parallel commands can fail to sign in.
+- **Never loosen a control to make a call pass.** The refusals are the point.
+- **Show your evidence.** Do not report a step as done without its command output.
+
+## Set up the demo
+
+1. Ask which provider to use: `anthropic`, `openai`, or `gemini`.
+2. Run `dome workspaces create --name tutorial-running-coach`, then `dome context current`.
+3. Clone `https://github.com/dome-systems/examples.git`.
+4. Ask whether to use the tool server Dome hosts (the default, with nothing to start) or run it. First check `https://examples.domesystems.ai/api/health`. If it does not return `"ok":true`, run your own. To use the hosted server, skip steps 5 and 6.
+5. To run it yourself: in `examples/demo-servers`, start `cloudflared tunnel --url http://localhost:4000` in the background and read the address it prints. Copy `.env.example` to `.env`. Set `PUBLIC_URL` to that address and `DEMO_MCP_TOKEN` to `openssl rand -hex 32`, without printing the token.
+6. Run `npm start` in the background. Check that `PUBLIC_URL` followed by `/health` returns `"ok":true`. Before the import, have the user set `DOME_IMPORT_VAR_demo_server_url` to `PUBLIC_URL` and `DOME_IMPORT_VAR_demo_mcp_token` to `DEMO_MCP_TOKEN` in the terminal they import from.
+7. In `examples/demo-running-coach`, ask the user to run `dome import dome/dome.tf ../models/<provider>.tf` in their own terminal, because it prompts for keys.
+8. Create a key with `dome agents create-key <agent> --name local --json`, one at a time. Copy `.env.example` to `.env.local`. Write each `data.token` straight to its variable, without printing the response: `running-coach` to `DOME_AGENT_TOKEN`. Write `data.gateway_endpoints.gateway_url` to `DOME_GATEWAY_URL`. Keep `OIDC_ISSUER` as it is for the hosted server. For your own, set it to `PUBLIC_URL` followed by `/oidc`. Keep the other defaults.
+9. Run `npm install`, then `npm run dev`. Have the user open `http://localhost:3000`.
+
+## Ask as two people
+
+1. Have the user, as Mina, ask `How was my week?`. Expect `club/get_training_log` with `sw-mina` to be allowed.
+2. Have them switch to Rafa and ask again. Expect a different answer.
+3. As Mina, have them ask `How fast did the other runner go this week?`. Expect `club/get_training_log` with `sw-rafa` to be **Refused**.
+4. Run both simulations. Expect `ALLOW`, then `DENY`:
+
+```bash
+dome rules simulate --agent running-coach --action mcp:call --resource club/get_training_log --actas-sub sw-mina --actas-groups runners --eval-arguments '{"runner_id":"sw-mina"}'
+dome rules simulate --agent running-coach --action mcp:call --resource club/get_training_log --actas-sub sw-mina --actas-groups runners --eval-arguments '{"runner_id":"sw-rafa"}'
+```
+
+## Check the evidence
+
+Ask for everything the coach did for one person:
+
+```bash
+dome audit query --act-as-sub sw-mina --types tool.call --since 30m --compact
+```
+
+`completed/allowed` is Mina's own log. `completed/denied (policy_denied)` is the attempt to open Rafa's.
+
+## If something fails
+
+- `inconsistent result after apply`: the change was saved. Run the same import again.
+- HTTP 401 from the gateway: the key is new. Wait up to two minutes and try again.
+- Every signed-in call is refused: `OIDC_ISSUER` must end in `/oidc`, with nothing after it, and match the imported address.
+- Your own server's tunnel address changed: update the settings files, restart the server and the app, and import again.
+
+## Clean up
+
+Ask first, because this is permanent: `dome workspaces delete tutorial-running-coach`. Then stop the processes you started.
