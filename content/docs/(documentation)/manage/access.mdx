@@ -35,6 +35,7 @@ Assign one role per member in each workspace. Roles apply per workspace. The sam
 | `admin` | Full workspace management. |
 | `operator` | agent and gateway operations. |
 | `security` | Authorization rules and audit. |
+| `developer` | Agents and their keys. |
 | `viewer` | Read-only access. |
 
 You set the role when you [assign a workspace member](#manage-workspace-members).
@@ -99,7 +100,7 @@ dome workspaces members remove --user user@example.com --revoke-all-keys
 | Flag | Applies to | Description |
 |------|------------|-------------|
 | `--user` | set, remove | User email address. |
-| `--role` | set | `admin`, `operator`, `security`, or `viewer`. |
+| `--role` | set | `admin`, `operator`, `security`, `developer`, `viewer`, or a custom role name. |
 | `--revoke-keys` | remove | API key IDs to revoke during removal. |
 | `--revoke-all-keys` | remove | Revokes every API key created by the user. |
 
@@ -204,7 +205,7 @@ Create scoped keys for CI/CD pipelines and user automation. Agent credentials us
 dome platform-keys list
 dome platform-keys create \
   --name "ci-deploy" \
-  --permissions rules.deploy,agent.register \
+  --permissions rules.deploy,agents.register \
   --expires-at 2026-12-31T00:00:00Z
 dome platform-keys revoke ci-deploy
 ```
@@ -225,7 +226,7 @@ Content-Type: application/json
 
 {
   "name": "ci-deploy",
-  "permissions": ["rules.deploy", "agent.register"],
+  "permissions": ["rules.deploy", "agents.register"],
   "expires_at": "2026-12-31T00:00:00Z",
   "scope_kind": "workspace",
   "scope_id": "{{WORKSPACE_ID}}"
@@ -236,7 +237,7 @@ Content-Type: application/json
 </Tab>
 <Tab value="Agent">
 ```text title="Create a platform API key"
-Create a platform API key named "ci-deploy" with permissions rules.deploy and agent.register.
+Create a platform API key named "ci-deploy" with permissions rules.deploy and agents.register.
 ```
 </Tab>
 </Tabs>

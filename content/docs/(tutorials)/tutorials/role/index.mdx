@@ -1,9 +1,53 @@
 ---
 title: Choose your role
-description: What each role owns on Dome, with a workspace walk for each
+description: What each role owns on Dome, what to be aware of, and who to ask for the rest
 ---
 
-Four tutorials, one per job. Each is self-contained: take yours, or read a neighbour's to see where the handoff falls.
+In a larger company, several people run Dome together. One connects the tools, another writes the rules, and someone else builds the agent. Use this page to find what you own, what you only need to know about, and who to ask for the rest.
+
+## Who owns what
+
+This is a suggested split. Change it to fit your team. If you do more than one of these jobs, read each column that applies.
+
+| | Developer | Operator | Security | Platform admin |
+| --- | --- | --- | --- | --- |
+| **[Agents](/docs/build/agents) and their keys** | **Owns** | Aware | Can suspend an agent | |
+| **[Tools](/docs/connect/tools), [models](/docs/connect/models), and [pools](/docs/connect/pools)** | Uses them | **Owns** | Aware | |
+| **[Gateways](/docs/build/gateways)** | Connects to one | **Owns** | Aware | |
+| **[Rules](/docs/govern/rules)** | Reads them, asks for changes | Aware | **Owns** | |
+| **[Guards](/docs/govern/guards) and [escalations](/docs/govern/escalations)** | Handles the result in the app | Aware | **Owns** | |
+| **[Quotas](/docs/govern/quotas)** | Handles the result in the app | Applies them | **Owns** the limit | |
+| **[Probes](/docs/govern/probes)** | Fixes what they find | Aware | **Owns** | |
+| **[Audit](/docs/operate/audit)** | Checks their own agent | Watches live traffic | **Owns** investigations | Sets up [long-term export](/docs/manage/export) |
+| **[Workspaces, members, and roles](/docs/manage/access)** | | | Aware | **Owns** |
+
+## When something goes wrong
+
+Start with the person who owns the cause.
+
+| What you see | Who owns it | What to send them |
+| --- | --- | --- |
+| A rule refused a call that should work | Security | The agent, the tool, and the audit event |
+| A guard removed something the app needs | Security | The tool and the missing field |
+| Every call to one tool fails | Operator | The tool and the time it started |
+| The agent cannot reach the gateway | Operator | The agent and the gateway |
+| The agent's key stopped working | Developer | The agent |
+| You cannot open a page or run a command | Platform admin | The command and the error |
+
+## Match the split to Dome's roles
+
+Dome's built-in `developer`, `operator`, `security`, and `admin` roles are close to this split, with two differences:
+
+- **`security` can view guards and escalations, but not change them.** It can deploy rules, suspend agents, run probes, and export audit events.
+- **`operator` can do more than it owns here.** It can also deploy rules and manage guards, escalations, and agents.
+
+To let security change guards and escalations, a workspace admin can create a [custom role](/docs/manage/access#custom-roles). This needs an Enterprise plan. On other plans, let security decide the change and an operator apply it.
+
+Quotas share a permission with tools, models, and gateways, so an operator applies those on any plan. See [Permissions](/docs/reference/permissions) for everything each role can do.
+
+## Start with your role
+
+Each tutorial stands alone, so you can also read a colleague's to see where your work meets theirs. They run in a practice workspace that you create, so you need to be a tenant admin, whichever role you choose.
 
 <FlowCards>
   <FlowCard
