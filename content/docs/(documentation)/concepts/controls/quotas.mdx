@@ -69,6 +69,10 @@ The usage shown for those units is the billable amount and never exceeds the con
 
 Completed model calls emit `model.call` with `stage=completed` and token counts. Exhaustion is the refused operation itself with `result=denied` and `denial.reason=quota_exceeded`. Create, update, and delete emit their own lifecycle events. Event names are on the [Quotas](/docs/reference/controls/quotas#observability) reference.
 
+## Tutorials
+
+- [Set budgets with quotas](/tutorials/examples/set-a-budget-per-person): a story app that stops when your budget for the day does
+
 ## Next steps
 
 With the quotas spend-cap model in mind, continue with:

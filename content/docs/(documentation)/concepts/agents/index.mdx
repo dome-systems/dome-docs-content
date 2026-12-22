@@ -65,6 +65,11 @@ Interactive access provisions a system agent record for signed-in human MCP traf
 
 Every agent has a lifecycle state: provisioned, active, suspended, or revoked. Provisioned and active agents can send traffic. Suspended and revoked agents are rejected. Revocation is permanent and always cascades to descendants. An agent can have a parent in the same tenant (max depth 10). Hierarchy grants no access on its own. Refer to [Agent Lifecycle](/docs/concepts/agents/agent-lifecycle) concept.
 
+## Tutorials
+
+- [Build interactive apps with callers](/tutorials/examples/interactive-agent): a chess coach that acts for whoever is signed in
+- [Build background jobs with agents](/tutorials/examples/noninteractive-agent): a scheduled GitHub report that can only read
+
 ## Next steps
 
 With the agent identity model in mind, continue with:

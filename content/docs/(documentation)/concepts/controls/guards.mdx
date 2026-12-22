@@ -70,6 +70,11 @@ LLM chat responses arrive as fragmented SSE chunks. The gateway buffers each con
 
 The effective window is `max(workspace floor, connection override, per-request override)`. A layer set to `0` drops out of the max. Window bounds and where each layer is set are on the [Guards](/docs/reference/controls/guards#streaming-window) reference. How to set them is on [Guards](/docs/govern/guards#configure-the-streaming-window).
 
+## Tutorials
+
+- [Block protected words with guards](/tutorials/examples/block-spoilers): a game guide that can't give away the ending
+- [Hide sensitive fields with filters](/tutorials/examples/protect-sensitive-records): therapy notes that show each person only what they may see
+
 ## Next steps
 
 With the guards content-inspection model in mind, continue with:

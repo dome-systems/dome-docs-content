@@ -39,7 +39,7 @@ Follow these even if the rest of this page is unreachable.
 
 ## Make the lead fail
 
-1. Run `dome models update lead-model --model claude-lead-has-the-flu` and wait a few seconds.
+1. Run `dome models update lead-model --model claude-lead-has-the-flu` and wait about 30 seconds.
 2. Run `dome managed-agents run box-office-clerk --input "What is on this Friday?"` again. Expect `succeeded` and an answer.
 3. Restore the name from the chosen file in `dome/models/`, with `dome models update lead-model --model <name>`.
 
