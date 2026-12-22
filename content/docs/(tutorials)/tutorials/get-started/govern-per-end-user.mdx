@@ -9,7 +9,7 @@ A shared agent has a shared problem. If the HR application can read every employ
 With [standing identity](/docs/concepts/identity-patterns), the agent acts as itself — every caller gets the same Cedar answer from the agent's grants. With [delegated identity](/docs/concepts/identity-patterns), each call carries a verified person, and Cedar authorizes on that person instead.
 
 <Prompt
-  description="Hand this to an AI agent. It sets up act-as for Eva, Alice, and Carol on the HR application, then shows different answers from the same UI."
+  description="Hand this to an AI agent. It adds sign-in for Eva, Alice, and Carol to the HR application, then shows different answers from the same UI."
   icon="sparkles"
   actions={["copy", "cursor"]}
 >
@@ -23,8 +23,8 @@ First, show me this plan and ask me to confirm before running anything:
 2. Explain standing (`hr-assistant`) vs delegated (`delegated-hr`), then register `delegated-hr` with act-as required
 3. Deploy Cedar: directory open to everyone, get_employee for HR or self (act_as.sub == employee_id), get_salary HR-only, plus the pool llm rule for Chat
 4. Simulate Eva, Alice (self on E001), and Carol (denied on E001) before any live call
-5. Point the application at delegated-hr: checkout tutorial/govern-per-end-user, put token + DOME_ACTAS_SECRET in server .env, run it, and explain how the application signs X-Dome-Act-As
-6. Walk me through Act as Eva / Alice / Carol on tools (Who is E001? and salary). Same buttons, different outcomes
+5. Point the application at delegated-hr: switch to the main branch, put the token and OIDC_ISSUER in the server's .env, run it, and explain how the app gets each person's ID token and forwards it as X-Dome-Act-As
+6. Walk me through signing in as Eva, Alice, and Carol on Tools (Who is E001? and salary). Same buttons, different outcomes
 7. Show me the decisions in the audit trail, each naming the end user
 
 Follow the commands at https://developer.domesystems.ai/agent/tutorials/get-started/govern-per-end-user.md exactly.
@@ -33,15 +33,15 @@ Non-negotiable rules:
 
 - Narrate as you go. Before each step, tell me in one or two sentences what you are about to do and why it matters. Do not silently run the whole flow.
 - Confirm the active context. Run `dome context current` and confirm the workspace name starts with `studio-`. If it does not, stop and ask me.
-- Never print the `dome_...` agent token or the act-as signing secret in chat. Write both into `.env` and confirm it is gitignored.
-- The browser must never call Dome. Only the Hono backend holds `DOME_TOKEN` and `DOME_ACTAS_SECRET` and sets `X-Dome-Act-As`. Do not put either secret in client code, Vite env, or the browser.
+- Never print the agent token or anyone's ID token in chat. Write the agent token into `.env` and confirm it is gitignored.
+- The browser must never call Dome. Only the Hono backend holds `DOME_TOKEN` and sets `X-Dome-Act-As`. Each person's ID token stays in an HTTP-only cookie. Do not put either in client code or Vite env.
 - Do not put users' names or groups in a prompt, a system message, or an if-statement that decides allow/deny in my code. The whole point is that Cedar decides, not the application.
 - Do not widen the rules to make Carol's denied call succeed. The difference between personas is the result I am asking for.
 - Use `dome rules simulate` with act-as flags and `--eval-arguments` to check identities before running any live call.
 - After each create step, give me a markdown link into the Dome console for that resource. Derive the base URL from `dome auth status` → `Server`.
 - Never report a step as done without showing the command output.
 
-Show me clearly that the runs differ only in the signed identity passed to Dome, not in the code path taken.
+Show me clearly that the runs differ only in whose ID token reaches Dome, not in the code path taken.
 
 Then offer to run `dome audit query --limit 20` so I can see each decision attributed to both the agent and the person.
 </Prompt>
@@ -61,7 +61,7 @@ To do this, you will:
     Simulate Eva, Alice, and Carol before making a live call.
   </Step>
   <Step title="How this application implements it">
-    Keep the token and act-as secret server-side. Sign per request.
+    Sign each person in, and forward their ID token from the server.
   </Step>
   <Step title="Verify the results">
     See different answers from one UI, and each in audit.
@@ -83,7 +83,7 @@ You register a **second** agent rather than flipping `hr-assistant` to require a
 
 [Act-as](/docs/concepts/agents/identity#act-as-identity) carries that person on each call. The boundary is enforced at the gateway, not in the model's prompt.
 
-That only works if **your backend** talks to Dome. Keep the token and signing secret on the server; the browser only says who is using the app. A frontend that called Dome directly could forge or omit act-as.
+That only works if **your backend** talks to Dome. Each person signs in with an identity provider, which gives your server a signed ID token that says who they are. Your server passes it on, and Dome checks the signature with the same provider. Neither the browser nor your own code can claim to be someone else.
 
 ## Prerequisites
 
@@ -115,7 +115,7 @@ npm install
 cp .env.example .env
 ```
 
-If you already cloned it for [Build a governed app](/tutorials/get-started/build-a-governed-app), just `cd` into that directory. You will check out this tutorial's branch when you wire act-as.
+If you already cloned it for [Build a governed app](/tutorials/get-started/build-a-governed-app), just `cd` into that directory. You will switch to its `main` branch when you add sign-in.
 
 > This tutorial runs entirely in a workspace. In a production workspace, the identity provider is wired once by an operator, and the rules that read its claims are owned by security.
 
@@ -123,27 +123,23 @@ If you already cloned it for [Build a governed app](/tutorials/get-started/build
 
 Register **`delegated-hr`** rather than reusing **`hr-assistant`**. Standing vs delegated is chosen [per agent](/docs/concepts/identity-patterns). `hr-assistant` stays the standing editor/curl agent from earlier tutorials. `delegated-hr` is the purpose-built application agent: it authenticates as itself, but every governed call must present a verified end user, and Cedar authorizes on that person.
 
-This tutorial uses **HMAC** — a shared secret your backend uses to sign act-as. That is fine for a workspace. In production, use **OIDC** instead: register with `--actas-method oidc` and forward a JWT from your identity provider so Dome verifies the person against the IdP, not a secret your service holds.
-
-Generate the signing secret first so you can save it:
-
-```bash
-export ACTAS_SECRET=$(openssl rand -hex 32)
-echo "$ACTAS_SECRET"
-```
+Dome needs to know which identity provider to trust. This tutorial uses a demo provider that Dome hosts. Its people are invented and it has no passwords, so use it only in a workspace like this one:
 
 ```bash
 dome agents register --name delegated-hr \
-  --actas-method hmac \
-  --actas-hmac-secret "$ACTAS_SECRET" \
+  --actas-method oidc \
+  --actas-oidc-url https://examples.domesystems.ai/oidc \
+  --actas-oidc-expected-audience hr-desk \
   --actas-required \
   --if-not-exists
 ```
 
-Two flags carry the meaning:
+Each flag has a job:
 
-- `--actas-method hmac` tells the gateway how to verify the identity your service presents. Shared-secret HMAC is the workspace path here; production uses `oidc`.
-- `--actas-required` rejects any call arriving without an identity. Without it, act-as is accepted when present and ignored when absent, and a caller who omits it gets the agent's own permissions.
+- `--actas-method oidc` tells Dome that each call carries an ID token from an identity provider.
+- `--actas-oidc-url` names the provider. Dome fetches its public keys from there to check each token.
+- `--actas-oidc-expected-audience` accepts only tokens issued for this app. A token for another app is refused.
+- `--actas-required` rejects any call that arrives without a person. Without it, a call with no token gets the agent's own permissions.
 
 Mint a credential for the application:
 
@@ -290,7 +286,7 @@ Apply both Cedar files in one deploy so the tool rules and the pool rule stay ac
 
 ## Check the identities
 
-Simulation accepts an end-user identity, so you can test a rule that reads `act_as` without a signing secret, a service, or a live call. Pass `--eval-arguments` whenever the rule compares `employee_id`.
+Simulation accepts an end-user identity, so you can test a rule that reads `act_as` without signing anyone in or making a live call. Pass `--eval-arguments` whenever the rule compares `employee_id`.
 
 Eva (HR) looking up Alice:
 
@@ -339,128 +335,73 @@ This is the loop worth keeping. A rule that reads identity claims has more branc
 
 ## How this application implements it
 
-Act-as is a **server-side** concern. The gateway authenticates the agent with `Authorization: Bearer dome_…` and the end user with `X-Dome-Act-As`. Both headers are secrets your browser must never hold.
+The gateway authenticates the agent with `Authorization: Bearer AGENT_TOKEN` and the person with `X-Dome-Act-As`. The server sets both.
 
 | Layer | Holds | Talks to Dome? |
 |---|---|---|
-| Frontend (`src/App.tsx`) | Persona id only (`eva` / `alice` / `carol`) | No. Only `POST /api/chat` and `POST /api/tool` on your origin |
-| Backend (Hono proxy) | `DOME_TOKEN`, `DOME_ACTAS_SECRET` | Yes. Signs act-as and calls `/mcp` and `/v1/chat/completions` |
+| Frontend (`src/App.tsx`) | Nothing. It asks the server who is signed in | No. Only `/api/*` on your origin |
+| Backend (Hono) | `DOME_TOKEN`, and reads the ID token from an HTTP-only cookie | Yes. Calls `/mcp` and `/v1/chat/completions` |
 
-Same frontend/backend split as [Build a governed app](/tutorials/get-started/build-a-governed-app#how-this-application-implements-it). With act-as the stakes are higher: if the browser held the agent token or signing secret, anyone with DevTools could impersonate anyone.
+This is the same split as [Build a governed app](/tutorials/get-started/build-a-governed-app#how-this-application-implements-it), with sign-in added.
 
-Check out this tutorial's branch, which adds the Act as picker and HMAC signing, then point the **server** at `delegated-hr`:
+Switch to the `main` branch, which has sign-in:
 
 ```bash
 cd demo-hr-desk
 git fetch origin
-git checkout tutorial/govern-per-end-user
+git checkout main
+git pull
+npm install
 ```
 
-Update `.env` with the **delegated-hr** token and the secret you generated above. These values are read only by the Node process, never shipped to Vite or the browser:
-
-```bash title=".env"
-DOME_TOKEN=dome_...
-DOME_GATEWAY_URL=https://GATEWAY_HOST/gateways/DEFAULT_GATEWAY_ID
-DOME_POOL=employee-summary
-DOME_ACTAS_SECRET=...
-```
+Look up your gateway address:
 
 ```bash
-dome context current
 dome gateways list
+```
+
+Update `.env` with the **delegated-hr** token, and add the provider:
+
+```bash title=".env"
+DOME_TOKEN=AGENT_TOKEN
+DOME_GATEWAY_URL=https://GATEWAY_HOST/gateways/DEFAULT_GATEWAY_ID
+DOME_POOL=employee-summary
+OIDC_ISSUER=https://examples.domesystems.ai/oidc
 ```
 
 <Callout type="warning">
 
-Do not prefix these with `VITE_`. Do not put `DOME_TOKEN` or `DOME_ACTAS_SECRET` in client bundles, public env, or browser storage. The frontend must not import them and must not `fetch` the gateway URL.
+Do not prefix these with `VITE_`, and do not put `DOME_TOKEN` in client code or browser storage. Anyone who has it can call Dome as your agent.
 
 </Callout>
 
-### How the application signs
+### How the application signs people in
 
-The browser only sends a persona id (`eva` | `alice` | `carol`). The Hono proxy maps it to claims, signs with the server secret, and sets `X-Dome-Act-As` on the outbound Dome request. Cedar never sees a branch in `App.tsx`.
-
-Personas are fixed claims for the demo. There is still no allow/deny logic in the UI:
+Sign-in is the standard OpenID Connect code flow with PKCE, in `server/actas.ts`. When it finishes, the server checks the ID token and keeps it in a cookie that JavaScript in the browser can't read:
 
 ```ts title="server/actas.ts"
-export const PERSONAS = {
-  eva: {
-    id: "eva" as const,
-    label: "Eva Martinez",
-    detail: "HR Director",
-    sub: "E005",
-    email: "eva@example.com",
-    groups: ["hr"],
-  },
-  alice: {
-    id: "alice" as const,
-    label: "Alice Johnson",
-    detail: "Senior Engineer",
-    sub: "E001",
-    email: "alice@example.com",
-    groups: ["engineering"],
-  },
-  carol: {
-    id: "carol" as const,
-    label: "Carol Williams",
-    detail: "Staff Engineer",
-    sub: "E003",
-    email: "carol@example.com",
-    groups: ["engineering"],
-  },
-} as const;
+setCookie(c, SESSION, id_token, { ...cookie(), expires: new Date(claims.exp * 1000) });
 ```
 
-`signHMACActAs` builds the envelope the gateway verifies: identity fields + `_ts`, HMAC-SHA256 over canonical JSON `|` timestamp, then standard base64 of the signed payload. That string is the `X-Dome-Act-As` header value.
+Each request to `/api/tool` or `/api/chat` reads that cookie. Nothing in the request body can change who is asking:
 
-```ts title="server/actas.ts"
-export function signHMACActAs(
-  secret: string,
-  identity: ActAsIdentity,
-  ts = Math.floor(Date.now() / 1000),
-): string {
-  if (!identity.sub && !identity.email) {
-    throw new Error("act-as identity requires sub or email");
-  }
-
-  const payload: Record<string, unknown> = { _ts: ts };
-  if (identity.sub) payload.sub = identity.sub;
-  if (identity.email) payload.email = identity.email;
-  if (identity.groups?.length) payload.groups = identity.groups;
-  // roles / claims omitted when empty
-
-  const canonical = `${canonicalJson(payload)}|${ts}`;
-  const digest = createHmac("sha256", secret).update(canonical).digest();
-  payload._signature = digest.toString("base64url");
-
-  return Buffer.from(canonicalJson(payload)).toString("base64");
-}
-
-export function actAsHeaderValue(identity: ActAsIdentity): string | undefined {
-  const secret = process.env.DOME_ACTAS_SECRET?.trim();
-  if (!secret) return undefined;
-  return signHMACActAs(secret, identity);
-}
+```ts title="server/index.ts"
+const session = await readSession(c);
+return session
+  ? { ok: true as const, token: session.token }
+  : { ok: false as const, error: "Sign in first. Your session may have expired." };
 ```
 
-Tool and chat routes attach the **full** signed header on the real gateway request. `redactActAs` is only for the **View gateway call** sheet. It truncates the header in the UI trace so the signed blob is not dumped into the browser transcript. Dome still receives the unredacted value.
+The server then sends the token to Dome as it is. It doesn't read the person's groups or decide anything:
 
 ```ts title="server/dome.ts"
 if (actAs) {
-  const signed = actAsHeaderValue(actAs);
-  if (signed) {
-    headers["X-Dome-Act-As"] = signed;                 // sent to Dome
-    displayHeaders["X-Dome-Act-As"] = redactActAs(signed); // shown in the sheet
-  }
+  headers["X-Dome-Act-As"] = actAs;
+  displayHeaders["X-Dome-Act-As"] = redactActAs(actAs);
 }
 ```
 
-```ts title="server/types.ts"
-export function redactActAs(header: string) {
-  if (header.length <= 16) return "<signed act-as>";
-  return `${header.slice(0, 12)}…(${header.length} chars)`;
-}
-```
+`displayHeaders` is what **View gateway call** shows. It shortens the token so that the full value never reaches the page.
 
 Start the app:
 
@@ -468,35 +409,37 @@ Start the app:
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173). The **Act as** bar appears when `DOME_ACTAS_SECRET` is set.
+Open [http://localhost:5173](http://localhost:5173). **Sign in** appears at the top, with three people to choose from.
 
-### Click through Eva, Alice, and Carol
+### Try it as Eva, Alice, and Carol
 
-Stay on **tools** for the clearest contrast:
+Select **Tools**, which makes the difference easiest to see. The app clears the last person's answers when someone else signs in.
 
-1. Select **Eva Martinez** (HR · `hr` · E005).
-2. Click **List employees**. Allowed.
-3. Click **Who is E001?**. Allowed. Email arrives as `[REDACTED]` (filter still applies).
-4. Click **What is Alice's salary?**. Allowed (HR-only).
-5. Select **Alice Johnson** (Engineering · E001).
-6. Click **Who is E001?**. Allowed (self: `sub` matches `employee_id`). Email still redacted.
-7. Click **What is Alice's salary?**. Denied.
-8. Select **Carol Williams** (Engineering · E003).
-9. Click **Who is E001?**. Denied. Open **View gateway call** and confirm `X-Dome-Act-As` on the request. The response carries the Cedar reason.
+1. Sign in as **Eva Martinez**, who is in the `hr` group. Select **List employees**, **Who is E001?**, and **What is Alice's salary?**. All three are allowed. Alice's email arrives as `[REDACTED]`, because the filter still applies.
+2. Sign in as **Alice Johnson**, whose employee ID is E001. **Who is E001?** is allowed, because it is her own record. Her salary is denied.
+3. Sign in as **Carol Williams**. **Who is E001?** is denied. Select **View gateway call** to see `X-Dome-Act-As` on the request and the reason in the response.
 
-If you want, try the same walk on **Chat** — ask **Who is E001 and how do I reach them?** as Eva, then Alice, then Carol. Same prompt, different outcomes. Model and tool steps both carry the signed identity.
-
-| Persona | List employees | Who is E001? | Alice's salary |
+| Person | List employees | Who is E001? | Alice's salary |
 |---|---|---|---|
 | Eva (`hr` · E005) | Allowed | Allowed · redacted | Allowed |
 | Alice (E001) | Allowed | Allowed · self · redacted | Denied |
 | Carol (E003) | Allowed | Denied | Denied |
 
-One UI, one agent, one credential, three answers. Alice can still see herself. Carol cannot open Alice's record. Only Eva reaches payroll.
+One app, one agent, and one key give three different answers. If you set up Chat, ask **Who is E001 and how do I reach them?** as each person to see the same thing there.
+
+### Use your own identity provider
+
+The app and the rules stay the same. Register the app with your provider, then change these:
+
+- In Dome, set `--actas-oidc-url` to your provider's issuer and `--actas-oidc-expected-audience` to the client ID it gave you.
+- In `.env`, set `OIDC_ISSUER` and `OIDC_CLIENT_ID` to the same values, and `APP_URL` to where the app runs. Allow `APP_URL` followed by `/api/auth/callback` as a redirect address.
+- Make sure your ID tokens include `groups`. The self-lookup rule also needs `sub` to match your employee IDs, so change it if yours differ.
+
+The app uses PKCE without a client secret, so register it as a public client. For a full production setup, follow [Govern callers with OIDC](/tutorials/production/govern-callers-with-oidc).
 
 <Callout type="info">
 
-For a real identity provider, configure the agent with `--actas-method oidc` and forward the JWT your application already validated as `X-Dome-Act-As`. The gateway verifies the signature against the provider's discovery document, so your service never becomes the authority on who the caller is. HMAC is the workspace path. [Govern callers with OIDC](/tutorials/production/govern-callers-with-oidc) builds that production path against your own identity provider.
+If your app has no identity provider, it can vouch for people itself with a shared secret, called HMAC. Dome then trusts whatever your server says, so anyone who gets the secret can act as anyone. Refer to [Delegated agents](/docs/build/agents/delegated).
 
 </Callout>
 
@@ -504,25 +447,21 @@ For a real identity provider, configure the agent with `--actas-method oidc` and
 <Accordion title="Troubleshooting">
   These are remediation steps if you get stuck:
 
-  - The Act as bar does not appear.
+  - **Sign in** does not appear.
 
-    `DOME_ACTAS_SECRET` is missing or empty. Restart `npm run dev` after writing `.env`. Confirm `/api/config` returns `"actAsEnabled": true`.
+    `OIDC_ISSUER` is missing from `.env`, or you are not on the `main` branch. Fix it, then restart `npm run dev`.
+
+  - `This sign-in expired`.
+
+    Sign-in must finish in five minutes, in the same browser. Open `http://localhost:5173` and try again. Use `localhost`, not `127.0.0.1`.
 
   - `400` with `act-as header required`.
 
-    The agent is registered with `--actas-required` and the call carried no identity. Confirm the app is sending a persona and that the secret is set so the proxy signs.
+    The call carried no person. Sign in again, because a session lasts an hour.
 
   - `403` with `act-as verification failed`.
 
-    The signature did not verify. Usually the secret in `.env` is not the one the agent holds. Rotate both to a known value:
-
-    ```bash
-    dome agents update delegated-hr --actas-hmac-secret "$NEW_SECRET"
-    ```
-
-  - `403` with `agent act-as method does not meet workspace policy`.
-
-    The workspace requires a stronger verification method than this agent uses, typically `oidc` rather than `hmac`. Check the policy before weakening anything:
+    Dome and the app disagree about the provider. Compare `OIDC_ISSUER` with the address and audience on the agent:
 
     ```bash
     dome agents get delegated-hr
@@ -535,12 +474,12 @@ For a real identity provider, configure the agent with `--actas-method oidc` and
     ```bash
     dome rules simulate --agent delegated-hr --action mcp:call \
       --resource demo-hr/hr/get_employee --resource-type mcp_tool \
-      --actas-sub alice --actas-groups engineering
+      --actas-sub E003 --actas-groups engineering
     ```
 
-  - A `VITE_` env var or browser network tab shows calls to the gateway / holds `dome_…`.
+  - A `VITE_` env var or browser network tab shows calls to the gateway / holds the agent token.
 
-    Wrong shape. Move the token and act-as secret back to server `.env` and call Dome only from the Hono proxy. The frontend may only hit `/api/*` on your origin.
+    Wrong shape. Move the token back to the server's `.env` and call Dome only from the Hono proxy. The frontend may only hit `/api/*` on your origin.
 
   - Chat fails with a pool / llm error while tools work.
 
@@ -594,11 +533,14 @@ To keep the workspace and retire only this agent:
 dome agents revoke-key delegated-hr delegated-hr-service
 ```
 
-Rotate the act-as secret anywhere you copied it. It signs identity assertions, so treat it like the credential it is. Clear `DOME_ACTAS_SECRET` (or switch back to the `hr-assistant` token) if you return to earlier tutorials.
+Remove `OIDC_ISSUER` from `.env` and switch back to the `hr-assistant` token if you return to earlier tutorials.
 
 ## Next steps
 
 You learned how to require verified end-user identity, authorize from the person, and attribute decisions to both agent and user. Continue with:
 
-- [Delegated agents](/docs/build/agents/delegated) to configure verification providers and Act-As
+- [Build interactive apps with callers](/tutorials/examples/interactive-agent) to see an app with one agent that acts for the person and one that acts as itself
+- [Keep data personal with rules](/tutorials/examples/act-for-each-person) to let each person reach only their own data
+- [Govern callers with OIDC](/tutorials/production/govern-callers-with-oidc) to use your own identity provider
+- [Delegated agents](/docs/build/agents/delegated) to configure verification providers and act-as
 - [Simulate Rules](/docs/govern/rules/simulate) to probe Act-As decisions before deploy

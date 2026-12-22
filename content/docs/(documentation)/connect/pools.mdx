@@ -876,6 +876,11 @@ response = client.chat.completions.create(
 
 If Dome cannot find the pool for the request, check the pool's gateway membership and model members. If Dome denies the request, check the agent's allowed resources and rules. Audit events record which model served the request and whether Dome attempted failover.
 
+## Tutorials
+
+- [Choose models by role with pools](/tutorials/examples/choose-models-by-person): a recipe app that picks the model from the cook's role
+- [Switch failed models with pools](/tutorials/examples/switch-when-a-model-fails): a box office that carries on when its first model fails
+
 ## Next steps
 
 - [Pools](/docs/concepts/resources/model-pools) concept for how routing and failover work and [Pools](/docs/reference/resources/model-pools) reference for strategies and `match_when`

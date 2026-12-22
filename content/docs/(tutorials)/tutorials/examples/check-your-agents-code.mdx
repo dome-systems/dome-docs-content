@@ -8,6 +8,27 @@ Most teams have code that nobody remembers: an old script, a quick test, a job t
 
 Dome can find that code instead. **Code scanning** reads the repositories you choose and lists the places that go around Dome.
 
+<Prompt
+  description="Hand this to an AI agent. It sets up the scan and walks you through it."
+  icon="sparkles"
+  actions={["copy", "cursor"]}
+>
+Scan the hotel demo from `dome-systems/examples` with Dome's code scanning.
+
+First, show me your plan. Wait for my answer.
+
+Follow the commands at https://developer.domesystems.ai/agent/tutorials/examples/check-your-agents-code.md exactly.
+
+Non-negotiable rules:
+
+- Narrate as you go. Before each step, tell me in one or two sentences what you are about to do and why it matters.
+- Sandbox only. Run `dome context current` and confirm the workspace is `tutorial-hotel-concierge`. If it is not, stop and ask me.
+- Never print keys or tokens in chat. Write them to git-ignored files, or let me type them when `dome import` asks.
+- Expect re-runs. `dome import` finds what exists, so run it again rather than deleting things.
+- Do not loosen a rule to make a call pass. The refusals are the point.
+- Never report a step as done without showing the command output.
+</Prompt>
+
 In this tutorial, you will connect a copy of a repository that contains a script like that, scan it, and read what Dome found. By the end, you will have removed the script and scanned again to check that its findings are gone.
 
 **Main Dome feature:** [Code scanning](/docs/build/code)
@@ -36,6 +57,23 @@ To do this, you will:
 ## Tutorial scenario
 
 This uses the hotel from [Find weaknesses with probes](/tutorials/examples/attack-your-own-agent). Probes test what an agent does when you talk to it. They cannot see a script that nobody talks to. Code scanning reads the source instead.
+
+<Topology
+  columns={["Code", "Calls", "What Dome sees"]}
+  nodes={[
+    { id: "chat", kind: "agent", column: 0, label: "route.ts", sublabel: "the concierge" },
+    { id: "report", kind: "agent", column: 0, label: "night-report.ts", sublabel: "the forgotten script" },
+    { id: "gateway", kind: "gateway", column: 1, label: "hotel-concierge", sublabel: "rules and audit log" },
+    { id: "seen", kind: "model", column: 2, label: "demo-model", sublabel: "every call recorded", reachableBy: ["chat"] },
+    { id: "unseen", kind: "model", column: 2, label: "the provider, directly", sublabel: "nothing recorded", reachableBy: ["report"] },
+  ]}
+  edges={[
+    { from: "chat", to: "gateway" },
+    { from: "gateway", to: "seen" },
+    { from: "report", to: "unseen", dashed: true },
+  ]}
+  caption="The script goes around the gateway. Code scanning finds it in the source."
+/>
 
 **Also uses:** [Apps](/docs/build/apps)
 
@@ -125,7 +163,7 @@ On GitHub, remove your fork from the Dome GitHub app's repositories, or uninstal
 You connected a repository to Dome, found code that went around it, fixed the code, and scanned it again. Continue with:
 
 - [Find weaknesses with probes](/tutorials/examples/attack-your-own-agent) to find the faults that only show up in conversation
-- [Choose a pattern](/tutorials/examples/choose-a-pattern) to rebuild the night report so that it goes through Dome
+- [Create your own agentic app](/tutorials/examples/choose-a-pattern) to rebuild the night report so that it goes through Dome
 
 Refer to the following docs for the features you used:
 
