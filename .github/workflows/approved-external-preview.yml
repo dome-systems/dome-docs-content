@@ -17,9 +17,18 @@ jobs:
       github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
+      - name: Mint a token that can dispatch to web-developer
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.DOME_CI_DOCS_APP_ID }}
+          private-key: ${{ secrets.DOME_CI_DOCS_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: web-developer
+          permission-contents: write
       - name: Request approved docs-only preview
         env:
-          DISPATCH_TOKEN: ${{ secrets.PORTAL_PREVIEW_DISPATCH_TOKEN }}
+          DISPATCH_TOKEN: ${{ steps.app-token.outputs.token }}
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           curl --fail --request POST \
