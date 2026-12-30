@@ -11,7 +11,7 @@ AWS Nitro compute runs managed-agent sandboxes in an Amazon EKS cluster you cont
 
 An AWS Nitro connection requires an organization with [public preview](/docs/manage/public-preview) enabled where AWS Nitro compute is available, a Dome workspace administrator, and AWS access that can configure EKS, IAM, and Kubernetes RBAC. Use an EKS cluster running Kubernetes 1.36 or later on supported amd64 Nitro-capable capacity. EKS Auto Mode is a suitable option.
 
-The cluster needs an API endpoint that Dome can reach. If you restrict public EKS API access by CIDR, include the workspace-specific Dome egress CIDRs shown by `dome compute providers`.
+The cluster's API endpoint must be publicly reachable, because Dome calls it over the internet. Clusters with only a private endpoint are not supported. If you restrict public EKS API access by CIDR, include the workspace-specific Dome egress CIDRs shown by `dome compute providers`.
 
 <Callout icon="info">Dome does not store AWS credentials for AWS Nitro. It assumes a narrowly scoped IAM role in your AWS account with a workspace-specific external ID.</Callout>
 
@@ -23,7 +23,7 @@ The sandbox needs egress to the Dome gateway and its required image sources. A c
 | --- | --- |
 | EKS 1.36 or later | Nitro sandbox runtime support requires the supported Kubernetes version. |
 | Network policy enforcement | Dome's workload policy constrains sandbox egress to the gateway path. |
-| Reachable EKS API | Dome validates the cluster and creates only its scoped run resources through the Kubernetes API. |
+| Public EKS API endpoint | Dome validates the cluster and creates only its scoped run resources through the Kubernetes API. |
 | `isolated-sandbox` RuntimeClass | Each run job uses this runtime for sandbox isolation. |
 | Dedicated namespace | Dome's role is restricted to one namespace, which should contain only Dome workloads. |
 | Outbound network path | Pods must reach the Dome gateway and image sources. |
@@ -118,7 +118,7 @@ The setup check is the first diagnostic step. The outcome separates customer con
 | Symptom | Likely cause | Next action |
 | --- | --- | --- |
 | `role_requires_external_id` fails | The IAM trust policy omits the workspace-specific external ID or accepts IDs too broadly. | Replace it with the provider-catalog trust policy. |
-| `cluster_reachable` fails | The EKS endpoint is private or its public CIDR allowlist excludes Dome. | Make the endpoint reachable or add the catalog egress CIDRs. |
+| `cluster_reachable` fails | The EKS endpoint is private or its public CIDR allowlist excludes Dome. | Turn on public endpoint access, and add the catalog egress CIDRs if you restrict it. |
 | `namespace`, `kubernetes_role`, or `admission_rule` fails | The namespace resources are missing, drifted, or use a different admission rule name. | Reapply the workspace-provided manifests. |
 | `sandbox_runtime` fails | The cluster is not prepared for the required Nitro sandbox runtime. | Verify the EKS version and runtime support. |
 | A first run is slow | The EKS cluster is starting Auto Mode capacity. | Wait for nodes to start and inspect the run status. |
